@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Format, vet, and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for files and text that must not be published
+        run: scripts/check-public-tree.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build the web bundle
+        run: go run ./cmd/webbuild
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [[ -n "${unformatted}" ]]; then
+            echo "The following Go files need gofmt:"
+            echo "${unformatted}"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Check the spec vectors are up to date
+        run: |
+          go run ./internal/cmd/vectorgen
+          git diff --exit-code spec/vectors
+          test -z "$(git status --porcelain spec/vectors)"
+
+      - name: Test
+        run: go test ./...
+
+      - name: Browser tests
+        run: go test -count=1 -v ./web/webtest
+
+      - name: Test with race detector
+        run: go test -race ./...
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.6.0
+
+      - name: Scan source for known vulnerabilities
+        run: govulncheck ./...
+
+      - name: Build production binary for vulnerability scan
+        run: go build -trimpath -o "${{ runner.temp }}/lnweb" ./cmd/lnweb
+
+      - name: Check the production binary does not contain esbuild
+        shell: bash
+        run: |
+          if go version -m "${{ runner.temp }}/lnweb" | grep -q 'evanw/esbuild'; then
+            echo "esbuild is linked into lnweb; it must be used only by cmd/webbuild"
+            exit 1
+          fi
+
+      - name: Check no development tool is linked into lnweb
+        shell: bash
+        run: |
+          if go list -deps ./cmd/lnweb | grep -E 'phonesim|vectorgen|fixedseal'; then
+            echo "a development package is linked into lnweb (phonesim, vectorgen or fixedseal)"
+            exit 1
+          fi
+
+      - name: Scan production binary for known vulnerabilities
+        run: govulncheck -mode binary "${{ runner.temp }}/lnweb"
+
+  typecheck:
+    name: Type-check web code
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for files and text that must not be published
+        run: scripts/check-public-tree.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Type-check
+        run: scripts/typecheck.sh
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for files and text that must not be published
+        run: scripts/check-public-tree.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
+
+  image:
+    name: Build the container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for files and text that must not be published
+        run: scripts/check-public-tree.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+
+      # lnweb is pure Go, so both architectures cross-compile on the runner: no QEMU. The image is
+      # exported to a directory instead of pushed.
+      - name: Build both architectures without pushing
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          outputs: type=local,dest=${{ runner.temp }}/image
+          build-args: |
+            VERSION=ci
+            REVISION=${{ github.sha }}
+
+      - name: Check the image binaries contain no development tool
+        shell: bash
+        run: |
+          for platform in linux_amd64 linux_arm64; do
+            binary="${{ runner.temp }}/image/${platform}/usr/local/bin/lnweb"
+            test -x "${binary}"
+            go version -m "${binary}" | grep -q 'CGO_ENABLED=0'
+            # A positive control, so an empty result cannot pass for a clean one.
+            grep -aq 'ledgernode-website/internal/store' "${binary}"
+            if go version -m "${binary}" | grep -q 'evanw/esbuild' ||
+              grep -aqE 'ledgernode-website/internal/(phonesim|cmd/vectorgen)|evanw/esbuild' "${binary}"; then
+              echo "${platform}: esbuild, phonesim or vectorgen is linked into lnweb"
+              exit 1
+            fi
+            test -f "${{ runner.temp }}/image/${platform}/usr/share/doc/lnweb/THIRD_PARTY_NOTICES.md"
+          done

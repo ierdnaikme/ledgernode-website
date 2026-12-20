@@ -1,0 +1,496 @@
+{
+  "bodies": [
+    {
+      "name": "valid-pdf",
+      "description": "A one-page blank PDF with a correct cross-reference table.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "media_type": "application/pdf",
+      "size": 329,
+      "plaintext_hex": "255044462d312e370a312030206f626a0a3c3c202f54797065202f436174616c6f67202f5061676573203220302052203e3e0a656e646f626a0a322030206f626a0a3c3c202f54797065202f5061676573202f4b696473205b33203020525d202f436f756e742031203e3e0a656e646f626a0a332030206f626a0a3c3c202f54797065202f50616765202f506172656e74203220302052202f4d65646961426f78205b30203020323030203130305d203e3e0a656e646f626a0a787265660a3020340a303030303030303030302036353533352066200a30303030303030303039203030303030206e200a30303030303030303538203030303030206e200a30303030303030313135203030303030206e200a747261696c65720a3c3c202f53697a652034202f526f6f74203120302052203e3e0a7374617274787265660a3138360a2525454f460a",
+      "key_hex": "cd15b949e6348cf713b06f7e1ac34569bfa3280427b1433e9f2bfbfa0f3b8995",
+      "nonce_hex": "ffff10c2eb8675c61a05ad56",
+      "aad_hex": "4c4e5745422d46494c452d4141442d763166323563636333312d396434352d346431302d396333382d353136633638383262336566aaaaaaaabbbb4ccc8dddeeeeeeeeeeee",
+      "ciphertext_hex": "cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "body_sha256_hex": "9bb1719902585682fbb252ec552f20207b11a98a1ae4a7cc76fff64fbea8fd14",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}"
+    },
+    {
+      "name": "valid-csv-utf-8-with-bom",
+      "description": "A UTF-8 CSV file with a byte order mark, read as UTF-8. The BOM is part of the file's bytes; dropping it is the CSV import's business.",
+      "item_id": "8f35a152-5a85-4234-b15f-dc3d5ef2a92f",
+      "media_type": "text/csv",
+      "size": 88,
+      "plaintext_hex": "efbbbf446174652c416d6f756e742c50617965650a323032362d31312d30332c2d31322e35302c436166c3a9204dc3bc6c6c65720a323032362d31312d30342c2d332e32302c42727574c48372696120c898746566616e0a",
+      "key_hex": "28d9ea95caf102e5055d1a54ffc854890060a609bc89d0e3c1d4d8c61682d687",
+      "nonce_hex": "57bee5331db85b214a4f39ed",
+      "aad_hex": "4c4e5745422d46494c452d4141442d763138663335613135322d356138352d343233342d623135662d646333643565663261393266aaaaaaaabbbb4ccc8dddeeeeeeeeeeee",
+      "ciphertext_hex": "cd6095d8e4cded7741ca0e7e366a1f8b9068974fded810987e2b0a21a3b232317331f739b19cc873d3e061e259e6fdde4138953dce6e499e08af81a54803153d26f6b619355c55a04bdd19414878b9f3488138b0bc04a14c86747ea2141eb5776e1e79d8a87a804d",
+      "body_hex": "4c4e574542465631cd6095d8e4cded7741ca0e7e366a1f8b9068974fded810987e2b0a21a3b232317331f739b19cc873d3e061e259e6fdde4138953dce6e499e08af81a54803153d26f6b619355c55a04bdd19414878b9f3488138b0bc04a14c86747ea2141eb5776e1e79d8a87a804d",
+      "body_sha256_hex": "37fdbc3f5d0bec43c2b88adf64d8d5c33482845358fd483973836d1aeda1baf3",
+      "proposal": "{\"file\":{\"body_sha256\":\"N_28P10L7EPCuIrfZNjVwzSChFNY_Ug5c4NtGu2huvM\",\"key\":\"KNnqlcrxAuUFXRpU_8hUiQBgpgm8idDjwdTYxhaC1oc\",\"media_type\":\"text/csv\",\"name\":\"bank-2026-10.csv\",\"nonce\":\"V77lMx24WyFKTznt\",\"size\":88},\"kind\":\"file.import\",\"v\":1}",
+      "csv_reading": "utf-8"
+    },
+    {
+      "name": "valid-csv-latin-1",
+      "description": "An ISO 8859-1 CSV file: not well-formed UTF-8, so the phone reads it as Latin-1 (inbox.md 7.3, check 6). csv_text is the text that reading gives.",
+      "item_id": "7e54d4fc-bfab-46b2-a064-c58ae9a6a98a",
+      "media_type": "text/csv",
+      "size": 82,
+      "plaintext_hex": "446174756d3b4265747261673b456d7066e46e6765720d0a30332e31312e323032363b2d31322c35303b436166e9204dfc6c6c65720d0a30342e31312e323032363b2d332c32303b42e4636b657265690d0a",
+      "key_hex": "671e72f8e5ee2a7892a7e881050496d1d40ac6cfac56db6efc5f69b4d0a9d4fd",
+      "nonce_hex": "3f7fb751c82a88ceb6bdb736",
+      "aad_hex": "4c4e5745422d46494c452d4141442d763137653534643466632d626661622d343662322d613036342d633538616539613661393861aaaaaaaabbbb4ccc8dddeeeeeeeeeeee",
+      "ciphertext_hex": "896a079737d9e044829e0a93c6421bd6e0c57da79003b6b1a5f1d0053755bc1b50503b84d62d4f6884d7455d40bc50ca8e64d38e192315730078abec463d2f5fbeecc96f2a443dd29efce2ddb540a77d908c9304913eb34e4f2eb5d890767d1185f2",
+      "body_hex": "4c4e574542465631896a079737d9e044829e0a93c6421bd6e0c57da79003b6b1a5f1d0053755bc1b50503b84d62d4f6884d7455d40bc50ca8e64d38e192315730078abec463d2f5fbeecc96f2a443dd29efce2ddb540a77d908c9304913eb34e4f2eb5d890767d1185f2",
+      "body_sha256_hex": "18c09df8c9d7b7af8b8b829a59ba7dd10329befb08532b4b3cddbde77dc84581",
+      "proposal": "{\"file\":{\"body_sha256\":\"GMCd-MnXt6-Li4KaWbp90QMpvvsIUytLPN29533IRYE\",\"key\":\"Zx5y-OXuKniSp-iBBQSW0dQKxs-sVttu_F9ptNCp1P0\",\"media_type\":\"text/csv\",\"name\":\"Umsätze 2026-10.csv\",\"nonce\":\"P3-3UcgqiM62vbc2\",\"size\":82},\"kind\":\"file.import\",\"v\":1}",
+      "csv_reading": "latin-1",
+      "csv_text": "Datum;Betrag;Empfänger\r\n03.11.2026;-12,50;Café Müller\r\n04.11.2026;-3,20;Bäckerei\r\n"
+    },
+    {
+      "name": "valid-csv-whose-bytes-start-like-a-pdf",
+      "description": "A text/csv file that starts with %PDF-: a CSV has no content check, so it opens.",
+      "item_id": "d9dcd7f0-7a44-4ff3-92f3-957c3ceb84da",
+      "media_type": "text/csv",
+      "size": 33,
+      "plaintext_hex": "255044462d206973206f6e6c79207465787420696e2061204353562066696c650a",
+      "key_hex": "cf056e463f5922ef76b3400fbeb85028eb9ea8f7fd24f5b5a0dc986838df180b",
+      "nonce_hex": "e94d78e781eed80d25f009c3",
+      "aad_hex": "4c4e5745422d46494c452d4141442d763164396463643766302d376134342d346666332d393266332d393537633363656238346461aaaaaaaabbbb4ccc8dddeeeeeeeeeeee",
+      "ciphertext_hex": "8129ef33ebcff99d89d056dcf6a18b772d779aa7cb0a1ded92230be721864db39febfbbcfee5187b9cbb35725f3fb8afa8",
+      "body_hex": "4c4e5745424656318129ef33ebcff99d89d056dcf6a18b772d779aa7cb0a1ded92230be721864db39febfbbcfee5187b9cbb35725f3fb8afa8",
+      "body_sha256_hex": "95c78efc3a67c946ab55aab565048585fb506de79d47a2e656cbc44fea1a31f0",
+      "proposal": "{\"file\":{\"body_sha256\":\"lceO_DpnyUarVaq1ZQSFhftQbeedR6LmVsvET-oaMfA\",\"key\":\"zwVuRj9ZIu92s0APvrhQKOueqPf9JPW1oNyYaDjfGAs\",\"media_type\":\"text/csv\",\"name\":\"notes.txt\",\"nonce\":\"6U1454Hu2A0l8AnD\",\"size\":33},\"kind\":\"file.import\",\"v\":1}",
+      "csv_reading": "utf-8"
+    },
+    {
+      "name": "valid-one-byte-csv",
+      "description": "The smallest file, one byte: the body is 25 bytes.",
+      "item_id": "b58ce40b-7be9-4831-87c2-93ad4b6136c6",
+      "media_type": "text/csv",
+      "size": 1,
+      "plaintext_hex": "78",
+      "key_hex": "27971470bc00614f92ee8e7c52d162cf238870bfc67b9a0148f7565fed38b919",
+      "nonce_hex": "fce4427ab13c76da510d93fb",
+      "aad_hex": "4c4e5745422d46494c452d4141442d763162353863653430622d376265392d343833312d383763322d393361643462363133366336aaaaaaaabbbb4ccc8dddeeeeeeeeeeee",
+      "ciphertext_hex": "1dc42364f9e894f32db6015fb08fc00ad2",
+      "body_hex": "4c4e5745424656311dc42364f9e894f32db6015fb08fc00ad2",
+      "body_sha256_hex": "88953349df5286de69446afb0b851029eebf76ce81ab61bc199f41d69226aa65",
+      "proposal": "{\"file\":{\"body_sha256\":\"iJUzSd9Sht5pRGr7C4UQKe6_ds6Bq2G8GZ9B1pImqmU\",\"key\":\"J5cUcLwAYU-S7o58UtFizyOIcL_Ge5oBSPdWX-04uRk\",\"media_type\":\"text/csv\",\"name\":\"a.csv\",\"nonce\":\"_ORCerE8dtpRDZP7\",\"size\":1},\"kind\":\"file.import\",\"v\":1}",
+      "csv_reading": "utf-8"
+    }
+  ],
+  "body_rejections": [
+    {
+      "name": "present-no-body",
+      "description": "The server answered 404: there is no body.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": false,
+      "body_hex": "",
+      "expect": {"step":1,"check":"present","reason":"file_missing"}
+    },
+    {
+      "name": "framing-empty-body",
+      "description": "A body of 0 bytes.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "",
+      "expect": {"step":2,"check":"framing","reason":"file_invalid"}
+    },
+    {
+      "name": "framing-wrong-magic",
+      "description": "The body starts with LNWEBFV2.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465632cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "expect": {"step":2,"check":"framing","reason":"file_invalid"}
+    },
+    {
+      "name": "framing-below-the-minimum",
+      "description": "The first 24 bytes of the body: shorter than the 25 bytes of a one-byte file.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c1626",
+      "expect": {"step":2,"check":"framing","reason":"file_invalid"}
+    },
+    {
+      "name": "hash-truncated-by-one-byte",
+      "description": "The body without its last byte: long enough, so the hash catches it.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd",
+      "expect": {"step":3,"check":"hash","reason":"file_invalid"}
+    },
+    {
+      "name": "hash-changed-byte",
+      "description": "One ciphertext byte changed.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490057f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "expect": {"step":3,"check":"hash","reason":"file_invalid"}
+    },
+    {
+      "name": "hash-another-items-body",
+      "description": "The body of another item (the UTF-8 CSV) served for this one.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cd6095d8e4cded7741ca0e7e366a1f8b9068974fded810987e2b0a21a3b232317331f739b19cc873d3e061e259e6fdde4138953dce6e499e08af81a54803153d26f6b619355c55a04bdd19414878b9f3488138b0bc04a14c86747ea2141eb5776e1e79d8a87a804d",
+      "expect": {"step":3,"check":"hash","reason":"file_invalid"}
+    },
+    {
+      "name": "open-sealed-for-another-item",
+      "description": "The same file, key and nonce sealed for another item ID, with body_sha256 over that body: the AAD differs.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"ZGk0Ih7kp12j3d11-YiKyuXDP2veMUcYJ2e4OZp-ygk\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a8fff02f40c069473086f394ce3e03ef83",
+      "expect": {"step":4,"check":"open","reason":"file_invalid"}
+    },
+    {
+      "name": "open-sealed-for-another-installation",
+      "description": "Sealed for this item ID under another installation ID, with body_sha256 over that body.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"8XpRiELut68WX45GSnk_r_MzGJ_x-uJv5nOBWlT3Yp0\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a8ca1ece851dea333c17e1d8a54b5943e7",
+      "expect": {"step":4,"check":"open","reason":"file_invalid"}
+    },
+    {
+      "name": "open-wrong-key",
+      "description": "The proposal carries another key.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"lTXJfxWlJai5iAhUoi0vWys-SY1_UPhcjelsa54deAA\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "expect": {"step":4,"check":"open","reason":"file_invalid"}
+    },
+    {
+      "name": "open-wrong-nonce",
+      "description": "The proposal carries another nonce.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"RiueqlBFG6YsvE-x\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "expect": {"step":4,"check":"open","reason":"file_invalid"}
+    },
+    {
+      "name": "open-changed-tag-with-a-matching-hash",
+      "description": "The last tag byte changed, and body_sha256 recomputed over the changed body.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"-QCu6BRWXcOV_8W4YZXpcNFLkYIfVmwB4thy0Du60oo\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd73",
+      "expect": {"step":4,"check":"open","reason":"file_invalid"}
+    },
+    {
+      "name": "length-size-one-more",
+      "description": "The proposal's size is one more than the file: hash and AEAD are right, so check 5 catches it.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":330},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "expect": {"step":5,"check":"length","reason":"file_invalid"}
+    },
+    {
+      "name": "length-size-one-less",
+      "description": "The proposal's size is one less than the file.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":328},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc490047f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a861e22d3a9e802ff385952c6db834dd72",
+      "expect": {"step":5,"check":"length","reason":"file_invalid"}
+    },
+    {
+      "name": "content-pdx",
+      "description": "A PDF whose file starts with %PDX-.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"mySzwCfWjcr9dSCfq2CWQIpmM0VL0mBoTLWpteMRe18\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631cbc4901a7f4b740ebc2f669c4d4c16264d1ee99cccd209fe6a62b00c4a897937bb9c9e4fa86afd9e206766b78a23873530c40b5f68481691065dca0a2ae9ec5891c55fedc41498e0fdee785ac80aec0d1643456e42a5090427c297cd74997e9626a8644cf7c5fe291dd9493c2e87c6b0940779ba0d7ac6478aadc368157b9dafd4ed0b28ad978b7a515e97007c700698735eca7dc0d51a3bb5076997694af96c1b3cabc309967bcc262693c17205f10a8cec9904b9ecc74fc046d1cce45572093513305d50711707fc7f189265a0f1bb50ef7ff69b353c3639a30412301c4ada71854bbd2224e43e4024f72703330da9ebb7893429507eff57ba3e874de4eb5a0f3d23d0cdf2dbd8f5a3a0f7b880e8c7b19b0f3a104c607bc84434355d9684860f8c67403885c16882b14f526c8f14fc36618974f85ceb9a4cd76cffdd9c33038a6864bdef5fbc79a8e2b1b0d587bccd32039e505d72a9049e",
+      "expect": {"step":6,"check":"content","reason":"file_invalid"}
+    },
+    {
+      "name": "content-pdf-after-a-leading-newline",
+      "description": "A PDF whose %PDF- comes after one newline: it must be at offset 0.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"VC8IV_Qkfrd6YWXf7DaTlFXifpDSrRgezHRnYYjL_HM\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":330},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631e4b1840614576b178114778c5d031b2e2d28e980c3a924f77f27bf60689c6c3ab894d940d75bfb9c363474a59a33f5472ec43f3063421d9c0e3df2183af9a35599a569edd81be3cdf4fb3d55b73bea0f00104a0a60a81e575caa84dd64eb71eb29c44856ecdfaa380cc74908418cccbb990f19831e6ad60887a5a35e156792d4f9e41e6da2e8ba7c531b987f4d631193690ad86fd0c56849ba6541966442da410c64d0a819866bde242683d073059c7792ecad6bb2e6cc42c826a3c6f3561e3325070e6750711707fc7f189265b0e7b850e979e3dd73160c39a30412301c4ada789c5bbd2224e42e0e6add1d03330da9ebb7893124486eff57ba3e9703aac1600f3d23d0cdf2dad8f1b6b0f7b880e8d7ffd52544165f687ec1534c035d8a8bfa359f78052c91ce15bfb154067d9e04ec44139774cc25ec8f5fd160f5ca9f5f3883665892ef3fb670e484a4fb14c7ef14bb4d8d06edb7a8424b99",
+      "expect": {"step":6,"check":"content","reason":"file_invalid"}
+    },
+    {
+      "name": "content-csv-text-as-pdf",
+      "description": "CSV text sent as application/pdf.",
+      "item_id": "f25ccc31-9d45-4d10-9c38-516c6882b3ef",
+      "proposal": "{\"file\":{\"body_sha256\":\"80vXuSL99jaChyMqEZeOD7Av4RIhkdTI-Pn6oWIA8gg\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":88},\"kind\":\"file.import\",\"v\":1}",
+      "found": true,
+      "body_hex": "4c4e574542465631012f6b06330e3f15f77329d90357581c265bb0d9e9b440bc396fae7e06cd2b77f9ca8c4ecd3bb6b83221973e9a4e16a9629664480c1e49c15a7ac91b37f9b716d6fc4de3d4178eebf8ff9cf6ea02ea48adfb1e404da0142e71621e580392f6bd450819621f28e182",
+      "expect": {"step":6,"check":"content","reason":"file_invalid"}
+    }
+  ],
+  "description": "File drop (Phase 3 Part B, inbox.md part 7). bodies are sealed files: AES-256-GCM with key_hex and nonce_hex, AAD aad_hex (LNWEB-FILE-AAD-v1 || item_id as 36 ASCII bytes || installation_id as 16 raw bytes), body = LNWEBFV1 || ciphertext_hex; body_sha256_hex is the SHA-256 of the whole body; proposal is the exact file.import plaintext that carries them. A reader seals plaintext_hex with the key and nonce and must get body_hex, and opens body_hex with the proposal. For text/csv, csv_reading is how the phone reads the file (utf-8 when well-formed, otherwise latin-1), and csv_text the text of a latin-1 reading. body_rejections each fail one check of inbox.md 7.3: open body_hex (found false means the server answered 404) for item_id with the proposal, and expect names the check (step 1 to 6), its name and the reason. proposal_cases are file.import cases in the format of proposal-changes-v1.json.",
+  "installation_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "limits": {
+    "max_body": 16777240,
+    "max_name_scalars": 255,
+    "max_size": 16777216,
+    "min_body": 25,
+    "overhead": 24
+  },
+  "proposal_cases": [
+    {
+      "name": "valid-pdf",
+      "description": "The proposal of the valid-pdf body.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-csv",
+      "description": "The proposal of the valid-csv-utf-8-with-bom body.",
+      "input": "{\"file\":{\"body_sha256\":\"N_28P10L7EPCuIrfZNjVwzSChFNY_Ug5c4NtGu2huvM\",\"key\":\"KNnqlcrxAuUFXRpU_8hUiQBgpgm8idDjwdTYxhaC1oc\",\"media_type\":\"text/csv\",\"name\":\"bank-2026-10.csv\",\"nonce\":\"V77lMx24WyFKTznt\",\"size\":88},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-latin-1-csv-with-a-non-ascii-name",
+      "description": "The proposal of the valid-csv-latin-1 body: its name is NFC text.",
+      "input": "{\"file\":{\"body_sha256\":\"GMCd-MnXt6-Li4KaWbp90QMpvvsIUytLPN29533IRYE\",\"key\":\"Zx5y-OXuKniSp-iBBQSW0dQKxs-sVttu_F9ptNCp1P0\",\"media_type\":\"text/csv\",\"name\":\"Umsätze 2026-10.csv\",\"nonce\":\"P3-3UcgqiM62vbc2\",\"size\":82},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-name-255-scalars",
+      "description": "A name of 255 Unicode scalar values (251 precomposed e-acute, then .pdf): the limit counts scalars, not bytes.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-name-with-a-path",
+      "description": "A name that looks like a path: the phone shows it and never uses it as one.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"../Statements/2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-name-with-an-emoji",
+      "description": "A name with a character outside the BMP.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"📄 statement.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-size-16-mib",
+      "description": "size 16,777,216, the largest.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":16777216},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true}
+    },
+    {
+      "name": "valid-members-in-another-order",
+      "description": "The same proposal with members in another order and whitespace: valid, and not canonical.",
+      "input": "{ \"v\": 1, \"kind\": \"file.import\", \"file\": {\"size\": 329, \"nonce\": \"__8QwuuGdcYaBa1W\", \"name\": \"statement-2026-10.pdf\", \"media_type\": \"application/pdf\", \"key\": \"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\", \"body_sha256\": \"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\"} }",
+      "expect": {"ok":true,"kind":"file.import","canonical":false}
+    },
+    {
+      "name": "malformed-extra-top-member",
+      "description": "An extra top-level member.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-missing-file",
+      "description": "No file member.",
+      "input": "{\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-with-the-phase-2-shape",
+      "description": "kind, transaction and v: not the shape of file.import v1.",
+      "input": "{\"kind\":\"file.import\",\"transaction\":{},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-file-not-an-object",
+      "description": "file is an array.",
+      "input": "{\"file\":[],\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-file-extra-member",
+      "description": "file has a seventh member.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"path\":\"/tmp\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-file-missing-member",
+      "description": "file has no nonce.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-duplicate-member-in-file",
+      "description": "size twice.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":1,\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-in-name",
+      "description": "An unpaired surrogate escape in name.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"a\\ud800.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-name-null",
+      "description": "name is null.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":null,\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-size-zero",
+      "description": "size 0.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":0},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-size-over-16-mib",
+      "description": "size 16,777,217.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":16777217},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-size-negative",
+      "description": "size -1.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":-1},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-size-fraction",
+      "description": "size 1.5.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":1.5},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-size-string",
+      "description": "size as a string.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":\"312\"},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-media-type-text-plain",
+      "description": "media_type text/plain.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"text/plain\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-media-type-upper-case",
+      "description": "media_type Application/PDF.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"Application/PDF\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-media-type-empty",
+      "description": "media_type empty.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-key-31-bytes",
+      "description": "A key of 31 bytes.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iQ\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-key-padded",
+      "description": "The key with base64 padding.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU=\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-key-standard-alphabet",
+      "description": "The key in the standard base64 alphabet.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"+RW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-nonce-16-bytes",
+      "description": "A nonce of 16 bytes.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"zRW5SeY0jPcTsG9-GsNFaQ\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-body-sha256-trailing-bits",
+      "description": "body_sha256 whose last character leaves non-zero trailing bits.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RR\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "text-name-256-scalars",
+      "description": "A name of 256 Unicode scalar values.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-name-nfd",
+      "description": "A name in NFD.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"Cafe\\u0301.csv\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-name-empty",
+      "description": "An empty name.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-name-blank",
+      "description": "A name of spaces.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"   \",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-name-newline",
+      "description": "A newline in the name.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"a\\nb.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-name-bidi-override",
+      "description": "A right-to-left override, which would make a name that ends in fdp.exe show as one that ends in exe.pdf.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement‮fdp.exe\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-name-c1-control",
+      "description": "A C1 control in the name.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"ab.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "unsupported-file-import-v2",
+      "description": "file.import at v 2 with a v1 body.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-file-import-v2-with-a-broken-body",
+      "description": "file.import at v 2: the body is not looked at.",
+      "input": "{\"kind\":\"file.import\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "order-malformed-before-text",
+      "description": "size 0 and an NFD name: malformed wins.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"Cafe\\u0301.csv\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":0},\"kind\":\"file.import\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "order-unsupported-before-text",
+      "description": "v 2 and an NFD name: unsupported wins.",
+      "input": "{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"Cafe\\u0301.csv\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    }
+  ]
+}

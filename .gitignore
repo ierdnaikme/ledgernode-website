@@ -1,6 +1,13 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
+
+
+# Plans, designs, reviews and working notes stay local. Guides for people who run Website go in
+# docs/guide/, which is tracked.
+docs/*
+!docs/guide/
+.claude/
+.enjoy-*/
+
+
 # Binaries for programs and plugins
 *.exe
 *.exe~
@@ -29,6 +36,16 @@ go.work.sum
 # env file
 .env
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# Web build output: only the placeholder is tracked. The browser test bundle is never tracked.
+web/dist/*
+!web/dist/.keep
+web/testdist/
+
+# Local development data (lnweb serve --data-dir .devdata)
+.devdata/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,701 @@
+{
+  "cases": [
+    {
+      "name": "valid-simple-expense",
+      "description": "An expense with an existing category and a new payee name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-split-expense",
+      "description": "An expense split over two categories, one leg with a note.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":900,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"note\":null},{\"amount_minor\":350,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"note\":\"coffee\"}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-income",
+      "description": "An income with a category and no payee.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":350000,\"category_id\":\"7CEFDA1F-8773-4E25-9AF4-D0D3D1493B55\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"income\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-same-currency-transfer",
+      "description": "A transfer between two EUR accounts: both amounts equal.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-cross-currency-transfer",
+      "description": "A transfer from EUR to RON: two amounts, as the owner typed them.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-refund",
+      "description": "A refund: an expense category, no link to the original, an existing payee.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":\"1B676976-85C5-4E10-AD95-8673FF4B024F\",\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"refund\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-existing-payee",
+      "description": "An expense with an existing payee ID.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":\"1B676976-85C5-4E10-AD95-8673FF4B024F\",\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-row-key-128-bytes",
+      "description": "A payee_id of 128 bytes, the longest row key (erratum 2026-12-02).",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":\"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\",\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-no-payee",
+      "description": "An expense with neither payee member: the save path adds missing_payee.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-tags-and-note",
+      "description": "Two tags and a note with non-ASCII text.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"déjeuner – crème brûlée 🍮\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[\"484C4459-1BA7-44A0-82B0-E7D21CF41727\",\"55429704-093B-4190-9B49-2D0CF5CC1C2E\"],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-largest-amount",
+      "description": "amount_minor 9007199254740991 (2^53 - 1).",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":9007199254740991,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-leap-day",
+      "description": "2024-02-29.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2024-02-29\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-payee-name-200-characters",
+      "description": "A payee name of exactly 200 Unicode scalar values.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-note-400-characters",
+      "description": "A note of exactly 400 Unicode scalar values.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-twenty-legs",
+      "description": "A split of 20 legs, one minor unit each.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":20,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"category-0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-1\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-2\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-3\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-4\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-5\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-6\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-7\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-8\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-9\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-10\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-11\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-12\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-13\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-14\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-15\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-16\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-17\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-18\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"category-19\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-twenty-tags",
+      "description": "20 unique tag IDs.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[\"tag-0\",\"tag-1\",\"tag-2\",\"tag-3\",\"tag-4\",\"tag-5\",\"tag-6\",\"tag-7\",\"tag-8\",\"tag-9\",\"tag-10\",\"tag-11\",\"tag-12\",\"tag-13\",\"tag-14\",\"tag-15\",\"tag-16\",\"tag-17\",\"tag-18\",\"tag-19\"],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true}
+    },
+    {
+      "name": "valid-surrogate-pair-escape",
+      "description": "A note written with the escaped surrogate pair for U+1F600: one character, not canonical text.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x\\ud83d\\ude00y\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":false,"note":"x😀y"}
+    },
+    {
+      "name": "valid-emoji-raw",
+      "description": "The same character written as UTF-8.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x😀y\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true,"note":"x😀y"}
+    },
+    {
+      "name": "valid-escaped-backslash-before-u",
+      "description": "A note whose JSON is x, an escaped backslash, then ud800y: the text is a backslash and the letters ud800, not a surrogate.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x\\\\ud800y\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":true,"canonical":true,"note":"x\\ud800y"}
+    },
+    {
+      "name": "valid-trailing-whitespace",
+      "description": "JSON whitespace after the object is not data.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1} \n",
+      "expect": {"ok":true,"canonical":false}
+    },
+    {
+      "name": "malformed-empty",
+      "description": "No bytes.",
+      "input": "",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-truncated",
+      "description": "The text stops inside the object.",
+      "input": "{\"kind\":\"transaction.create\",\"transactio",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-trailing-data",
+      "description": "A second value after the object.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}{}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-byte-order-mark",
+      "description": "A byte order mark before the object.",
+      "input": "﻿{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-not-an-object",
+      "description": "An array.",
+      "input": "[]",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-duplicate-top-member",
+      "description": "v appears twice.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1,\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-duplicate-transaction-member",
+      "description": "note appears twice.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-missing-top-member",
+      "description": "v is missing.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"}}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-extra-top-member",
+      "description": "An unknown top-level member.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-kind-format",
+      "description": "kind has an upper-case letter.",
+      "input": "{\"kind\":\"Transaction\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-v-zero",
+      "description": "v is 0.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":0}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-v-string",
+      "description": "v is a string.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":\"1\"}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-transaction-not-an-object",
+      "description": "transaction is a string.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":\"x\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-missing-transaction-member",
+      "description": "note is missing.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-extra-transaction-member",
+      "description": "An unknown member in transaction.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"x\":1,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-unknown-type",
+      "description": "type is balance_adjustment.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"balance_adjustment\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-amount-fraction",
+      "description": "amount_minor 1250.0.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250.0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-amount-exponent",
+      "description": "amount_minor 1e3.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1e3,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-amount-above-safe-range",
+      "description": "amount_minor 9007199254740992 (2^53): an integer outside the safe range is malformed, not amount_invalid.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":9007199254740992,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-amount-below-safe-range",
+      "description": "amount_minor -9007199254740992.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":-9007199254740992,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-amount-string",
+      "description": "amount_minor is a string.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":\"1250\",\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-currency-lower-case",
+      "description": "currency eur.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"eur\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-currency-four-letters",
+      "description": "currency EURO.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EURO\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-empty-account-id",
+      "description": "account_id is empty.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-null-account-id",
+      "description": "account_id is null.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":null,\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-row-key-with-control",
+      "description": "account_id holds a tab.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"A\\t1\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-row-key-129-bytes",
+      "description": "account_id of 129 bytes.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-both-payees",
+      "description": "payee_id and payee_name are both set.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":\"1B676976-85C5-4E10-AD95-8673FF4B024F\",\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-21-tags",
+      "description": "21 tag IDs.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\"],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-duplicate-tag",
+      "description": "The same tag twice.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[\"a\",\"a\"],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-tag-not-a-string",
+      "description": "A tag ID that is a number.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[1],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-legs-not-an-array",
+      "description": "split_legs is an object.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":{},\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-leg-missing-member",
+      "description": "A leg without note.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C\"}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-leg-note-number",
+      "description": "A leg note that is a number.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C\",\"note\":1},{\"amount_minor\":1249,\"category_id\":\"D\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-note-number",
+      "description": "note is a number.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":1,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-date-number",
+      "description": "transaction_date is a number.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":20261109,\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-unpaired-high",
+      "description": "A note with an escaped high surrogate and no low one. A parser that turns it into U+FFFD would accept it; the spec says it is malformed.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x\\ud800y\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-unpaired-low",
+      "description": "A note with an escaped low surrogate and no high one.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x\\udc00y\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-reversed-pair",
+      "description": "A low surrogate escape followed by a high one.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x\\udc00\\ud800y\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-high-then-letter",
+      "description": "A high surrogate escape followed by an ordinary escape.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"x\\ud83d\\u0041\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-in-payee-name",
+      "description": "An unpaired low surrogate in payee_name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"\\udfff\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-surrogate-in-leg-note",
+      "description": "An unpaired high surrogate in a leg note.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1000,\"category_id\":\"C\",\"note\":\"\\ud800\"},{\"amount_minor\":250,\"category_id\":\"D\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "unsupported-kind",
+      "description": "A well-formed kind that Phase 2 does not take.",
+      "input": "{\"kind\":\"transaction.edit\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-version",
+      "description": "v 2.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-kind-with-an-empty-transaction",
+      "description": "An unsupported kind is reported before transaction is looked at beyond being an object.",
+      "input": "{\"kind\":\"transaction.edit\",\"transaction\":{},\"v\":1}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "amount-zero",
+      "description": "amount_minor 0.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "amount-negative",
+      "description": "amount_minor -5.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":-5,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "amount-to-amount-zero",
+      "description": "A transfer with to_amount_minor 0.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":0,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "amount-leg-zero",
+      "description": "A leg with amount_minor 0.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":0,\"category_id\":\"C\",\"note\":null},{\"amount_minor\":1250,\"category_id\":\"D\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "split-category-and-legs",
+      "description": "Both category_id and split_legs.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-neither-category-nor-legs",
+      "description": "An expense with neither.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-refund-without-category",
+      "description": "A refund without a category.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"refund\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-refund-with-legs",
+      "description": "A refund with legs.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"refund\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-one-leg",
+      "description": "A single leg.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1250,\"category_id\":\"C\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-21-legs",
+      "description": "21 legs of one minor unit, summing to 21.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":21,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C2\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C3\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C4\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C5\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C6\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C7\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C8\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C9\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C10\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C11\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C12\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C13\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C14\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C15\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C16\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C17\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C18\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C19\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C20\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-uneven",
+      "description": "Legs of 1000 and 249 for an amount of 1250.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1000,\"category_id\":\"C\",\"note\":null},{\"amount_minor\":249,\"category_id\":\"D\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-repeated-category",
+      "description": "Two legs in the same category.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1000,\"category_id\":\"C\",\"note\":null},{\"amount_minor\":250,\"category_id\":\"C\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "transfer-without-destination-account",
+      "description": "to_account_id is null.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-without-destination-currency",
+      "description": "to_currency is null.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-without-destination-amount",
+      "description": "to_amount_minor is null.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":null,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-to-the-same-account",
+      "description": "to_account_id equals account_id.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-with-category",
+      "description": "A transfer with a category.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-with-payee-name",
+      "description": "A transfer with a payee name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"X\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-with-payee-id",
+      "description": "A transfer with a payee ID.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":\"1B676976-85C5-4E10-AD95-8673FF4B024F\",\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-with-legs",
+      "description": "A transfer with split legs.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-same-currency-two-amounts",
+      "description": "to_currency equals currency but the amounts differ.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"EUR\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-members-on-an-expense",
+      "description": "to_account_id on an expense.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-amount-on-an-expense",
+      "description": "to_amount_minor on an expense.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":5,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "text-payee-not-nfc",
+      "description": "A payee name in NFD: e and a combining acute accent.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Cafe\\u0301\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-newline",
+      "description": "A newline in the payee name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner\\nCafé\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-del",
+      "description": "DEL in the payee name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner\\u007fCafé\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-c1-control",
+      "description": "U+0085 in the payee name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner\\u0085Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-empty",
+      "description": "An empty payee name.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-blank",
+      "description": "A payee name of spaces, a no-break space and an ideographic space.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\" \\u00a0\\u3000\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-201-characters",
+      "description": "A payee name of 201 characters.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-201-scalars-in-200-characters",
+      "description": "200 characters in 201 scalars: x with a combining acute accent has no composed form. Scalars are counted.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax\\u0301\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-note-right-to-left-override",
+      "description": "U+202E in a note.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"a\\u202eb\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-note-isolate",
+      "description": "U+2066 in a note.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"a\\u2066b\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-note-blank",
+      "description": "A note of two spaces.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"  \",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-note-401-characters",
+      "description": "A note of 401 characters.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-leg-note-tab",
+      "description": "A tab in a leg note.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[{\"amount_minor\":1000,\"category_id\":\"C\",\"note\":\"a\\tb\"},{\"amount_minor\":250,\"category_id\":\"D\",\"note\":null}],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "date-february-30",
+      "description": "2026-02-30.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-02-30\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-february-29-in-a-common-year",
+      "description": "2026-02-29.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-02-29\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-month-13",
+      "description": "2026-13-01.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-13-01\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-short-month",
+      "description": "2026-1-09.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-1-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-no-hyphens",
+      "description": "20261109.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"20261109\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-year-zero",
+      "description": "0000-01-01.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"0000-01-01\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-empty",
+      "description": "An empty date.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "order-malformed-before-unsupported",
+      "description": "An unsupported kind and an extra top-level member: malformed wins.",
+      "input": "{\"kind\":\"transaction.edit\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "order-malformed-before-amount",
+      "description": "amount_minor 0 and an unknown type: malformed wins.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"other\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "order-unsupported-before-amount",
+      "description": "An unsupported kind over a transaction with amount_minor 0: unsupported wins.",
+      "input": "{\"kind\":\"transaction.edit\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "order-amount-before-split",
+      "description": "amount_minor 0 and neither category nor legs: amount_invalid wins.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "order-split-before-transfer",
+      "description": "No category and legs, and a to_account_id on an expense: split_invalid wins.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "order-transfer-before-text",
+      "description": "A transfer to the same account and a newline in the note: transfer_invalid wins.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"note\":\"\\n\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"transaction_date\":\"2026-11-09\",\"type\":\"transfer\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "order-text-before-date",
+      "description": "A newline in the note and 2026-02-30: text_invalid wins.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"\\n\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-02-30\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "order-surrogate-before-amount",
+      "description": "An unpaired surrogate and amount_minor 0: malformed wins.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":\"\\ud800\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    }
+  ],
+  "description": "Proposal content cases (spec/inbox.md, part 2). input is the exact text of the plaintext of an item. An ok case must decode; with canonical true the text is also exactly what a builder writes (members in ASCII order, no whitespace), so a builder fed the decoded fields must produce these bytes. A rejection names the structural reason and its code (proposal. plus the reason). The first failure of section 2.4 wins, and the order- cases carry two faults. Row keys are those of mirror-1.1.json."
+}

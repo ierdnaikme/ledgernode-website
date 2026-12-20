@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Container version="2">
+  <Name>LedgerNode Web - Tailscale</Name>
+  <Repository>tailscale/tailscale:v1.104.2@sha256:b11583ad2e93e4671128538c88cf11f460444a5d7e449311dd1933a400ab849d</Repository>
+  <Registry>https://hub.docker.com/r/tailscale/tailscale</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/ierdnaikme/ledgernode-website/issues</Support>
+  <Project>https://github.com/ierdnaikme/ledgernode-website</Project>
+  <Overview>Private Tailscale Serve sidecar for LedgerNode Web. Publishes no host or LAN port and requires the checked-in serve.json configuration. Exclude both ln-web-tailscale and ln-web from the Appdata Backup plugin.</Overview>
+  <Category>Network:Other</Category>
+  <ExtraParams>--read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=256 --tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m --tmpfs=/var/run/tailscale:rw,nosuid,nodev,size=16m --health-cmd="wget -q -O /dev/null http://127.0.0.1:9002/healthz" --health-interval=5s --health-timeout=3s --health-retries=12 --health-start-period=15s</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Create the host serve.json from deploy/tailscale/serve.json (copy it into the Serve configuration directory) before starting this container. Use the exact container name ln-web-tailscale.</Requires>
+  <Config Name="Tailscale state" Target="/var/lib/tailscale" Default="/mnt/user/appdata/ln-web/tailscale-state" Mode="rw" Description="Persistent Tailscale node identity. Protect and back up this directory." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/ln-web/tailscale-state</Config>
+  <Config Name="Tailscale Serve configuration" Target="/config" Default="/mnt/user/appdata/ln-web/tailscale-config" Mode="ro" Description="Directory containing serve.json. Mount the directory, not the individual file." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/ln-web/tailscale-config</Config>
+  <Config Name="Initial Tailscale auth key" Target="TS_AUTHKEY" Default="" Mode="" Description="One-off auth key from the Tailscale admin console (Settings, Keys), or the tag:ln-web key printed by lnweb tailnet-setup. Clearing the spent key after enrollment is optional hygiene." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Tailnet hostname" Target="TS_HOSTNAME" Default="ln-web" Mode="" Description="Use an unremarkable name because the HTTPS hostname appears in public certificate-transparency logs." Type="Variable" Display="always" Required="true" Mask="false">ln-web</Config>
+  <Config Name="Authenticate once" Target="TS_AUTH_ONCE" Default="true" Mode="" Description="Reuse persistent Tailscale state instead of authenticating on every restart." Type="Variable" Display="advanced" Required="true" Mask="false">true</Config>
+  <Config Name="Enable health endpoint" Target="TS_ENABLE_HEALTH_CHECK" Default="true" Mode="" Description="Expose the loopback health endpoint used for namespace recovery." Type="Variable" Display="advanced" Required="true" Mask="false">true</Config>
+  <Config Name="Health endpoint address" Target="TS_LOCAL_ADDR_PORT" Default="127.0.0.1:9002" Mode="" Description="Keep the Tailscale health endpoint inside the shared loopback namespace." Type="Variable" Display="advanced" Required="true" Mask="false">127.0.0.1:9002</Config>
+  <Config Name="Tailscale state directory" Target="TS_STATE_DIR" Default="/var/lib/tailscale" Mode="" Description="Container state directory." Type="Variable" Display="advanced" Required="true" Mask="false">/var/lib/tailscale</Config>
+  <Config Name="Tailscale Serve config path" Target="TS_SERVE_CONFIG" Default="/config/serve.json" Mode="" Description="Tailnet-only HTTPS reverse proxy configuration." Type="Variable" Display="advanced" Required="true" Mask="false">/config/serve.json</Config>
+  <Config Name="Tailscale tag" Target="TS_EXTRA_ARGS" Default="" Mode="" Description="Empty by default: the node joins untagged, like your other devices. After lnweb tailnet-setup (optional hardening), set --advertise-tags=tag:ln-web." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Userspace networking" Target="TS_USERSPACE" Default="true" Mode="" Description="Avoids NET_ADMIN, NET_RAW, and /dev/net/tun privileges." Type="Variable" Display="advanced" Required="true" Mask="false">true</Config>
+  <Config Name="Accept tailnet DNS" Target="TS_ACCEPT_DNS" Default="false" Mode="" Description="The sidecar does not replace the ln-web container's Docker DNS configuration." Type="Variable" Display="advanced" Required="true" Mask="false">false</Config>
+  <Config Name="Disable Kubernetes secret storage" Target="TS_KUBE_SECRET" Default="" Mode="" Description="Use the mounted state directory outside Kubernetes." Type="Variable" Display="advanced-hide" Required="false" Mask="false"></Config>
+</Container>

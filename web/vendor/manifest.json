@@ -1,0 +1,166 @@
+{
+  "libraries": [
+    {
+      "files": [
+        {
+          "path": "preact-signals/LICENSE",
+          "sha256": "a11fc89e4c6b118854c7a667734a0b2e6bf2af5e45c6686de31adbccc8f3ae8d"
+        },
+        {
+          "path": "preact-signals/dist/signals.d.ts",
+          "sha256": "6761e07a03f7704624ff7af23678a1bcdbd32edd593de8b3f4d1e24e983ab1ef"
+        },
+        {
+          "path": "preact-signals/dist/signals.mjs",
+          "sha256": "ba8177597f45acaca4d05dcf3966b527d0a8264cfa2b0a87ace92dff324217f8"
+        }
+      ],
+      "integrity": "sha512-Rb+5RPo9gWSaHtzJeauhHxiC8KP/IF2DEPkHPEOGOnuy2wnJzRqyeLRankUCYd6ADqtxS6GnWGv6Ie343d8aYw==",
+      "licence": "MIT",
+      "name": "@preact/signals",
+      "source": "https://registry.npmjs.org/@preact/signals/-/signals-2.11.4.tgz",
+      "version": "2.11.4"
+    },
+    {
+      "files": [
+        {
+          "path": "preact-signals-core/LICENSE",
+          "sha256": "a11fc89e4c6b118854c7a667734a0b2e6bf2af5e45c6686de31adbccc8f3ae8d"
+        },
+        {
+          "path": "preact-signals-core/dist/signals-core.d.ts",
+          "sha256": "7fd86ad5dfe671ca797ac75d99a657f2ae66022140428717f6c17373282e3050"
+        },
+        {
+          "path": "preact-signals-core/dist/signals-core.mjs",
+          "sha256": "0c80bc127d72ecb1496ef116ffddae75079829a3af01e7f417c8e5a6474c68b6"
+        }
+      ],
+      "integrity": "sha512-vcRv7Ityz5JVmeiVqIluLFzT/PDS/AlhHUpw3/aUWqcVUs6bDGIPXE/6RSC4evBNWYvnniozg5Syfj33al3gkg==",
+      "licence": "MIT",
+      "name": "@preact/signals-core",
+      "source": "https://registry.npmjs.org/@preact/signals-core/-/signals-core-1.14.5.tgz",
+      "version": "1.14.5"
+    },
+    {
+      "files": [
+        {
+          "path": "sqlite-wasm/dist/index.d.mts",
+          "sha256": "ed4599a52738d0c828e988f1e3a2549a133e9e5beb1690d594a7c3308fc15784"
+        },
+        {
+          "path": "sqlite-wasm/dist/index.mjs",
+          "sha256": "0dcdd860e6ec672623b13b8b8e41bb6c78be7a5df80ec553fc4f69160161c8af"
+        },
+        {
+          "path": "sqlite-wasm/dist/sqlite3.wasm",
+          "sha256": "b8a92a19f441a90ff2339fe988fbe317c4adf3ed844096f12aee04aa72d58257"
+        },
+        {
+          "path": "sqlite-wasm/package.json",
+          "sha256": "56a82dcb2a8e8c63827a62ac62fb2d66348ddeb861cca509ba0a5334d5cf4243"
+        }
+      ],
+      "integrity": "sha512-foW427VBLJ3G87bsnvQTZCc9zYe0Fq1wH0pz1I6BlKLKXcArIAyTkHtq0iT2llmhcMQt9T/p6l5PpQQh+6O8uQ==",
+      "licence": "Apache-2.0",
+      "name": "@sqlite.org/sqlite-wasm",
+      "source": "https://registry.npmjs.org/@sqlite.org/sqlite-wasm/-/sqlite-wasm-3.54.1-build1.tgz",
+      "version": "3.54.1-build1"
+    },
+    {
+      "files": [
+        {
+          "path": "echarts/LICENSE",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "path": "echarts/NOTICE",
+          "sha256": "d491d358344f842685c1b1585970999db65fe30ecf7ef3867af8814f4016c016"
+        },
+        {
+          "path": "echarts/dist/echarts.esm.min.mjs",
+          "sha256": "28515f26aa57f87eb1e4ed4eb446927eaf329b5f5e02b4bfd4b0264fea40d1da"
+        },
+        {
+          "path": "echarts/licenses/LICENSE-d3",
+          "sha256": "e1211892da0b0e0585b7aebe8f98c1274fba15bafe47fa1f4ee8a7a502c06304"
+        },
+        {
+          "path": "echarts/types/dist/echarts.d.ts",
+          "sha256": "17b52825e438c4a187e85ee8a55f787ce262d81b8c63796533f18c56976de6ba"
+        }
+      ],
+      "integrity": "sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA==",
+      "licence": "Apache-2.0",
+      "name": "echarts",
+      "source": "https://registry.npmjs.org/echarts/-/echarts-6.1.0.tgz",
+      "version": "6.1.0"
+    },
+    {
+      "files": [
+        {
+          "path": "preact/LICENSE",
+          "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4"
+        },
+        {
+          "path": "preact/dist/preact.mjs",
+          "sha256": "bdcbd9abdf2c77c5c45326eab42191e949222d479d0d5f69467387a77040cb55"
+        },
+        {
+          "path": "preact/hooks/dist/hooks.mjs",
+          "sha256": "e862ab2973aa6455eaa0f77c5d832d2157d6be59a17c8ba546550a575b58c6b4"
+        },
+        {
+          "path": "preact/hooks/src/index.d.ts",
+          "sha256": "21898d939444825cee1232af435330610b09171bea22a2f892cf2058d764b63d"
+        },
+        {
+          "path": "preact/jsx-runtime/dist/jsxRuntime.mjs",
+          "sha256": "4761ad0e33728d1488ad98a194fe8c6a93cf940fec80e49995c82dc013d081cd"
+        },
+        {
+          "path": "preact/jsx-runtime/src/index.d.ts",
+          "sha256": "a563e6d3e9a0f337066d8407d48304943b961ef6b3f7fbb38651455a6af46afc"
+        },
+        {
+          "path": "preact/src/dom.d.ts",
+          "sha256": "8199eb2fc00bb9ce68266df5e97ba914e03a56d4dd823629480c7e68d20b5129"
+        },
+        {
+          "path": "preact/src/index.d.ts",
+          "sha256": "a5437961b23f82d3959e1cc4630c29dfe405068caee25321088b45d3868fef79"
+        },
+        {
+          "path": "preact/src/jsx.d.ts",
+          "sha256": "5d082f468e25c12528dc4486ab6f3f48ba03c938d1c472ab6b76c8eb0aa42818"
+        }
+      ],
+      "integrity": "sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==",
+      "licence": "MIT",
+      "name": "preact",
+      "source": "https://registry.npmjs.org/preact/-/preact-11.2.0.tgz",
+      "version": "11.2.0"
+    },
+    {
+      "files": [
+        {
+          "path": "uqr/LICENSE",
+          "sha256": "b39d50e24727f341a0ebdb2ab040c57efaf4076a8ad5b1d0c8c45beb975b4571"
+        },
+        {
+          "path": "uqr/dist/index.d.ts",
+          "sha256": "81f61380f15a2e782ae423f6df08796a3562da20354d735ae79c88117b83e65b"
+        },
+        {
+          "path": "uqr/dist/index.mjs",
+          "sha256": "7f0e61c2f13bb3724edee7bfb876e13c54ac9ee4fcfa283c9fa93cfb1241c325"
+        }
+      ],
+      "integrity": "sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==",
+      "licence": "MIT",
+      "name": "uqr",
+      "source": "https://registry.npmjs.org/uqr/-/uqr-0.1.3.tgz",
+      "version": "0.1.3"
+    }
+  ]
+}

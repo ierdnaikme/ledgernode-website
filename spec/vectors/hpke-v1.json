@@ -1,0 +1,119 @@
+{
+  "cases": [
+    {
+      "name": "key-wrap-browser-a",
+      "description": "The key wrap of the spec for browser A: info LNWEB-MIRROR-KEY-v1, AAD with the installation ID, version 5 and A's key ID, a 32-byte content key.",
+      "skR_hex": "0d9ddf5f4efaeeb49bf3cd633058e2b01ba69dd9bce51c45c0877149d485a36f",
+      "pkR_hex": "04b6644fade634f40510d2bac0fe23c3a49ca37c6476e158d3c3f20a2029b36f42cfe8172bb5fe4b9f24c097e434bb32db1d58eba2d88f3ed2a45531d03444361a",
+      "skE_hex": "aa3523289553bf6afdafba3d4d26334c7c7e803b2218df6f0f2bb69c0e2d97e5",
+      "enc_hex": "04c7645a18869c8693161514d4f21ad4b0dd4628990be212d5382f0b536e011d9f9ead92ab382400504596a50ceb5cfa4b5847a468be42ccca60d7705dd6a08396",
+      "dh_hex": "59be9e7b06d41398a25a3b7ab8b0d137513f2f2142b4de5e4fc858090bb4911f",
+      "info_hex": "4c4e5745422d4d4952524f522d4b45592d7631",
+      "aad_hex": "4c4e5745422d4d4952524f522d4b45592d4141442d7631aaaaaaaabbbb4ccc8dddeeeeeeeeeeee0000000000000005b80abd0397bde420cd6bb9e2aa9c399c905890a093831686663ae0defecfebcb",
+      "shared_secret_hex": "16d783b31f1290b766c0712f13f8b0832e3d76db67786fab6a38a7ab12db1a26",
+      "key_hex": "99df8add46ae4250c327dd86da2eb4be3cfb67c7e5464cd8fa36e99a2ca8543e",
+      "base_nonce_hex": "5857e78c9270f58d6476c49f",
+      "plaintext_hex": "3dbe96aaff23365ef09c6af7640f8e28f65e29de209a2abf17fe39ee69a85abe",
+      "ciphertext_hex": "e2403f56bd12e7ce90eec3ba8e2a86be46dcafcdb176f4b575f16aca44c36b1e76182116fe370d6f03a12a72cad5967b"
+    },
+    {
+      "name": "key-wrap-browser-b",
+      "description": "The same for browser B and version 6.",
+      "skR_hex": "cacabb2abac3f6408d11996ba56132b45741ddd2c8a6ff91e079cb8664fbdd80",
+      "pkR_hex": "049e4ea90952dfd04b6982a94191668f50c7fea35b5b562be82a4ff58f1adddd41563f820151fa6c9dc8a465b6bbd235b5a2f87bfde10b7f236465fd10f056ec22",
+      "skE_hex": "2bb27a094e720b416f4d2a095f198d133292cb0a43c2118841980158aa649faa",
+      "enc_hex": "04b8ac89230516ac0fb6d81ff599942a65dd1ed2b8ac8b9521efc523767d134212d1e32f8029b5299c9901cc36f9abd97b6455c90f729ac3888f38a5dd22e81980",
+      "dh_hex": "837f8600bebed0dcf44ed2af5fcf88a33bd13432cb66a0d34d8fc20e9ab37b95",
+      "info_hex": "4c4e5745422d4d4952524f522d4b45592d7631",
+      "aad_hex": "4c4e5745422d4d4952524f522d4b45592d4141442d7631aaaaaaaabbbb4ccc8dddeeeeeeeeeeee00000000000000067e131985c4795364cf09072f0d367f0acbfec6db9d8fd5389dfdb89c81461cb4",
+      "shared_secret_hex": "d4725fdacea48cf25f47b5c9f281e6ef97a1e305b39202cec8e432c7eb36c90b",
+      "key_hex": "fd0bbad10f9cb4877e65b9ce661ab9732c19036cbed428114c71789cc928f8e2",
+      "base_nonce_hex": "c382c4230804f62e08760471",
+      "plaintext_hex": "3dbe96aaff23365ef09c6af7640f8e28f65e29de209a2abf17fe39ee69a85abe",
+      "ciphertext_hex": "c3e37b60bf3f3dde1203e11c56722bd13d9bf02fb78aa171729ced870df95a5f525620969da6770f40c385bfd6885bc0"
+    },
+    {
+      "name": "empty-info-and-aad",
+      "description": "Empty info and AAD, to exercise the labeled extract and expand with empty inputs.",
+      "skR_hex": "0d9ddf5f4efaeeb49bf3cd633058e2b01ba69dd9bce51c45c0877149d485a36f",
+      "pkR_hex": "04b6644fade634f40510d2bac0fe23c3a49ca37c6476e158d3c3f20a2029b36f42cfe8172bb5fe4b9f24c097e434bb32db1d58eba2d88f3ed2a45531d03444361a",
+      "skE_hex": "ebe62f9099805c40e02fa222f4a6ebe0b1e34fabb5f343ca0ca7338d461773a5",
+      "enc_hex": "048eb3d1a262f9cf4cab69f52147d8ecf893a7d5787a6f6b6bfed98e46a1feb464cadddaf3e2da5d7e6f32d73f994e3c91820960065dfa40762eadf96e049f626d",
+      "dh_hex": "8a60a399b4d605ea18f666c88159bc85d7879f031ef8492158d6456c0c38781f",
+      "info_hex": "",
+      "aad_hex": "",
+      "shared_secret_hex": "856cd1abfc71687ce29d7788d4c713bbea2cb298ee4fe5f9250b1cb3e0bccfa1",
+      "key_hex": "4632682c3c2d25ca41130cd49049c9e34a852451b581e9b1208a3697151a8766",
+      "base_nonce_hex": "1a2af36526da7840c5f62501",
+      "plaintext_hex": "3dbe96aaff23365ef09c6af7640f8e28f65e29de209a2abf17fe39ee69a85abe",
+      "ciphertext_hex": "f8b85e3e5ceb8c5c597e86da92539e7cf22a4d64921ed625f046017fa329e4ac2ca32fa5a7e028267ec1a799479d5a20"
+    },
+    {
+      "name": "long-plaintext",
+      "description": "A 100-byte plaintext, which spans more than one AES block.",
+      "skR_hex": "cacabb2abac3f6408d11996ba56132b45741ddd2c8a6ff91e079cb8664fbdd80",
+      "pkR_hex": "049e4ea90952dfd04b6982a94191668f50c7fea35b5b562be82a4ff58f1adddd41563f820151fa6c9dc8a465b6bbd235b5a2f87bfde10b7f236465fd10f056ec22",
+      "skE_hex": "58e1b4664a327291fc6c3b0bd44a77301be897b1cb72c4fc4726328153baff98",
+      "enc_hex": "0431b94f5333a60ea61b79290c3bcea0b68bfd3405155e8f83564d7424e21616298001c981427dadd340d6f66f28dcff9cb301523420e3077d6ce08aa8fe09dc10",
+      "dh_hex": "0a986f2ff44068175f559522c376800445a2fb173a3eed6fc6ce191f9ce99987",
+      "info_hex": "616e6f7468657220696e666f",
+      "aad_hex": "616e6f7468657220616164",
+      "shared_secret_hex": "7a35a354882bc9cf38b284152fd4c683395c68d943e288ba2c1900025cb1483f",
+      "key_hex": "3aa1c1c47bf491ec4270d377a8274574675d43cf415bcc3983526965bb33a397",
+      "base_nonce_hex": "eeff3b21ba5e68efc5f4353d",
+      "plaintext_hex": "3dbe96aaff23365ef09c6af7640f8e28f65e29de209a2abf17fe39ee69a85abe0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "ciphertext_hex": "ac67c75ee2628951adde998798236b7a39c858798b009606ca6d26a5a7a17d7fd498809b8f7ba53c8d5657fe6b4fe6bd88d8ca5a0462dbcb93dfdcd67b0ee48fec647e7dbfc2210ebbc7eabbf441d4e8d29ed63cea2fe95a98e5fa45b1a95b1fded40f9d36cdf3eefbbd571e10b6649935b2cf3b"
+    }
+  ],
+  "description": "HPKE known answers (RFC 9180 base mode) for the key wrap: DHKEM(P-256, HKDF-SHA256) 0x0010, HKDF-SHA256 0x0001, AES-256-GCM 0x0002. Every value is hex. The ephemeral key skE is fixed, so every number is reproducible. A reader opens ciphertext_hex with skR, enc, info and aad and must get plaintext_hex. The first message uses sequence number 0, so the nonce is base_nonce.",
+  "open_failures": [
+    {
+      "name": "aad-with-another-version",
+      "description": "Opening key-wrap-browser-a with the AAD of version 99 must fail.",
+      "case": "key-wrap-browser-a",
+      "mutation": "aad_hex",
+      "value_hex": "4c4e5745422d4d4952524f522d4b45592d4141442d7631aaaaaaaabbbb4ccc8dddeeeeeeeeeeee0000000000000063b80abd0397bde420cd6bb9e2aa9c399c905890a093831686663ae0defecfebcb"
+    },
+    {
+      "name": "aad-with-another-key-id",
+      "description": "Opening key-wrap-browser-a with B's key ID in the AAD must fail.",
+      "case": "key-wrap-browser-a",
+      "mutation": "aad_hex",
+      "value_hex": "4c4e5745422d4d4952524f522d4b45592d4141442d7631aaaaaaaabbbb4ccc8dddeeeeeeeeeeee00000000000000057e131985c4795364cf09072f0d367f0acbfec6db9d8fd5389dfdb89c81461cb4"
+    },
+    {
+      "name": "empty-aad",
+      "description": "Opening key-wrap-browser-a with an empty AAD must fail.",
+      "case": "key-wrap-browser-a",
+      "mutation": "aad_hex",
+      "value_hex": ""
+    },
+    {
+      "name": "another-info",
+      "description": "Opening key-wrap-browser-a with another info must fail.",
+      "case": "key-wrap-browser-a",
+      "mutation": "info_hex",
+      "value_hex": "4c4e5745422d4d4952524f522d4b45592d7632"
+    },
+    {
+      "name": "flipped-ciphertext",
+      "description": "A changed ciphertext must fail.",
+      "case": "key-wrap-browser-a",
+      "mutation": "ciphertext_hex",
+      "value_hex": "e2403f56bd12e7ce90eec3ba8e2a86be46dcafcdb176f4b575f16aca44c36b1e76182116fe370d6f03a12a72cad5967a"
+    },
+    {
+      "name": "another-enc",
+      "description": "The encapsulated key of the other case must fail.",
+      "case": "key-wrap-browser-a",
+      "mutation": "enc_hex",
+      "value_hex": "04b8ac89230516ac0fb6d81ff599942a65dd1ed2b8ac8b9521efc523767d134212d1e32f8029b5299c9901cc36f9abd97b6455c90f729ac3888f38a5dd22e81980"
+    }
+  ],
+  "suite": {
+    "aead_id": 2,
+    "kdf_id": 1,
+    "kem_id": 16,
+    "mode": 0
+  }
+}

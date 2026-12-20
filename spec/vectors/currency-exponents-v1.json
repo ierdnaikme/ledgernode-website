@@ -1,0 +1,142 @@
+{
+  "cases": [
+    {
+      "currency": "BHD",
+      "exponent": 3
+    },
+    {
+      "currency": "BIF",
+      "exponent": 0
+    },
+    {
+      "currency": "CLF",
+      "exponent": 4
+    },
+    {
+      "currency": "CLP",
+      "exponent": 0
+    },
+    {
+      "currency": "DJF",
+      "exponent": 0
+    },
+    {
+      "currency": "GNF",
+      "exponent": 0
+    },
+    {
+      "currency": "IQD",
+      "exponent": 3
+    },
+    {
+      "currency": "ISK",
+      "exponent": 0
+    },
+    {
+      "currency": "JOD",
+      "exponent": 3
+    },
+    {
+      "currency": "JPY",
+      "exponent": 0
+    },
+    {
+      "currency": "KMF",
+      "exponent": 0
+    },
+    {
+      "currency": "KRW",
+      "exponent": 0
+    },
+    {
+      "currency": "KWD",
+      "exponent": 3
+    },
+    {
+      "currency": "LYD",
+      "exponent": 3
+    },
+    {
+      "currency": "OMR",
+      "exponent": 3
+    },
+    {
+      "currency": "PYG",
+      "exponent": 0
+    },
+    {
+      "currency": "RWF",
+      "exponent": 0
+    },
+    {
+      "currency": "TND",
+      "exponent": 3
+    },
+    {
+      "currency": "UGX",
+      "exponent": 0
+    },
+    {
+      "currency": "UYI",
+      "exponent": 0
+    },
+    {
+      "currency": "VND",
+      "exponent": 0
+    },
+    {
+      "currency": "VUV",
+      "exponent": 0
+    },
+    {
+      "currency": "XAF",
+      "exponent": 0
+    },
+    {
+      "currency": "XOF",
+      "exponent": 0
+    },
+    {
+      "currency": "XPF",
+      "exponent": 0
+    },
+    {
+      "currency": "EUR",
+      "exponent": 2
+    },
+    {
+      "currency": "USD",
+      "exponent": 2
+    },
+    {
+      "currency": "GBP",
+      "exponent": 2
+    },
+    {
+      "currency": "RON",
+      "exponent": 2
+    },
+    {
+      "currency": "CHF",
+      "exponent": 2
+    },
+    {
+      "currency": "XXX",
+      "exponent": 2
+    },
+    {
+      "currency": "ZZZ",
+      "exponent": 2
+    }
+  ],
+  "description": "Minor-unit exponents (spec/inbox.md, part 3): the app's table, not Intl's CLDR digits. cases lists every code with exponent 0, 3 or 4, and some with 2 (EUR, USD, GBP, RON, CHF, and XXX and ZZZ for codes the table does not name: every other code is 2). A reader must give each listed code its exponent. invalid lists texts that are not currency codes: a reader rejects them.",
+  "invalid": [
+    "",
+    "eur",
+    "EU",
+    "EURO",
+    "E1R",
+    "EUR ",
+    "€"
+  ]
+}

@@ -1,0 +1,605 @@
+{
+  "cases": [
+    {
+      "name": "valid-update-note-only",
+      "description": "A note added to a transaction that had none.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Lunch with Ana\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-note-cleared",
+      "description": "A note cleared: changes.note is null.",
+      "input": "{\"base\":{\"note\":\"Lunch\"},\"base_semantic_revision\":3,\"changes\":{\"note\":null},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-tags-only",
+      "description": "A tag added.",
+      "input": "{\"base\":{\"tag_ids\":[\"55429704-093B-4190-9B49-2D0CF5CC1C2E\"]},\"base_semantic_revision\":3,\"changes\":{\"tag_ids\":[\"55429704-093B-4190-9B49-2D0CF5CC1C2E\",\"484C4459-1BA7-44A0-82B0-E7D21CF41727\"]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-tags-removed",
+      "description": "Every tag removed.",
+      "input": "{\"base\":{\"tag_ids\":[\"55429704-093B-4190-9B49-2D0CF5CC1C2E\"]},\"base_semantic_revision\":3,\"changes\":{\"tag_ids\":[]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-tags-reordered-and-changed",
+      "description": "Tags change and are listed in a different order than base: tags are a set, and the sets differ.",
+      "input": "{\"base\":{\"tag_ids\":[\"55429704-093B-4190-9B49-2D0CF5CC1C2E\",\"484C4459-1BA7-44A0-82B0-E7D21CF41727\"]},\"base_semantic_revision\":3,\"changes\":{\"tag_ids\":[\"484C4459-1BA7-44A0-82B0-E7D21CF41727\"]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-date",
+      "description": "A date change.",
+      "input": "{\"base\":{\"transaction_date\":\"2026-11-01\"},\"base_semantic_revision\":3,\"changes\":{\"transaction_date\":\"2026-11-02\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-account",
+      "description": "The account group: the account and its currency change together.",
+      "input": "{\"base\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"currency\":\"EUR\"},\"base_semantic_revision\":3,\"changes\":{\"account_id\":\"52967931-2CF4-4635-B0C4-19307CF80493\",\"currency\":\"RON\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-recategorize",
+      "description": "A recategorization: the whole money group is sent.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-new-payee-by-name",
+      "description": "A new payee by name: payee_name is set, payee_id is null, and base.payee_name is null.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-existing-payee",
+      "description": "An existing payee chosen.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":\"1B676976-85C5-4E10-AD95-8673FF4B024F\",\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-split-to-unsplit",
+      "description": "A split expense becomes one category.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":900,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"note\":null},{\"amount_minor\":350,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"note\":\"coffee\"}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-unsplit-to-split",
+      "description": "An expense with one category becomes a split.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":900,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"note\":null},{\"amount_minor\":350,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"note\":\"coffee\"}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-expense-to-income",
+      "description": "A type change among expense, income and refund: the whole money group is sent.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"7CEFDA1F-8773-4E25-9AF4-D0D3D1493B55\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"income\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-cross-currency-transfer-amounts",
+      "description": "The amounts of a cross-currency transfer change: money group alone, so the account-group rules are left to the phone.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6200,\"to_currency\":\"RON\",\"type\":\"transfer\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1300,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":6300,\"to_currency\":\"RON\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-same-currency-transfer-amounts-without-account-group",
+      "description": "A same-currency transfer given two different amounts, with no account group in changes: the phone checks it on the merged transaction (transfer_invalid there), not the reader.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1300,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-two-groups",
+      "description": "Two groups at once.",
+      "input": "{\"base\":{\"note\":null,\"transaction_date\":\"2026-11-01\"},\"base_semantic_revision\":3,\"changes\":{\"note\":\"moved\",\"transaction_date\":\"2026-11-02\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-all-groups",
+      "description": "All five groups at once.",
+      "input": "{\"base\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-01\",\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"amount_minor\":1300,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"currency\":\"EUR\",\"note\":\"all\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"tag_ids\":[\"55429704-093B-4190-9B49-2D0CF5CC1C2E\"],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-02\",\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-non-nfc-base",
+      "description": "A base note in NFD (e and a combining acute accent): base has no text rule. changes.note is NFC.",
+      "input": "{\"base\":{\"note\":\"Café\"},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Café\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-base-note-with-control-character",
+      "description": "A base note with a tab: base has no text rule.",
+      "input": "{\"base\":{\"note\":\"a\\tb\"},\"base_semantic_revision\":3,\"changes\":{\"note\":null},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-base-amount-zero",
+      "description": "base.amount_minor 0: base has no value rule, only the shape.",
+      "input": "{\"base\":{\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-base-semantic-revision-zero",
+      "description": "base_semantic_revision 0.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":0,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-update-import-transaction-id",
+      "description": "A transaction_id of 86 bytes, as the phone's CSV import stores it (erratum 2026-12-02: row keys are 1 to 128 bytes).",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"csv-import-pending:737ad369737ad369737ad369737ad369737ad369737ad369737ad369737ad369:12\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true}
+    },
+    {
+      "name": "valid-delete",
+      "description": "A deletion.",
+      "input": "{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.delete","canonical":true}
+    },
+    {
+      "name": "valid-review-one-reason",
+      "description": "One reason dismissed.",
+      "input": "{\"dismiss\":[\"possible_duplicate\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.review","canonical":true}
+    },
+    {
+      "name": "valid-review-three-reasons",
+      "description": "All three dismissible reasons.",
+      "input": "{\"dismiss\":[\"low_confidence_date\",\"missing_payee\",\"possible_duplicate\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":true,"kind":"transaction.review","canonical":true}
+    },
+    {
+      "name": "malformed-update-unknown-top-member",
+      "description": "An unknown top-level member.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-missing-base",
+      "description": "base is missing.",
+      "input": "{\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-missing-revision",
+      "description": "base_semantic_revision is missing.",
+      "input": "{\"base\":{\"note\":null},\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-negative-revision",
+      "description": "base_semantic_revision -1.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":-1,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-revision-string",
+      "description": "base_semantic_revision is a string.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":\"3\",\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-revision-above-safe-range",
+      "description": "base_semantic_revision 2^53.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":9007199254740992,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-transaction-id-129-bytes",
+      "description": "transaction_id of 129 bytes.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-transaction-id-empty",
+      "description": "transaction_id is empty.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-duplicate-member",
+      "description": "base_semantic_revision twice.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-changes-not-an-object",
+      "description": "changes is an array.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":[],\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-unknown-changes-member",
+      "description": "A changes member outside the fourteen.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"colour\":\"red\",\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-unknown-base-member",
+      "description": "A base member outside the fourteen.",
+      "input": "{\"base\":{\"colour\":\"red\",\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-duplicate-tag",
+      "description": "The same tag twice in changes.",
+      "input": "{\"base\":{\"tag_ids\":[]},\"base_semantic_revision\":3,\"changes\":{\"tag_ids\":[\"a\",\"a\"]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-21-tags-in-base",
+      "description": "21 tags in base.",
+      "input": "{\"base\":{\"tag_ids\":[\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\",\"t\"]},\"base_semantic_revision\":3,\"changes\":{\"tag_ids\":[]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-both-payee-members",
+      "description": "payee_id and payee_name both set in changes.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":\"1B676976-85C5-4E10-AD95-8673FF4B024F\",\"payee_name\":\"X\",\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-currency-lower-case-in-base",
+      "description": "base.currency eur.",
+      "input": "{\"base\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"currency\":\"eur\"},\"base_semantic_revision\":3,\"changes\":{\"account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"currency\":\"EUR\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-type-unknown",
+      "description": "changes.type is balance_adjustment.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"balance_adjustment\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-21-legs-in-base",
+      "description": "21 legs in base.",
+      "input": "{\"base\":{\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C2\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C3\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C4\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C5\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C6\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C7\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C8\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C9\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C10\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C11\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C12\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C13\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C14\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C15\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C16\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C17\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C18\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C19\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C20\",\"note\":null}]},\"base_semantic_revision\":3,\"changes\":{\"split_legs\":[]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-update-surrogate-in-note",
+      "description": "An unpaired surrogate escape in changes.note.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\\ud800y\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-delete-extra-member",
+      "description": "A deletion with an extra member.",
+      "input": "{\"base_semantic_revision\":3,\"x\":1,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-delete-missing-revision",
+      "description": "A deletion without base_semantic_revision.",
+      "input": "{\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-delete-negative-revision",
+      "description": "A deletion with revision -1.",
+      "input": "{\"base_semantic_revision\":-1,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-empty-dismiss",
+      "description": "dismiss is empty.",
+      "input": "{\"dismiss\":[],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-repeated-value",
+      "description": "The same reason twice.",
+      "input": "{\"dismiss\":[\"missing_payee\",\"missing_payee\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-uncategorized",
+      "description": "uncategorized cannot be dismissed from the website.",
+      "input": "{\"dismiss\":[\"uncategorized\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-collision-reason",
+      "description": "possible_reconciled_transfer_collision stays on the phone.",
+      "input": "{\"dismiss\":[\"possible_reconciled_transfer_collision\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-four-values",
+      "description": "Four values.",
+      "input": "{\"dismiss\":[\"low_confidence_date\",\"missing_payee\",\"possible_duplicate\",\"x\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-not-an-array",
+      "description": "dismiss is a string.",
+      "input": "{\"dismiss\":\"missing_payee\",\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-review-extra-member",
+      "description": "A review answer with an extra member.",
+      "input": "{\"dismiss\":[\"missing_payee\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-kind-format-update",
+      "description": "kind with an upper-case letter.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"Transaction.Update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "unsupported-update-v2",
+      "description": "transaction.update at v 2 with an update-shaped body: a Phase 3 kind at another version is unsupported as soon as kind and v are read.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-delete-v2",
+      "description": "transaction.delete at v 2.",
+      "input": "{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-review-v2",
+      "description": "transaction.review at v 2.",
+      "input": "{\"dismiss\":[\"missing_payee\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-update-v2-with-a-broken-body",
+      "description": "transaction.update at v 2: the body is not looked at.",
+      "input": "{\"kind\":\"transaction.update\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-unknown-kind-with-the-phase-2-shape",
+      "description": "An unknown kind whose top level is kind, transaction and v: unsupported.",
+      "input": "{\"kind\":\"transaction.edit\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "malformed-unknown-kind-with-an-extra-top-member",
+      "description": "An unknown kind with an extra top-level member: Phase 2's top-level shape check comes first, so malformed.",
+      "input": "{\"kind\":\"transaction.edit\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-unknown-kind-with-an-update-shaped-body",
+      "description": "An unknown kind with an update-shaped body: not a Phase 3 kind, so Phase 2's top-level shape check applies and fails.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.edit\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "unsupported-create-v2",
+      "description": "transaction.create at v 2 with the Phase 2 shape.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "change-empty-changes",
+      "description": "changes and base are both empty.",
+      "input": "{\"base\":{},\"base_semantic_revision\":3,\"changes\":{},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-category-without-split-legs",
+      "description": "category_id alone: a partial money group.",
+      "input": "{\"base\":{\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\"},\"base_semantic_revision\":3,\"changes\":{\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-account-id-without-currency",
+      "description": "account_id alone: a partial account group.",
+      "input": "{\"base\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\"},\"base_semantic_revision\":3,\"changes\":{\"account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-currency-without-account-id",
+      "description": "currency alone.",
+      "input": "{\"base\":{\"currency\":\"EUR\"},\"base_semantic_revision\":3,\"changes\":{\"currency\":\"RON\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-partial-money-group",
+      "description": "type alone.",
+      "input": "{\"base\":{\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"type\":\"income\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-base-members-differ",
+      "description": "base has tag_ids where changes has note.",
+      "input": "{\"base\":{\"tag_ids\":[]},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-base-lacks-a-member",
+      "description": "changes has note and tag_ids, base only note.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\",\"tag_ids\":[]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-base-has-a-spare-member",
+      "description": "base has note and tag_ids, changes only note.",
+      "input": "{\"base\":{\"note\":null,\"tag_ids\":[]},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-base-payee-name-not-null",
+      "description": "base.payee_name is not null: a stored transaction has no new-payee name.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":\"X\",\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-no-op-note",
+      "description": "changes equal base.",
+      "input": "{\"base\":{\"note\":\"x\"},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-no-op-money",
+      "description": "The whole money group equal to base.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-no-op-tags-reordered",
+      "description": "Tags are a set: the same tags in another order are a no-op.",
+      "input": "{\"base\":{\"tag_ids\":[\"55429704-093B-4190-9B49-2D0CF5CC1C2E\",\"484C4459-1BA7-44A0-82B0-E7D21CF41727\"]},\"base_semantic_revision\":3,\"changes\":{\"tag_ids\":[\"484C4459-1BA7-44A0-82B0-E7D21CF41727\",\"55429704-093B-4190-9B49-2D0CF5CC1C2E\"]},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-no-op-two-groups",
+      "description": "Two groups, both equal to base.",
+      "input": "{\"base\":{\"note\":\"x\",\"transaction_date\":\"2026-11-01\"},\"base_semantic_revision\":3,\"changes\":{\"note\":\"x\",\"transaction_date\":\"2026-11-01\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-to-transfer",
+      "description": "An expense becomes a transfer.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-from-transfer",
+      "description": "A transfer becomes an expense.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "change-refund-to-transfer",
+      "description": "A refund becomes a transfer.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"refund\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "amount-zero-in-changes",
+      "description": "changes.amount_minor 0.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":0,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "amount-leg-zero-in-changes",
+      "description": "A leg of 0 in changes.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":0,\"category_id\":\"C\",\"note\":null},{\"amount_minor\":1250,\"category_id\":\"D\",\"note\":null}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "split-does-not-sum",
+      "description": "Legs of 1000 and 249 for 1250.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":1000,\"category_id\":\"C\",\"note\":null},{\"amount_minor\":249,\"category_id\":\"D\",\"note\":null}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-category-and-legs-in-changes",
+      "description": "Both a category and legs.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "split-neither-in-changes",
+      "description": "Neither a category nor legs on an expense.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "transfer-with-payee-in-changes",
+      "description": "A transfer with a payee name.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":\"X\",\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-to-the-same-account-in-changes",
+      "description": "A transfer whose to_account_id equals account_id, with both groups in changes.",
+      "input": "{\"base\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"base_semantic_revision\":3,\"changes\":{\"account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "transfer-same-currency-two-amounts-with-the-account-group",
+      "description": "to_currency equals currency but the amounts differ, with the account group in changes.",
+      "input": "{\"base\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1250,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"base_semantic_revision\":3,\"changes\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":null,\"currency\":\"EUR\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":1300,\"to_currency\":\"EUR\",\"type\":\"transfer\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "text-note-not-nfc-in-changes",
+      "description": "changes.note in NFD.",
+      "input": "{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Cafe\\u0301\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-payee-name-blank-in-changes",
+      "description": "changes.payee_name of spaces.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":\"  \",\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "text-leg-note-newline-in-changes",
+      "description": "A newline in a leg note.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":1000,\"category_id\":\"C\",\"note\":\"a\\nb\"},{\"amount_minor\":250,\"category_id\":\"D\",\"note\":null}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    },
+    {
+      "name": "date-2026-02-30",
+      "description": "A date that does not exist.",
+      "input": "{\"base\":{\"transaction_date\":\"2026-11-01\"},\"base_semantic_revision\":3,\"changes\":{\"transaction_date\":\"2026-02-30\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "date-not-a-date-format",
+      "description": "A date in another format.",
+      "input": "{\"base\":{\"transaction_date\":\"2026-11-01\"},\"base_semantic_revision\":3,\"changes\":{\"transaction_date\":\"1 Nov 2026\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"date_invalid","code":"proposal.date_invalid"}
+    },
+    {
+      "name": "order-malformed-before-change-invalid",
+      "description": "An empty changes object and an unknown base member: malformed wins.",
+      "input": "{\"base\":{\"colour\":\"red\"},\"base_semantic_revision\":3,\"changes\":{},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "order-unsupported-before-malformed-body",
+      "description": "transaction.update v 2 with a body that would be malformed: unsupported wins.",
+      "input": "{\"changes\":1,\"kind\":\"transaction.update\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "order-change-invalid-before-amount",
+      "description": "A partial money group with an amount of 0 would be amount_invalid: a no-op base is checked first.",
+      "input": "{\"base\":{\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "order-change-invalid-before-text",
+      "description": "A no-op on a non-NFC note: change_invalid wins over text_invalid.",
+      "input": "{\"base\":{\"note\":\"Cafe\\u0301\"},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Cafe\\u0301\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "order-amount-before-split",
+      "description": "amount_minor 0 and a split that cannot sum: amount_invalid wins.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":0,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[{\"amount_minor\":1,\"category_id\":\"C0\",\"note\":null},{\"amount_minor\":1,\"category_id\":\"C1\",\"note\":null}],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "order-split-before-transfer",
+      "description": "A refund without a category and with a to_account_id: split_invalid wins over transfer_invalid.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"refund\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":null,\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"refund\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"split_invalid","code":"proposal.split_invalid"}
+    },
+    {
+      "name": "order-transfer-before-text",
+      "description": "A transfer member on an expense and a blank payee name: transfer_invalid wins.",
+      "input": "{\"base\":{\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"payee_id\":null,\"payee_name\":null,\"split_legs\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"base_semantic_revision\":3,\"changes\":{\"amount_minor\":1250,\"category_id\":\"8B8714C7-97EB-4AC3-BD20-744A6ADD4E78\",\"payee_id\":null,\"payee_name\":\" \",\"split_legs\":[],\"to_account_id\":\"0A112BD6-C903-4135-9F01-B31AEEC0E050\",\"to_amount_minor\":null,\"to_currency\":null,\"type\":\"expense\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"transfer_invalid","code":"proposal.transfer_invalid"}
+    },
+    {
+      "name": "order-text-before-date",
+      "description": "A non-NFC note and an impossible date, in two groups: text_invalid wins.",
+      "input": "{\"base\":{\"note\":null,\"transaction_date\":\"2026-11-01\"},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Cafe\\u0301\",\"transaction_date\":\"2026-02-30\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}",
+      "expect": {"ok":false,"reason":"text_invalid","code":"proposal.text_invalid"}
+    }
+  ],
+  "description": "Proposal cases for the Phase 3 kinds (inbox.md part 6): transaction.update, transaction.delete and transaction.review. Same format as proposal-v1.json. input is the exact plaintext. ok cases must decode to the kind named in expect.kind; with canonical true, a builder fed the decoded fields writes exactly input (members in ASCII order, no whitespace). A rejection names its reason and code (proposal. plus the reason). Valid cases hold the same JSON values as the browser would build. The order- cases carry two faults and the earlier reason of inbox.md 6.5 wins. unsupported- and malformed-unknown-kind- cases pin 6.1: a Phase 3 kind at another version is unsupported at once; any other unsupported pair keeps the top-level shape check of Phase 2."
+}

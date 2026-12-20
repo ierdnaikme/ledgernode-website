@@ -1,0 +1,133 @@
+name: ledgernode-web
+
+x-serve-config: &serve-config |
+  {
+    "TCP": {
+      "443": {
+        "HTTPS": true
+      }
+    },
+    "Web": {
+      "$${TS_CERT_DOMAIN}:443": {
+        "Handlers": {
+          "/": {
+            "Proxy": "http://127.0.0.1:8080"
+          }
+        }
+      }
+    },
+    "AllowFunnel": {
+      "$${TS_CERT_DOMAIN}:443": false
+    }
+  }
+
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.104.2@sha256:b11583ad2e93e4671128538c88cf11f460444a5d7e449311dd1933a400ab849d
+    container_name: ln-web-tailscale
+    hostname: ln-web
+    environment:
+      TS_ACCEPT_DNS: "false"
+      TS_AUTHKEY: "${TS_AUTHKEY:-}"
+      TS_AUTH_ONCE: "true"
+      TS_ENABLE_HEALTH_CHECK: "true"
+      # Empty by default: the node joins untagged, owned by whoever made the auth key, like any
+      # of your devices. After `lnweb tailnet-setup` (optional hardening) set
+      # TS_EXTRA_ARGS=--advertise-tags=tag:ln-web in .env.
+      TS_EXTRA_ARGS: "${TS_EXTRA_ARGS:-}"
+      TS_KUBE_SECRET: ""
+      TS_LOCAL_ADDR_PORT: "127.0.0.1:9002"
+      LN_TAILSCALE_SERVE_CONFIG: *serve-config
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+    entrypoint:
+      - /bin/sh
+      - -eu
+      - -c
+      - |
+        umask 077
+        printf '%s\n' "$${LN_TAILSCALE_SERVE_CONFIG}" > "$${TS_SERVE_CONFIG}"
+        exec /usr/local/bin/containerboot
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+    read_only: true
+    tmpfs:
+      - /config:size=1m,mode=0700
+      - /tmp:size=16m,mode=1777
+      - /var/run/tailscale:size=16m,mode=0755
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:9002/healthz
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  lnweb:
+    # Until the first release this is a placeholder that no registry holds, so nothing starts.
+    image: "ghcr.io/ierdnaikme/ledgernode-website:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    # The image is pinned by digest, so the copy on disk can only be this signed image. "missing"
+    # pulls once; "always" would ask the private registry on every Compose Up and reboot autostart,
+    # which fails once the short-lived read token is revoked.
+    pull_policy: missing
+    container_name: ln-web
+    network_mode: service:tailscale
+    depends_on:
+      tailscale:
+        condition: service_healthy
+        restart: true
+    # LNWEB_PUBLIC_HOST is the tailnet DNS name (for example ln-web.example.ts.net): a bare
+    # lowercase name, no scheme or port. Compose refuses to start without it.
+    # --sidecar-health-url: if the sidecar is stopped and started outside Compose (Appdata Backup does
+    # this), lnweb would keep running in a dead network namespace. The watchdog makes it exit, and
+    # restart rejoins the sidecar. Exclude BOTH ln-web and ln-web-tailscale from Appdata Backup anyway.
+    command:
+      - serve
+      - --data-dir
+      - /data
+      - --listen
+      - 127.0.0.1:8080
+      - --public-host
+      - ${LNWEB_PUBLIC_HOST:?set LNWEB_PUBLIC_HOST to the tailnet DNS name of ln-web}
+      - --sidecar-health-url
+      - http://127.0.0.1:9002/healthz
+    volumes:
+      - lnweb-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+    mem_limit: 512m
+    memswap_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - /usr/local/bin/lnweb
+        - healthcheck
+        - --url
+        - http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  lnweb-data:
+  tailscale-state:

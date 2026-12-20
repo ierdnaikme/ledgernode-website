@@ -1,0 +1,162 @@
+{
+  "description": "Every API error code with its status (spec/api.md, section 3). body is an example of the exact body: {\"error\": code} and nothing else, except version_conflict, which adds current_version (an integer, 0 when there is no snapshot), and invalid_envelope and invalid_item, which add reason (one of invalid_envelope_reasons for invalid_envelope; the eight item codes of spec/api.md for invalid_item).",
+  "errors": [
+    {
+      "status": 400,
+      "code": "bad_request",
+      "body": {"error":"bad_request"}
+    },
+    {
+      "status": 401,
+      "code": "unauthorized",
+      "body": {"error":"unauthorized"}
+    },
+    {
+      "status": 401,
+      "code": "unknown_device",
+      "body": {"error":"unknown_device"}
+    },
+    {
+      "status": 401,
+      "code": "device_revoked",
+      "body": {"error":"device_revoked"}
+    },
+    {
+      "status": 401,
+      "code": "bad_setup_token",
+      "body": {"error":"bad_setup_token"}
+    },
+    {
+      "status": 403,
+      "code": "forbidden",
+      "body": {"error":"forbidden"}
+    },
+    {
+      "status": 403,
+      "code": "forbidden_origin",
+      "body": {"error":"forbidden_origin"}
+    },
+    {
+      "status": 404,
+      "code": "not_found",
+      "body": {"error":"not_found"}
+    },
+    {
+      "status": 404,
+      "code": "pairing_expired",
+      "body": {"error":"pairing_expired"}
+    },
+    {
+      "status": 404,
+      "code": "no_snapshot",
+      "body": {"error":"no_snapshot"}
+    },
+    {
+      "status": 405,
+      "code": "method_not_allowed",
+      "body": {"error":"method_not_allowed"}
+    },
+    {
+      "status": 409,
+      "code": "already_claimed",
+      "body": {"error":"already_claimed"}
+    },
+    {
+      "status": 409,
+      "code": "not_claimed",
+      "body": {"error":"not_claimed"}
+    },
+    {
+      "status": 409,
+      "code": "too_many_devices",
+      "body": {"error":"too_many_devices"}
+    },
+    {
+      "status": 409,
+      "code": "pairing_state",
+      "body": {"error":"pairing_state"}
+    },
+    {
+      "status": 409,
+      "code": "inbox_full",
+      "body": {"error":"inbox_full"}
+    },
+    {
+      "status": 409,
+      "code": "item_conflict",
+      "body": {"error":"item_conflict"}
+    },
+    {
+      "status": 412,
+      "code": "version_conflict",
+      "body": {"current_version":5,"error":"version_conflict"},
+      "extra_members": ["current_version"]
+    },
+    {
+      "status": 413,
+      "code": "payload_too_large",
+      "body": {"error":"payload_too_large"}
+    },
+    {
+      "status": 415,
+      "code": "unsupported_media_type",
+      "body": {"error":"unsupported_media_type"}
+    },
+    {
+      "status": 421,
+      "code": "misdirected",
+      "body": {"error":"misdirected"}
+    },
+    {
+      "status": 422,
+      "code": "invalid_payload",
+      "body": {"error":"invalid_payload"}
+    },
+    {
+      "status": 422,
+      "code": "invalid_envelope",
+      "body": {"error":"invalid_envelope","reason":"signature.invalid"},
+      "extra_members": ["reason"]
+    },
+    {
+      "status": 422,
+      "code": "invalid_item",
+      "body": {"error":"invalid_item","reason":"signature.invalid"},
+      "extra_members": ["reason"]
+    },
+    {
+      "status": 428,
+      "code": "precondition_required",
+      "body": {"error":"precondition_required"}
+    },
+    {
+      "status": 429,
+      "code": "rate_limited",
+      "body": {"error":"rate_limited"}
+    },
+    {
+      "status": 500,
+      "code": "internal",
+      "body": {"error":"internal"}
+    }
+  ],
+  "invalid_envelope_reasons": [
+    "envelope.malformed",
+    "header.malformed",
+    "header.not_canonical",
+    "header.unsupported",
+    "header.wrong_installation",
+    "header.wrong_phone_key",
+    "signature.invalid"
+  ],
+  "invalid_item_reasons": [
+    "item.malformed",
+    "header.malformed",
+    "header.not_canonical",
+    "header.unsupported",
+    "header.wrong_installation",
+    "header.wrong_phone_key",
+    "header.unknown_browser",
+    "signature.invalid"
+  ]
+}

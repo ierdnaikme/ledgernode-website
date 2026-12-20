@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Container version="2">
+  <Name>LedgerNode Web</Name>
+  <Repository>ghcr.io/ierdnaikme/ledgernode-website:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000</Repository>
+  <Registry>https://github.com/ierdnaikme/ledgernode-website/pkgs/container/ledgernode-website</Registry>
+  <Network>container:ln-web-tailscale</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/ierdnaikme/ledgernode-website/issues</Support>
+  <Project>https://github.com/ierdnaikme/ledgernode-website</Project>
+  <Overview>Self-hosted website for a LedgerNode ledger mirror. The service is reachable only through the required Tailscale sidecar and has no host or LAN port mapping. Exclude both ln-web and ln-web-tailscale from the Appdata Backup plugin.</Overview>
+  <Category>Network:Other Productivity: Tools:</Category>
+  <ExtraParams>--read-only --tmpfs /tmp:rw,nosuid,nodev,noexec,size=16m,mode=1777 --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=256 --ulimit core=0:0 --memory=512m --memory-swap=512m</ExtraParams>
+  <PostArgs>serve --data-dir /data --listen 127.0.0.1:8080 --public-host REPLACE-ME.tailnet-name.ts.net --sidecar-health-url http://127.0.0.1:9002/healthz</PostArgs>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Repository is the signed release pinned by digest. Replace the --public-host placeholder in Post Arguments with the tailnet DNS name of ln-web (a bare lowercase name, no scheme or port), before installation. Install and start the LedgerNode Web - Tailscale template first with the exact container name ln-web-tailscale. Create the data directory owned by uid 65532. Never add a port mapping. The setup address appears in the container log on first start. Keep --sidecar-health-url in Post Arguments: it makes ln-web exit and restart when the sidecar is restarted. Appdata Backup must exclude BOTH ln-web and ln-web-tailscale (it stops containers, and the stack is down until both are started again in order).</Requires>
+  <Config Name="Web data" Target="/data" Default="/mnt/user/appdata/ln-web/data" Mode="rw" Description="Database of the ledger mirror, device records and sessions." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/ln-web/data</Config>
+</Container>

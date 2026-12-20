@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "paths": {
+      "preact": ["./vendor/preact/src/index.d.ts"],
+      "preact/hooks": ["./vendor/preact/hooks/src/index.d.ts"],
+      "preact/jsx-runtime": ["./vendor/preact/jsx-runtime/src/index.d.ts"],
+      "@preact/signals": ["./vendor/preact-signals/dist/signals.d.ts"],
+      "@preact/signals-core": ["./vendor/preact-signals-core/dist/signals-core.d.ts"],
+      "echarts": ["./vendor/echarts/types/dist/echarts.d.ts"],
+      "@sqlite.org/sqlite-wasm": ["./vendor/sqlite-wasm/dist/index.d.mts"],
+      "uqr": ["./vendor/uqr/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["src/worker.ts"]
+}

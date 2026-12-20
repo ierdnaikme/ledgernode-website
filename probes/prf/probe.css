@@ -1,0 +1,9 @@
+body { font-family: system-ui, sans-serif; margin: 1.5rem; }
+main { max-width: 52rem; }
+table { border-collapse: collapse; }
+td { padding: 0.35rem 0.75rem 0.35rem 0; vertical-align: top; }
+code, pre, output, textarea { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+textarea { width: 100%; }
+pre, output { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+.status.ok { color: #0a6b2d; }
+.status.bad { color: #a40000; }

@@ -1,0 +1,1542 @@
+{
+  "cases": [
+    {
+      "name": "pairing-qr-valid",
+      "description": "A valid pairing QR text, in canonical form.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":true,"fields":{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","browser_label":"Safari on Mac","browser_recipient_public_key":"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho","browser_signing_public_key":"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec","origin":"https://ln-web.example.ts.net","pairing_id":"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ","pairing_secret":"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8"}}
+    },
+    {
+      "name": "pairing-qr-loopback-accepted-by-test-tools",
+      "description": "A loopback origin with the test option.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"http://127.0.0.1:9000\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "options": {"allow_loopback_origin":true},
+      "expect": {"ok":true,"fields":{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","browser_label":"Safari on Mac","browser_recipient_public_key":"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho","browser_signing_public_key":"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec","origin":"http://127.0.0.1:9000","pairing_id":"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ","pairing_secret":"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8"}}
+    },
+    {
+      "name": "pair-start-valid",
+      "description": "A valid pair start body, in canonical form.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":true,"fields":{"browser_label":"Safari on Mac","browser_recipient_public_key":"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho","browser_signing_public_key":"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec"}}
+    },
+    {
+      "name": "phone-payload-valid",
+      "description": "A valid phone payload, in canonical form.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":true,"fields":{"installation_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee","phone_device_id":"99999999-8888-4777-8666-5555555555ee","phone_inbox_public_key":"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc","phone_signing_public_key":"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk"}}
+    },
+    {
+      "name": "phone-payload-reordered-with-whitespace",
+      "description": "The same values as the canonical payload, in another member order and with whitespace. Accepted: equality is on decoded values.",
+      "kind": "phone_payload",
+      "input": "{ \"v\": 1, \"protocol\": \"ln-web-pair\", \"phone_signing_public_key\": \"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\", \"phone_inbox_public_key\": \"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\", \"phone_device_id\": \"99999999-8888-4777-8666-5555555555ee\", \"installation_id\": \"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\" }",
+      "expect": {"ok":true,"fields":{"installation_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee","phone_device_id":"99999999-8888-4777-8666-5555555555ee","phone_inbox_public_key":"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc","phone_signing_public_key":"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk"}}
+    },
+    {
+      "name": "complete-valid",
+      "description": "A valid complete request body, in canonical form.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":true,"fields":{"confirmation_mac":"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q","phone":{"installation_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee","phone_device_id":"99999999-8888-4777-8666-5555555555ee","phone_inbox_public_key":"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc","phone_signing_public_key":"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk"}}}
+    },
+    {
+      "name": "status-waiting",
+      "description": "The waiting answer.",
+      "kind": "status_answer",
+      "input": "{\"state\":\"waiting\"}",
+      "expect": {"ok":true,"fields":{"state":"waiting"}}
+    },
+    {
+      "name": "status-cancelled",
+      "description": "The cancelled answer.",
+      "kind": "status_answer",
+      "input": "{\"state\":\"cancelled\"}",
+      "expect": {"ok":true,"fields":{"state":"cancelled"}}
+    },
+    {
+      "name": "status-completed",
+      "description": "The completed answer.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":true,"fields":{"confirmation_mac":"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q","phone":{"installation_id":"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee","phone_device_id":"99999999-8888-4777-8666-5555555555ee","phone_inbox_public_key":"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc","phone_signing_public_key":"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk"},"state":"completed"}}
+    },
+    {
+      "name": "pairing-qr-not-json",
+      "description": "Not JSON.",
+      "kind": "pairing_qr",
+      "input": "nope",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-empty",
+      "description": "Empty input.",
+      "kind": "pairing_qr",
+      "input": "",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-array",
+      "description": "A JSON array.",
+      "kind": "pairing_qr",
+      "input": "[]",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-trailing-data",
+      "description": "A second value after the object.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1} {}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-byte-order-mark",
+      "description": "A UTF-8 byte order mark.",
+      "kind": "pairing_qr",
+      "input": "﻿{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-unknown-member",
+      "description": "One member that the payload does not define.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-duplicate-member",
+      "description": "The member v appears twice, with the same value.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1,\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-missing-member",
+      "description": "The member v is missing.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-v-float",
+      "description": "v is 1.0.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1.0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-v-exponent",
+      "description": "v is 1e0.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1e0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-v-string",
+      "description": "v is the string \"1\".",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":\"1\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-v-minus-zero",
+      "description": "v is -0.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":-0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-v-zero",
+      "description": "v is 0.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":0}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "pairing-qr-v-two",
+      "description": "v is 2.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":2}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "pairing-qr-v-beyond-safe-integer",
+      "description": "v is 2^53.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":9007199254740992}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-member-name-case",
+      "description": "The first member name starts with a capital letter.",
+      "kind": "pairing_qr",
+      "input": "{\"Browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pairing-qr-protocol-ln-web-claim",
+      "description": "The protocol string is ln-web-claim.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-claim\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "pairing-qr-loopback-origin-without-the-option",
+      "description": "A loopback origin without the test option.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"http://localhost:8080\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-browser_device_id-uppercase",
+      "description": "browser_device_id is upper-case UUID text.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555AA\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-browser_device_id-no-hyphens",
+      "description": "browser_device_id has no hyphens.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"111111112222433384445555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-browser_device_id-short",
+      "description": "browser_device_id is one character short.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555a\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-browser_device_id-not-hex",
+      "description": "browser_device_id has a non-hex character.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555ag\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-browser_device_id-empty",
+      "description": "browser_device_id is empty.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-browser_label-empty",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_label-leading-space",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\" Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_label-trailing-space",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac \",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_label-tab",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari\\tMac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_label-non-ascii",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Macé\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_label-65-bytes",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_label-del",
+      "description": "browser_label is not a valid label.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari\\u007f\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-zero-point",
+      "description": "browser_recipient_public_key is 65 zero bytes.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-compressed",
+      "description": "browser_recipient_public_key is a 33-byte compressed point.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-off-curve",
+      "description": "browser_recipient_public_key is an uncompressed point that is not on the curve.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-wrong-prefix",
+      "description": "browser_recipient_public_key starts with 0x05.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-64-bytes",
+      "description": "browser_recipient_public_key is one byte short.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENg\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-padded",
+      "description": "browser_recipient_public_key carries = padding.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho=\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_recipient_public_key-empty",
+      "description": "browser_recipient_public_key is empty.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-zero-point",
+      "description": "browser_signing_public_key is 65 zero bytes.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-compressed",
+      "description": "browser_signing_public_key is a 33-byte compressed point.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-off-curve",
+      "description": "browser_signing_public_key is an uncompressed point that is not on the curve.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-wrong-prefix",
+      "description": "browser_signing_public_key starts with 0x05.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-64-bytes",
+      "description": "browser_signing_public_key is one byte short.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFQ\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-padded",
+      "description": "browser_signing_public_key carries = padding.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec=\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-browser_signing_public_key-empty",
+      "description": "browser_signing_public_key is empty.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pairing-qr-origin-http",
+      "description": "origin is http://ln-web.example.ts.net.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"http://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-uppercase",
+      "description": "origin is https://LN-WEB.example.ts.net.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://LN-WEB.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-trailing-slash",
+      "description": "origin is https://ln-web.example.ts.net/.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net/\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-port",
+      "description": "origin is https://ln-web.example.ts.net:443.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net:443\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-path",
+      "description": "origin is https://ln-web.example.ts.net/app.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net/app\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-userinfo",
+      "description": "origin is https://user@ln-web.example.ts.net.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://user@ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-no-dot",
+      "description": "origin is https://localhost.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://localhost\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-trailing-dot",
+      "description": "origin is https://ln-web.example.ts.net..",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net.\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-empty-label",
+      "description": "origin is https://ln-web..example.ts.net.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web..example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-loopback-without-the-test-option",
+      "description": "origin is http://localhost:8080.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"http://localhost:8080\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-origin-empty",
+      "description": "origin is .",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "pairing-qr-pairing_id-short",
+      "description": "pairing_id is one character short.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGk\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-pairing_id-long",
+      "description": "pairing_id has one character too many.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQA\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-pairing_id-padded",
+      "description": "pairing_id carries = padding.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ=\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-pairing_id-standard-alphabet",
+      "description": "pairing_id uses + from the standard alphabet.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"+oKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-pairing_id-trailing-bits",
+      "description": "pairing_id has non-zero trailing bits.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkR\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-pairing_id-empty",
+      "description": "pairing_id is empty.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "pairing-qr-pairing_secret-short",
+      "description": "pairing_secret is one character short.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_secret"}
+    },
+    {
+      "name": "pairing-qr-pairing_secret-long",
+      "description": "pairing_secret has one character too many.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8A\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_secret"}
+    },
+    {
+      "name": "pairing-qr-pairing_secret-padded",
+      "description": "pairing_secret carries = padding.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8=\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_secret"}
+    },
+    {
+      "name": "pairing-qr-pairing_secret-standard-alphabet",
+      "description": "pairing_secret uses + from the standard alphabet.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"+P6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_secret"}
+    },
+    {
+      "name": "pairing-qr-pairing_secret-trailing-bits",
+      "description": "pairing_secret has non-zero trailing bits.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN9\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_secret"}
+    },
+    {
+      "name": "pairing-qr-pairing_secret-empty",
+      "description": "pairing_secret is empty.",
+      "kind": "pairing_qr",
+      "input": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_secret"}
+    },
+    {
+      "name": "pair-start-not-json",
+      "description": "Not JSON.",
+      "kind": "pair_start_request",
+      "input": "nope",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-empty",
+      "description": "Empty input.",
+      "kind": "pair_start_request",
+      "input": "",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-array",
+      "description": "A JSON array.",
+      "kind": "pair_start_request",
+      "input": "[]",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-trailing-data",
+      "description": "A second value after the object.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1} {}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-byte-order-mark",
+      "description": "A UTF-8 byte order mark.",
+      "kind": "pair_start_request",
+      "input": "﻿{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-unknown-member",
+      "description": "One member that the payload does not define.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-duplicate-member",
+      "description": "The member v appears twice, with the same value.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1,\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-missing-member",
+      "description": "The member v is missing.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-v-float",
+      "description": "v is 1.0.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1.0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-v-exponent",
+      "description": "v is 1e0.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1e0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-v-string",
+      "description": "v is the string \"1\".",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":\"1\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-v-minus-zero",
+      "description": "v is -0.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":-0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-v-zero",
+      "description": "v is 0.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":0}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "pair-start-v-two",
+      "description": "v is 2.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":2}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "pair-start-v-beyond-safe-integer",
+      "description": "v is 2^53.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":9007199254740992}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "pair-start-protocol-ln-web-claim",
+      "description": "The protocol string is ln-web-claim.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-claim\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "pair-start-browser_label-empty",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_label-leading-space",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\" Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_label-trailing-space",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac \",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_label-tab",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari\\tMac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_label-non-ascii",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Macé\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_label-65-bytes",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_label-del",
+      "description": "browser_label is not a valid label.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari\\u007f\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_label"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-zero-point",
+      "description": "browser_recipient_public_key is 65 zero bytes.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-compressed",
+      "description": "browser_recipient_public_key is a 33-byte compressed point.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-off-curve",
+      "description": "browser_recipient_public_key is an uncompressed point that is not on the curve.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-wrong-prefix",
+      "description": "browser_recipient_public_key starts with 0x05.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-64-bytes",
+      "description": "browser_recipient_public_key is one byte short.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENg\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-padded",
+      "description": "browser_recipient_public_key carries = padding.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho=\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_recipient_public_key-empty",
+      "description": "browser_recipient_public_key is empty.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-zero-point",
+      "description": "browser_signing_public_key is 65 zero bytes.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-compressed",
+      "description": "browser_signing_public_key is a 33-byte compressed point.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-off-curve",
+      "description": "browser_signing_public_key is an uncompressed point that is not on the curve.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-wrong-prefix",
+      "description": "browser_signing_public_key starts with 0x05.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-64-bytes",
+      "description": "browser_signing_public_key is one byte short.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFQ\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-padded",
+      "description": "browser_signing_public_key carries = padding.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec=\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "pair-start-browser_signing_public_key-empty",
+      "description": "browser_signing_public_key is empty.",
+      "kind": "pair_start_request",
+      "input": "{\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-not-json",
+      "description": "Not JSON.",
+      "kind": "phone_payload",
+      "input": "nope",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-empty",
+      "description": "Empty input.",
+      "kind": "phone_payload",
+      "input": "",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-array",
+      "description": "A JSON array.",
+      "kind": "phone_payload",
+      "input": "[]",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-trailing-data",
+      "description": "A second value after the object.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1} {}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-byte-order-mark",
+      "description": "A UTF-8 byte order mark.",
+      "kind": "phone_payload",
+      "input": "﻿{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-unknown-member",
+      "description": "One member that the payload does not define.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-duplicate-member",
+      "description": "The member v appears twice, with the same value.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1,\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-missing-member",
+      "description": "The member v is missing.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-v-float",
+      "description": "v is 1.0.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1.0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-v-exponent",
+      "description": "v is 1e0.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1e0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-v-string",
+      "description": "v is the string \"1\".",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":\"1\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-v-minus-zero",
+      "description": "v is -0.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":-0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-v-zero",
+      "description": "v is 0.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":0}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "phone-payload-v-two",
+      "description": "v is 2.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":2}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "phone-payload-v-beyond-safe-integer",
+      "description": "v is 2^53.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":9007199254740992}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "phone-payload-protocol-ln-web-claim",
+      "description": "The protocol string is ln-web-claim.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "phone-payload-installation_id-uppercase",
+      "description": "installation_id is upper-case UUID text.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-installation_id-no-hyphens",
+      "description": "installation_id has no hyphens.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaabbbb4ccc8dddeeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-installation_id-short",
+      "description": "installation_id is one character short.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-installation_id-not-hex",
+      "description": "installation_id has a non-hex character.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeeg\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-installation_id-empty",
+      "description": "installation_id is empty.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-phone_device_id-uppercase",
+      "description": "phone_device_id is upper-case UUID text.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555EE\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-phone_device_id-no-hyphens",
+      "description": "phone_device_id has no hyphens.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"999999998888477786665555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-phone_device_id-short",
+      "description": "phone_device_id is one character short.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555e\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-phone_device_id-not-hex",
+      "description": "phone_device_id has a non-hex character.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555eg\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-phone_device_id-empty",
+      "description": "phone_device_id is empty.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-zero-point",
+      "description": "phone_inbox_public_key is 65 zero bytes.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-compressed",
+      "description": "phone_inbox_public_key is a 33-byte compressed point.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-off-curve",
+      "description": "phone_inbox_public_key is an uncompressed point that is not on the curve.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-wrong-prefix",
+      "description": "phone_inbox_public_key starts with 0x05.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-64-bytes",
+      "description": "phone_inbox_public_key is one byte short.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDg\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-padded",
+      "description": "phone_inbox_public_key carries = padding.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc=\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_inbox_public_key-empty",
+      "description": "phone_inbox_public_key is empty.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-zero-point",
+      "description": "phone_signing_public_key is 65 zero bytes.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-compressed",
+      "description": "phone_signing_public_key is a 33-byte compressed point.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-off-curve",
+      "description": "phone_signing_public_key is an uncompressed point that is not on the curve.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-wrong-prefix",
+      "description": "phone_signing_public_key starts with 0x05.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-64-bytes",
+      "description": "phone_signing_public_key is one byte short.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYQ\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-padded",
+      "description": "phone_signing_public_key carries = padding.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk=\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "phone-payload-phone_signing_public_key-empty",
+      "description": "phone_signing_public_key is empty.",
+      "kind": "phone_payload",
+      "input": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-not-json",
+      "description": "Not JSON.",
+      "kind": "complete_request",
+      "input": "nope",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-empty",
+      "description": "Empty input.",
+      "kind": "complete_request",
+      "input": "",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-array",
+      "description": "A JSON array.",
+      "kind": "complete_request",
+      "input": "[]",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-trailing-data",
+      "description": "A second value after the object.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}} {}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-byte-order-mark",
+      "description": "A UTF-8 byte order mark.",
+      "kind": "complete_request",
+      "input": "﻿{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-unknown-member",
+      "description": "One member that the payload does not define.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"x\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-missing-phone",
+      "description": "The phone member is missing.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-phone-missing-v",
+      "description": "The nested phone object lacks v.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\"}}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-phone-v-two",
+      "description": "The nested phone object has v = 2.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":2}}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "complete-phone-unknown-member",
+      "description": "The nested phone object has an extra member.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1,\"x\":1}}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-phone-protocol",
+      "description": "The nested phone object has the claim protocol.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "complete-phone-not-an-object",
+      "description": "phone is a string.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":\"x\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "complete-confirmation_mac-short",
+      "description": "confirmation_mac is one character short.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "complete-confirmation_mac-long",
+      "description": "confirmation_mac has one character too many.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3QA\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "complete-confirmation_mac-padded",
+      "description": "confirmation_mac carries = padding.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q=\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "complete-confirmation_mac-standard-alphabet",
+      "description": "confirmation_mac uses + from the standard alphabet.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"+1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "complete-confirmation_mac-trailing-bits",
+      "description": "confirmation_mac has non-zero trailing bits.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3R\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "complete-confirmation_mac-empty",
+      "description": "confirmation_mac is empty.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "complete-installation_id-uppercase",
+      "description": "installation_id is upper-case UUID text.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "complete-installation_id-no-hyphens",
+      "description": "installation_id has no hyphens.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaabbbb4ccc8dddeeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "complete-installation_id-short",
+      "description": "installation_id is one character short.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "complete-installation_id-not-hex",
+      "description": "installation_id has a non-hex character.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeeg\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "complete-installation_id-empty",
+      "description": "installation_id is empty.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_id"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-zero-point",
+      "description": "phone_signing_public_key is 65 zero bytes.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-compressed",
+      "description": "phone_signing_public_key is a 33-byte compressed point.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-off-curve",
+      "description": "phone_signing_public_key is an uncompressed point that is not on the curve.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-wrong-prefix",
+      "description": "phone_signing_public_key starts with 0x05.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-64-bytes",
+      "description": "phone_signing_public_key is one byte short.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYQ\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-padded",
+      "description": "phone_signing_public_key carries = padding.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk=\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "complete-phone_signing_public_key-empty",
+      "description": "phone_signing_public_key is empty.",
+      "kind": "complete_request",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "status-unknown-state",
+      "description": "state is \"done\".",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"done\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "status-state-number",
+      "description": "state is a number.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":3}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "status-missing-state",
+      "description": "state is missing.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "status-completed-without-phone",
+      "description": "completed without phone and MAC.",
+      "kind": "status_answer",
+      "input": "{\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "status-waiting-with-members",
+      "description": "waiting with the completed members.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"waiting\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "status-confirmation_mac-short",
+      "description": "confirmation_mac is one character short.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "status-confirmation_mac-long",
+      "description": "confirmation_mac has one character too many.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3QA\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "status-confirmation_mac-padded",
+      "description": "confirmation_mac carries = padding.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q=\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "status-confirmation_mac-standard-alphabet",
+      "description": "confirmation_mac uses + from the standard alphabet.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"+1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "status-confirmation_mac-trailing-bits",
+      "description": "confirmation_mac has non-zero trailing bits.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3R\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "status-confirmation_mac-empty",
+      "description": "confirmation_mac is empty.",
+      "kind": "status_answer",
+      "input": "{\"confirmation_mac\":\"\",\"phone\":{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1},\"state\":\"completed\"}",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    }
+  ],
+  "description": "Pairing payloads and the confirmation MAC (spec/web-pair.md, section 2). Cases give the exact input text and either the parsed members or the error code. The mac, mac_mutations and mac_checks sections carry every intermediate byte string.",
+  "keys_file": "keys.json",
+  "kinds": {
+    "complete_request": "the body of POST /v1/pair/{id}/complete",
+    "pair_start_request": "the body of POST /v1/pair/start",
+    "pairing_qr": "the text in the pairing QR code",
+    "phone_payload": "the phone payload",
+    "status_answer": "the body of GET /v1/pair/{id}/status"
+  },
+  "mac": {
+    "canonical_browser_hex": "00000001310000000b6c6e2d7765622d706169720000001d68747470733a2f2f6c6e2d7765622e6578616d706c652e74732e6e65740000002b746f4b45576c386a6c5758775843614e48624533364a5644734d614e6c5233545333684f49706a65476b510000002431313131313131312d323232322d343333332d383434342d3535353535353535353561610000000d536166617269206f6e204d616300000057424c5a6b5436336d4e505146454e4b367750346a773653636f33786b647546593038507943694170733239437a2d67584b37582d5335386b774a666b4e4c73793278315936364c596a7a375370465578304452454e686f0000005742455f59353670334349694b794942686844334238426a54695f39325765725a586d493950697663444455703853574d6e45324f4d5846666b4f317a736b5432554f51576e4f385f5643444b72676d646358634f466563",
+    "canonical_phone_hex": "00000001310000000b6c6e2d7765622d706169720000002461616161616161612d626262622d346363632d386464642d6565656565656565656565650000002439393939393939392d383838382d343737372d383636362d35353535353535353535656500000057424a4e4f433836696b345749786e316e386e76506d5834426157694331693254785137355533567745726c6162426a684d784b6b677374453745664536796c37664a73685037755f366f334e697254793068737959626b00000057424a4945625035373037317478326237673943476c6d314e736a6c4b75744a5341353734576e7265556641367265464b774e723666564c5350664c314b645a4b6d775565756a384761726c5a78444d737650714a447563",
+    "confirmation_mac": "P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q",
+    "description": "The known answer. confirmation_mac = HMAC-SHA256(key = the raw pairing secret, mac_input); mac_input = ASCII(domain) || frame(canonical_browser) || frame(canonical_phone). Values are hex, except the MAC, which is base64url as on the wire.",
+    "domain": "LNWEB-PAIR-CONFIRM-v1",
+    "mac_input_hex": "4c4e5745422d504149522d434f4e4649524d2d76310000015300000001310000000b6c6e2d7765622d706169720000001d68747470733a2f2f6c6e2d7765622e6578616d706c652e74732e6e65740000002b746f4b45576c386a6c5758775843614e48624533364a5644734d614e6c5233545333684f49706a65476b510000002431313131313131312d323232322d343333332d383434342d3535353535353535353561610000000d536166617269206f6e204d616300000057424c5a6b5436336d4e505146454e4b367750346a773653636f33786b647546593038507943694170733239437a2d67584b37582d5335386b774a666b4e4c73793278315936364c596a7a375370465578304452454e686f0000005742455f59353670334349694b794942686844334238426a54695f39325765725a586d493950697663444455703853574d6e45324f4d5846666b4f317a736b5432554f51576e4f385f5643444b72676d646358634f4665630000011a00000001310000000b6c6e2d7765622d706169720000002461616161616161612d626262622d346363632d386464642d6565656565656565656565650000002439393939393939392d383838382d343737372d383636362d35353535353535353535656500000057424a4e4f433836696b345749786e316e386e76506d5834426157694331693254785137355533567745726c6162426a684d784b6b677374453745664536796c37664a73685037755f366f334e697254793068737959626b00000057424a4945625035373037317478326237673943476c6d314e736a6c4b75744a5341353734576e7265556641367265464b774e723666564c5350664c314b645a4b6d775565756a384761726c5a78444d737650714a447563",
+    "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+    "pairing_secret_hex": "7cfe8175d4a9d1dc63b68925f5f594fac6ae304204e69f09a8bf24e1eb75c8df",
+    "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}"
+  },
+  "mac_checks": [
+    {
+      "name": "mac-verifies",
+      "description": "The MAC of the base pair.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q",
+      "expect": {"ok":true}
+    },
+    {
+      "name": "mac-wrong",
+      "description": "A well-formed MAC that does not verify.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "VMHlch9wNSrD1duYg7q7fQse7UAjUoI0kuMAJa3idrE",
+      "expect": {"ok":false,"code":"pair.mac_mismatch"}
+    },
+    {
+      "name": "mac-one-bit-flipped",
+      "description": "The right MAC with the last character changed.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3A",
+      "expect": {"ok":false,"code":"pair.mac_mismatch"}
+    },
+    {
+      "name": "mac-short",
+      "description": "A MAC one character short.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "mac-padded",
+      "description": "A MAC with = padding.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "P1mlXDfiBS-23udr4q1vHxnKNXnxoX5bibxI0YEIH3Q=",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    },
+    {
+      "name": "mac-empty",
+      "description": "An empty MAC.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "",
+      "expect": {"ok":false,"code":"payload.bad_mac"}
+    }
+  ],
+  "mac_mutations": [
+    {
+      "name": "mutate-origin",
+      "description": "Another origin.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://other.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "6ukJm5diNSfOQCL6UP_450AMBC-FNhZQWvYGw55zcr0"
+    },
+    {
+      "name": "mutate-pairing-id",
+      "description": "Another pairing ID.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"zcULMrKqI10DA6F-o0BY_AcYSVDY1QNcgw2MGDcPU_M\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "Ph9UgM7HtZ-wLzwyq75mr0MZIj7d57E8sGsHXYCjvoE"
+    },
+    {
+      "name": "mutate-browser-device-id",
+      "description": "Another browser device ID.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555ab\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "iuYAIMyRyFrCvpf1LoGh1_rJ-iSxncmlhRatFgtUXVI"
+    },
+    {
+      "name": "mutate-browser-label",
+      "description": "Another label.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Web browser\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "3rSbtIgyz10MuBZ-wMhuv1Fx-yULh2lYkVMYZMwQ9TM"
+    },
+    {
+      "name": "mutate-browser-recipient-key",
+      "description": "Another recipient key.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BJ5OqQlS39BLaYKpQZFmj1DH_qNbW1Yr6CpP9Y8a3d1BVj-CAVH6bJ3IpGW2u9I1taL4e_3hC38jZGX9EPBW7CI\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "mMGjZwOpBFR3GViu9VunI-h3_4vmYwHTU9WYPSZlsng"
+    },
+    {
+      "name": "mutate-browser-signing-key",
+      "description": "Another signing key.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BCldepF11mQhEbkbgkMmZsTgigt4810_-6WQ7hPY-mfHxbydksYQTFlF6gPn-tViPLW3dp2VX0YF1VrtVG9x3w0\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "iUo3d1yICXxOC7RF0vtaVp1VFHdLPNPAl_dLE6sYtk0"
+    },
+    {
+      "name": "mutate-pairing-secret",
+      "description": "Another pairing secret: the MAC key changes.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"_ci7bzyzfhbyx4IWcS30CMIBDEtKAqNdky2oYptbF5Q\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "IGFpnIR7RiyKNrRbbN3CBK6CDOciie7Rf7YqfvbFWPU"
+    },
+    {
+      "name": "mutate-installation-id",
+      "description": "Another installation ID.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeef\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "pPzXaOLo7suyQ6NxmN6IXt_bByG1tueJDW6z5oZCOT0"
+    },
+    {
+      "name": "mutate-phone-device-id",
+      "description": "Another phone device ID.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-555555555556\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "FOlTwDzNXg_lnY_xya9rqD-aNi2nRKdn5QzRsV1XFmQ"
+    },
+    {
+      "name": "mutate-phone-signing-key",
+      "description": "Another phone signing key.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BKLn0aqy9zSbtaZTxdujjL8xD3vT61F9sAWQBICVQjyvD-3_5YUS9pmtrbqO9ZDxvFkeIN73K0LCpfUU6o1YUcE\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "GxzqvgsZHrt0_yUi1gjskaHEeXWTUSQyK4z4VTTHuso"
+    },
+    {
+      "name": "mutate-phone-inbox-key",
+      "description": "Another phone inbox key.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BLVgBlQXkWKXtp87JMNz5LLUzzcEjfes1udSe6gVdiBjYOjJwECne8ICoHbwxRtZbTA-gw444OTxyvw1OYVvm1Q\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "b39RviPgc_8e9uyv_e9qxjSCFpsdnx6Wxvw5sf-Kaww"
+    },
+    {
+      "name": "mutate-phone-keys-swapped",
+      "description": "The phone's inbox and signing keys swapped: canonical_phone puts the signing key first.",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "phone_payload": "{\"installation_id\":\"aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\",\"phone_device_id\":\"99999999-8888-4777-8666-5555555555ee\",\"phone_inbox_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"phone_signing_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "confirmation_mac": "Mt3azhit472hfOpN3PbuHBY0_kohkWSWzVU0t3p1nWc"
+    }
+  ],
+  "options": {
+    "allow_loopback_origin": "accept http://localhost:<port> and http://127.0.0.1:<port> as an origin (test tools only)"
+  },
+  "origin_checks": [
+    {
+      "name": "same-origin",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "pinned_origin": "https://ln-web.example.ts.net",
+      "expect": {"ok":true}
+    },
+    {
+      "name": "different-host",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "pinned_origin": "https://other.example.ts.net",
+      "expect": {"ok":false,"code":"pair.origin_mismatch"}
+    },
+    {
+      "name": "different-scheme",
+      "pairing_qr": "{\"browser_device_id\":\"11111111-2222-4333-8444-5555555555aa\",\"browser_label\":\"Safari on Mac\",\"browser_recipient_public_key\":\"BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho\",\"browser_signing_public_key\":\"BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec\",\"origin\":\"https://ln-web.example.ts.net\",\"pairing_id\":\"toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ\",\"pairing_secret\":\"fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8\",\"protocol\":\"ln-web-pair\",\"v\":1}",
+      "pinned_origin": "http://ln-web.example.ts.net",
+      "expect": {"ok":false,"code":"pair.origin_mismatch"}
+    }
+  ]
+}

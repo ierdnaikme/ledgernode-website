@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ln-web PRF probe</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/probe.css">
+<script type="module" src="/probe.js"></script>
+</head>
+<body>
+<main>
+<h1>ln-web PRF probe</h1>
+<p>Checks whether this browser and passkey provider return a WebAuthn PRF result. It carries no
+ledger data. Press the buttons in order.</p>
+<p>User agent: <code id="ua"></code></p>
+<p>Origin: <code id="origin"></code></p>
+
+<table>
+<tbody>
+<tr>
+<td><button id="create" type="button" disabled>1. Create passkey</button></td>
+<td id="create-status" class="status">not run</td>
+</tr>
+<tr>
+<td><button id="eval-a" type="button" disabled>2. Evaluate (salt A)</button></td>
+<td id="eval-a-status" class="status">not run</td>
+</tr>
+<tr>
+<td><button id="repeat-a" type="button" disabled>3. Evaluate again (salt A)</button></td>
+<td id="repeat-a-status" class="status">not run</td>
+</tr>
+<tr>
+<td><button id="eval-b" type="button" disabled>4. Evaluate (salt B)</button></td>
+<td id="eval-b-status" class="status">not run</td>
+</tr>
+<tr>
+<td><button id="enroll" type="button" disabled>5. Enroll key chain</button></td>
+<td id="enroll-status" class="status">not run</td>
+</tr>
+<tr>
+<td><button id="unlock" type="button" disabled>6. Unlock and verify</button></td>
+<td id="unlock-status" class="status">not run</td>
+</tr>
+</tbody>
+</table>
+
+<h2>Stored state</h2>
+<p id="stored">Loading.</p>
+<p>First seen: <code id="first-seen"></code></p>
+<p id="marker"></p>
+<p><button id="reset" type="button">Reset: delete this probe's stored data and reload</button></p>
+
+<h2>Results</h2>
+<p><button id="copy" type="button">Copy results</button> <span id="copy-status"></span></p>
+<p><output id="summary"></output></p>
+<textarea id="summary-text" readonly rows="4" aria-label="Results line"></textarea>
+<h2>Create diagnostics</h2>
+<pre id="diagnostics"></pre>
+</main>
+</body>
+</html>

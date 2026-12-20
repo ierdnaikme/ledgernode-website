@@ -1,0 +1,89 @@
+# Running LedgerNode Website
+
+LedgerNode Website runs on your own server or NAS behind a Tailscale Serve sidecar. It publishes no
+host or LAN port: only devices on your tailnet reach it over HTTPS.
+
+Where this guide and the [specification](../../spec/README.md) differ, the specification wins. What
+Website protects, and what it doesn't, is in [the threat boundary](../../spec/threat-boundary.md).
+
+## Requirements
+
+- Docker and Docker Compose (or Unraid with the Docker Compose plugin / templates in
+  [deploy/unraid/](../../deploy/unraid/)).
+- A Tailscale account with MagicDNS and HTTPS certificates enabled.
+- The LedgerNode iPhone app.
+
+## Install with Docker Compose
+
+From `deploy/`:
+
+1. Create a `.env` file beside `compose.release.yaml` (or `compose.yaml` to build from source):
+
+   ```dotenv
+   LNWEB_PUBLIC_HOST=ln-web.your-tailnet.ts.net
+   TS_AUTHKEY=tskey-auth-...
+   ```
+
+   Use a one-off, non-reusable Tailscale auth key from the Tailscale admin console. Set
+   `LNWEB_PUBLIC_HOST` to the tailnet DNS name the node will receive (lowercase, no scheme or port).
+
+2. Start the stack:
+
+   ```bash
+   docker compose -f compose.release.yaml up -d
+   ```
+
+   To build from source instead:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Read the one-time setup address from the container logs:
+
+   ```bash
+   docker logs ln-web
+   ```
+
+   Open the `setup address: https://.../#setup=...` URL in your browser on a tailnet device.
+
+## Claim and pair
+
+1. **Claim the server with your iPhone:** The setup page shows a claim QR code. In LedgerNode on
+   your iPhone, open **Settings → Website**, scan the QR code (or paste the text), and confirm with
+   Face ID.
+2. **Pair each browser:** After claiming, the browser enrolls a passkey (PRF-capable authenticator)
+   and shows a pairing QR code. Approve it in LedgerNode on your iPhone with Face ID.
+3. **Publish:** LedgerNode publishes an encrypted snapshot while the app is open. The browser
+   decrypts it locally and locks again when closed or locked.
+
+## Optional tailnet hardening
+
+By default, the Tailscale sidecar joins untagged like your other devices. To restrict access on your
+tailnet to only your phone and specific browsers using `tag:ln-web`, run:
+
+```bash
+docker exec -it ln-web lnweb tailnet-setup
+```
+
+Follow the prompts, then add `TS_EXTRA_ARGS=--advertise-tags=tag:ln-web` to `.env` and recreate the
+stack.
+
+## Unraid
+
+You can run `deploy/compose.release.yaml` directly in Unraid's Compose Manager plugin (it embeds the
+Tailscale Serve configuration inline, so no extra config folder is needed), or use the XML templates
+in [deploy/unraid/](../../deploy/unraid/).
+
+If you use the Appdata Backup plugin, exclude **both** `ln-web` and `ln-web-tailscale`. Stopping the
+sidecar outside Compose breaks the shared network namespace until both containers restart.
+
+## Resetting an installation
+
+To wipe all paired devices, snapshots and pending items and return to an unclaimed setup state:
+
+```bash
+docker exec -it ln-web lnweb reset --data-dir /data --yes
+```
+
+Without `--yes`, `reset` prints what it would remove and makes no changes.

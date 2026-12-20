@@ -1,0 +1,553 @@
+{
+  "cases": [
+    {
+      "name": "claim-qr-valid",
+      "description": "A valid claim QR text, in canonical form.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":true,"fields":{"origin":"https://ln-web.example.ts.net","setup_token":"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA"}}
+    },
+    {
+      "name": "claim-qr-loopback-accepted-by-test-tools",
+      "description": "http://localhost:<port> is accepted when the test option is set.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"http://localhost:8080\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "options": {"allow_loopback_origin":true},
+      "expect": {"ok":true,"fields":{"origin":"http://localhost:8080","setup_token":"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA"}}
+    },
+    {
+      "name": "claim-request-valid",
+      "description": "A valid claim request body, in canonical form.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":true,"fields":{"phone_inbox_public_key":"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc","phone_signing_public_key":"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk","setup_token":"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA"}}
+    },
+    {
+      "name": "claim-qr-not-json",
+      "description": "Not JSON.",
+      "kind": "claim_qr",
+      "input": "nope",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-empty",
+      "description": "Empty input.",
+      "kind": "claim_qr",
+      "input": "",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-array",
+      "description": "A JSON array.",
+      "kind": "claim_qr",
+      "input": "[]",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-trailing-data",
+      "description": "A second value after the object.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1} {}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-byte-order-mark",
+      "description": "A UTF-8 byte order mark.",
+      "kind": "claim_qr",
+      "input": "﻿{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-unknown-member",
+      "description": "One member that the payload does not define.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-duplicate-member",
+      "description": "The member v appears twice, with the same value.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1,\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-missing-member",
+      "description": "The member v is missing.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-v-float",
+      "description": "v is 1.0.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1.0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-v-exponent",
+      "description": "v is 1e0.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1e0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-v-string",
+      "description": "v is the string \"1\".",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":\"1\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-v-minus-zero",
+      "description": "v is -0.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":-0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-v-zero",
+      "description": "v is 0.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":0}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-qr-v-two",
+      "description": "v is 2.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":2}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-qr-v-beyond-safe-integer",
+      "description": "v is 2^53.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":9007199254740992}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-member-name-case",
+      "description": "The first member name starts with a capital letter.",
+      "kind": "claim_qr",
+      "input": "{\"Origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-origin-number",
+      "description": "origin is a number.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":5,\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-oversized",
+      "description": "The text is larger than 16 KiB.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1,\"x\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-qr-protocol-ln-web-pair",
+      "description": "The protocol string is ln-web-pair.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-pair\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-qr-protocol-ln-web-claim2",
+      "description": "The protocol string is ln-web-claim2.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim2\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-qr-loopback-origin-without-the-option",
+      "description": "http://localhost:8080 without the test option.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"http://localhost:8080\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-http",
+      "description": "origin is http://ln-web.example.ts.net.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"http://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-uppercase",
+      "description": "origin is https://LN-WEB.example.ts.net.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://LN-WEB.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-trailing-slash",
+      "description": "origin is https://ln-web.example.ts.net/.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net/\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-port",
+      "description": "origin is https://ln-web.example.ts.net:443.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net:443\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-path",
+      "description": "origin is https://ln-web.example.ts.net/app.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net/app\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-userinfo",
+      "description": "origin is https://user@ln-web.example.ts.net.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://user@ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-no-dot",
+      "description": "origin is https://localhost.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://localhost\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-trailing-dot",
+      "description": "origin is https://ln-web.example.ts.net..",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net.\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-empty-label",
+      "description": "origin is https://ln-web..example.ts.net.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web..example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-loopback-without-the-test-option",
+      "description": "origin is http://localhost:8080.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"http://localhost:8080\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-origin-empty",
+      "description": "origin is .",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_origin"}
+    },
+    {
+      "name": "claim-qr-setup_token-short",
+      "description": "setup_token is one character short.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8H\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-qr-setup_token-long",
+      "description": "setup_token has one character too many.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HAA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-qr-setup_token-padded",
+      "description": "setup_token carries = padding.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA=\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-qr-setup_token-standard-alphabet",
+      "description": "setup_token uses + from the standard alphabet.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"+MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-qr-setup_token-trailing-bits",
+      "description": "setup_token has non-zero trailing bits.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HB\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-qr-setup_token-empty",
+      "description": "setup_token is empty.",
+      "kind": "claim_qr",
+      "input": "{\"origin\":\"https://ln-web.example.ts.net\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-request-not-json",
+      "description": "Not JSON.",
+      "kind": "claim_request",
+      "input": "nope",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-empty",
+      "description": "Empty input.",
+      "kind": "claim_request",
+      "input": "",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-array",
+      "description": "A JSON array.",
+      "kind": "claim_request",
+      "input": "[]",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-trailing-data",
+      "description": "A second value after the object.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1} {}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-byte-order-mark",
+      "description": "A UTF-8 byte order mark.",
+      "kind": "claim_request",
+      "input": "﻿{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-unknown-member",
+      "description": "One member that the payload does not define.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1,\"x\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-duplicate-member",
+      "description": "The member v appears twice, with the same value.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1,\"v\":1}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-missing-member",
+      "description": "The member v is missing.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-v-float",
+      "description": "v is 1.0.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1.0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-v-exponent",
+      "description": "v is 1e0.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1e0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-v-string",
+      "description": "v is the string \"1\".",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":\"1\"}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-v-minus-zero",
+      "description": "v is -0.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":-0}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-v-zero",
+      "description": "v is 0.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":0}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-request-v-two",
+      "description": "v is 2.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":2}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-request-v-beyond-safe-integer",
+      "description": "v is 2^53.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":9007199254740992}",
+      "expect": {"ok":false,"code":"payload.malformed"}
+    },
+    {
+      "name": "claim-request-protocol-ln-web-pair",
+      "description": "The protocol string is ln-web-pair.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-pair\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.unsupported"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-zero-point",
+      "description": "phone_inbox_public_key is 65 zero bytes.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-compressed",
+      "description": "phone_inbox_public_key is a 33-byte compressed point.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-off-curve",
+      "description": "phone_inbox_public_key is an uncompressed point that is not on the curve.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-wrong-prefix",
+      "description": "phone_inbox_public_key starts with 0x05.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-64-bytes",
+      "description": "phone_inbox_public_key is one byte short.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDg\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-padded",
+      "description": "phone_inbox_public_key carries = padding.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc=\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_inbox_public_key-empty",
+      "description": "phone_inbox_public_key is empty.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-zero-point",
+      "description": "phone_signing_public_key is 65 zero bytes.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-compressed",
+      "description": "phone_signing_public_key is a 33-byte compressed point.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-off-curve",
+      "description": "phone_signing_public_key is an uncompressed point that is not on the curve.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-wrong-prefix",
+      "description": "phone_signing_public_key starts with 0x05.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-64-bytes",
+      "description": "phone_signing_public_key is one byte short.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYQ\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-padded",
+      "description": "phone_signing_public_key carries = padding.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk=\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-phone_signing_public_key-empty",
+      "description": "phone_signing_public_key is empty.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_key"}
+    },
+    {
+      "name": "claim-request-setup_token-short",
+      "description": "setup_token is one character short.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8H\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-request-setup_token-long",
+      "description": "setup_token has one character too many.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HAA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-request-setup_token-padded",
+      "description": "setup_token carries = padding.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA=\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-request-setup_token-standard-alphabet",
+      "description": "setup_token uses + from the standard alphabet.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"+MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-request-setup_token-trailing-bits",
+      "description": "setup_token has non-zero trailing bits.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HB\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    },
+    {
+      "name": "claim-request-setup_token-empty",
+      "description": "setup_token is empty.",
+      "kind": "claim_request",
+      "input": "{\"phone_inbox_public_key\":\"BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc\",\"phone_signing_public_key\":\"BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk\",\"protocol\":\"ln-web-claim\",\"setup_token\":\"\",\"v\":1}",
+      "expect": {"ok":false,"code":"payload.bad_token"}
+    }
+  ],
+  "description": "Claim payloads (spec/web-pair.md, section 1). Each case gives the exact input text and either the parsed members or the error code. Valid inputs are in canonical form: compact, members in ASCII byte order.",
+  "keys_file": "keys.json",
+  "kinds": {
+    "claim_qr": "the text in the claim QR code",
+    "claim_request": "the body of POST /v1/claim"
+  },
+  "options": {
+    "allow_loopback_origin": "accept http://localhost:<port> and http://127.0.0.1:<port> as an origin (test tools only)"
+  }
+}

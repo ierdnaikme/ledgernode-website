@@ -1,0 +1,1518 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ln-web.invalid/spec/mirror-schema-v1.json",
+  "title": "ln-web mirror content, schema 1.0, 1.1, 1.2, 1.3 and 1.4",
+  "description": "A reader that supports minor m validates content of minor n <= m with exactly the members of that minor. For n > m it ignores members and tables that minor m does not define (spec/mirror.md, minor-version rule). JSON Schema cannot state that rule, so this file validates content that is exactly 1.0, exactly 1.1, exactly 1.2, exactly 1.3 or exactly 1.4. Schema 1.2 is 1.1 plus the top-level member inbox. Schema 1.3 is 1.2 plus the table transaction_review_reasons. Schema 1.4 is 1.3 plus the table transaction_reporting_dates.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/content_1_0"
+    },
+    {
+      "$ref": "#/$defs/content_1_1"
+    },
+    {
+      "$ref": "#/$defs/content_1_2"
+    },
+    {
+      "$ref": "#/$defs/content_1_3"
+    },
+    {
+      "$ref": "#/$defs/content_1_4"
+    }
+  ],
+  "$defs": {
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_balances",
+        "category_months",
+        "months"
+      ],
+      "properties": {
+        "months": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          }
+        },
+        "account_balances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "account_id",
+              "balance_minor",
+              "currency"
+            ],
+            "properties": {
+              "account_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "balance_minor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        },
+        "category_months": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "category_id",
+              "currency",
+              "month",
+              "net_minor"
+            ],
+            "properties": {
+              "category_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+              },
+              "net_minor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "inbox": {
+      "description": "The 1.2 inbox member (spec/mirror.md, section 9). JSON Schema cannot state that item_id is unique across outcomes, which a reader checks too.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepts",
+        "outcomes"
+      ],
+      "properties": {
+        "accepts": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9.]{1,64}$"
+          }
+        },
+        "outcomes": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/outcome"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "browser_device_id",
+        "decided_at_ms",
+        "item_id",
+        "outcome",
+        "reason",
+        "transaction_id"
+      ],
+      "properties": {
+        "browser_device_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "decided_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "item_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "outcome": {
+          "enum": [
+            "applied",
+            "declined",
+            "invalid",
+            "conflicted"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z_]{1,32}$"
+        },
+        "transaction_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "invalid"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "applied"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "else": {
+            "properties": {
+              "transaction_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rows": {
+      "user_accounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "name",
+          "normalized_name",
+          "type",
+          "currency",
+          "opening_balance_minor",
+          "opened_on",
+          "balance_start_date",
+          "is_default",
+          "credit_balance_style",
+          "is_archived",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "normalized_name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "opening_balance_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "opened_on": {
+            "type": "string"
+          },
+          "balance_start_date": {
+            "type": "string"
+          },
+          "is_default": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "credit_balance_style": {
+            "type": "string"
+          },
+          "is_archived": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "categories": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "name",
+          "normalized_name",
+          "kind",
+          "description",
+          "system_role",
+          "icon_name",
+          "tint_name",
+          "is_archived",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "normalized_name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "system_role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icon_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tint_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_archived": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "payees": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "name",
+          "normalized_name",
+          "deleted_at",
+          "merged_into_payee_id",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "normalized_name": {
+            "type": "string"
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merged_into_payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "transactions": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "type",
+          "transaction_date",
+          "amount_minor",
+          "currency",
+          "account_id",
+          "to_account_id",
+          "to_amount_minor",
+          "to_currency",
+          "category_id",
+          "payee_id",
+          "note",
+          "target_balance_minor",
+          "linked_transaction_id",
+          "source",
+          "created_at",
+          "updated_at",
+          "semantic_revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "transaction_date": {
+            "type": "string"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string"
+          },
+          "account_id": {
+            "type": "string"
+          },
+          "to_account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_amount_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "to_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_balance_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "linked_transaction_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "semantic_revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "transaction_split_legs": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "transaction_id",
+          "category_id",
+          "amount_minor",
+          "note",
+          "line_order",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line_order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ledger_accounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "kind",
+          "currency",
+          "user_account_id",
+          "category_id",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "user_account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "ledger_entries": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "transaction_id",
+          "ledger_account_id",
+          "side",
+          "amount_minor",
+          "line_order",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": "string"
+          },
+          "ledger_account_id": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "line_order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "tags": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "id",
+          "name",
+          "normalized_name",
+          "is_archived",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "normalized_name": {
+            "type": "string"
+          },
+          "is_archived": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "transaction_tags": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 0,
+        "required": [
+          "transaction_id",
+          "tag_id",
+          "created_at"
+        ],
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          },
+          "tag_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "receipts": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 1,
+        "required": [
+          "id",
+          "transaction_id",
+          "currency",
+          "receipt_date",
+          "lines_total_minor",
+          "paid_another_way_minor",
+          "paid_another_way_coverage",
+          "applied_amount_minor",
+          "parser_version",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "receipt_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines_total_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "paid_another_way_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "paid_another_way_coverage": {
+            "type": "string"
+          },
+          "applied_amount_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "parser_version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "receipt_lines": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 1,
+        "required": [
+          "id",
+          "receipt_id",
+          "line_order",
+          "description",
+          "normalized_key",
+          "gross_minor",
+          "discount_minor",
+          "net_minor",
+          "product_type",
+          "category_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "line_order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "description": {
+            "type": "string"
+          },
+          "normalized_key": {
+            "type": "string"
+          },
+          "gross_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "discount_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "net_minor": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string"
+          }
+        }
+      },
+      "receipt_product_memories": {
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 1,
+        "required": [
+          "normalized_key",
+          "display_text",
+          "product_type",
+          "category_override_id",
+          "confirmed_count",
+          "updated_at"
+        ],
+        "properties": {
+          "normalized_key": {
+            "type": "string"
+          },
+          "display_text": {
+            "type": "string"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "category_override_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed_count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "transaction_review_reasons": {
+        "description": "The reason is open on purpose: the DDL checks only its length, so a reason the app adds later is valid (spec/mirror.md, section 10). JSON Schema cannot state the (transaction_id, reason) uniqueness or the foreign key, which a reader checks through the DDL.",
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 3,
+        "required": [
+          "transaction_id",
+          "reason",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "dismissed"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "transaction_reporting_dates": {
+        "description": "Optional reporting_date overrides for transactions (spec/mirror.md, section 11). One row per shipped transaction whose reporting_date is non-null.",
+        "type": "object",
+        "additionalProperties": false,
+        "x-since-minor": 4,
+        "required": [
+          "transaction_id",
+          "reporting_date"
+        ],
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          },
+          "reporting_date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    "content_1_0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchors",
+        "base_currency",
+        "interface_language",
+        "tables"
+      ],
+      "properties": {
+        "anchors": {
+          "$ref": "#/$defs/anchors"
+        },
+        "base_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "interface_language": {
+          "enum": [
+            "en",
+            "fr",
+            "de",
+            "pt",
+            "ro"
+          ]
+        },
+        "tables": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "categories",
+            "ledger_accounts",
+            "ledger_entries",
+            "payees",
+            "tags",
+            "transaction_split_legs",
+            "transaction_tags",
+            "transactions",
+            "user_accounts"
+          ],
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/categories"
+              }
+            },
+            "ledger_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_accounts"
+              }
+            },
+            "ledger_entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_entries"
+              }
+            },
+            "payees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/payees"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/tags"
+              }
+            },
+            "transaction_split_legs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_split_legs"
+              }
+            },
+            "transaction_tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_tags"
+              }
+            },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transactions"
+              }
+            },
+            "user_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/user_accounts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "content_1_1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchors",
+        "base_currency",
+        "interface_language",
+        "tables"
+      ],
+      "properties": {
+        "anchors": {
+          "$ref": "#/$defs/anchors"
+        },
+        "base_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "interface_language": {
+          "enum": [
+            "en",
+            "fr",
+            "de",
+            "pt",
+            "ro"
+          ]
+        },
+        "tables": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "categories",
+            "ledger_accounts",
+            "ledger_entries",
+            "payees",
+            "receipt_lines",
+            "receipt_product_memories",
+            "receipts",
+            "tags",
+            "transaction_split_legs",
+            "transaction_tags",
+            "transactions",
+            "user_accounts"
+          ],
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/categories"
+              }
+            },
+            "ledger_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_accounts"
+              }
+            },
+            "ledger_entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_entries"
+              }
+            },
+            "payees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/payees"
+              }
+            },
+            "receipt_lines": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_lines"
+              }
+            },
+            "receipt_product_memories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_product_memories"
+              }
+            },
+            "receipts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipts"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/tags"
+              }
+            },
+            "transaction_split_legs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_split_legs"
+              }
+            },
+            "transaction_tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_tags"
+              }
+            },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transactions"
+              }
+            },
+            "user_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/user_accounts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "content_1_2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchors",
+        "base_currency",
+        "inbox",
+        "interface_language",
+        "tables"
+      ],
+      "properties": {
+        "anchors": {
+          "$ref": "#/$defs/anchors"
+        },
+        "base_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "inbox": {
+          "$ref": "#/$defs/inbox"
+        },
+        "interface_language": {
+          "enum": [
+            "en",
+            "fr",
+            "de",
+            "pt",
+            "ro"
+          ]
+        },
+        "tables": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "categories",
+            "ledger_accounts",
+            "ledger_entries",
+            "payees",
+            "receipt_lines",
+            "receipt_product_memories",
+            "receipts",
+            "tags",
+            "transaction_split_legs",
+            "transaction_tags",
+            "transactions",
+            "user_accounts"
+          ],
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/categories"
+              }
+            },
+            "ledger_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_accounts"
+              }
+            },
+            "ledger_entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_entries"
+              }
+            },
+            "payees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/payees"
+              }
+            },
+            "receipt_lines": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_lines"
+              }
+            },
+            "receipt_product_memories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_product_memories"
+              }
+            },
+            "receipts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipts"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/tags"
+              }
+            },
+            "transaction_split_legs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_split_legs"
+              }
+            },
+            "transaction_tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_tags"
+              }
+            },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transactions"
+              }
+            },
+            "user_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/user_accounts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "content_1_3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchors",
+        "base_currency",
+        "inbox",
+        "interface_language",
+        "tables"
+      ],
+      "properties": {
+        "anchors": {
+          "$ref": "#/$defs/anchors"
+        },
+        "base_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "inbox": {
+          "$ref": "#/$defs/inbox"
+        },
+        "interface_language": {
+          "enum": [
+            "en",
+            "fr",
+            "de",
+            "pt",
+            "ro"
+          ]
+        },
+        "tables": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "categories",
+            "ledger_accounts",
+            "ledger_entries",
+            "payees",
+            "receipt_lines",
+            "receipt_product_memories",
+            "receipts",
+            "tags",
+            "transaction_review_reasons",
+            "transaction_split_legs",
+            "transaction_tags",
+            "transactions",
+            "user_accounts"
+          ],
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/categories"
+              }
+            },
+            "ledger_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_accounts"
+              }
+            },
+            "ledger_entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_entries"
+              }
+            },
+            "payees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/payees"
+              }
+            },
+            "receipt_lines": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_lines"
+              }
+            },
+            "receipt_product_memories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_product_memories"
+              }
+            },
+            "receipts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipts"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/tags"
+              }
+            },
+            "transaction_review_reasons": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_review_reasons"
+              }
+            },
+            "transaction_split_legs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_split_legs"
+              }
+            },
+            "transaction_tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_tags"
+              }
+            },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transactions"
+              }
+            },
+            "user_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/user_accounts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "content_1_4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchors",
+        "base_currency",
+        "inbox",
+        "interface_language",
+        "tables"
+      ],
+      "properties": {
+        "anchors": {
+          "$ref": "#/$defs/anchors"
+        },
+        "base_currency": {
+          "$ref": "#/$defs/currency"
+        },
+        "inbox": {
+          "$ref": "#/$defs/inbox"
+        },
+        "interface_language": {
+          "$ref": "#/$defs/interface_language"
+        },
+        "tables": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "categories",
+            "ledger_accounts",
+            "ledger_entries",
+            "payees",
+            "receipt_lines",
+            "receipt_product_memories",
+            "receipts",
+            "tags",
+            "transaction_reporting_dates",
+            "transaction_review_reasons",
+            "transaction_split_legs",
+            "transaction_tags",
+            "transactions",
+            "user_accounts"
+          ],
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/categories"
+              }
+            },
+            "ledger_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_accounts"
+              }
+            },
+            "ledger_entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/ledger_entries"
+              }
+            },
+            "payees": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/payees"
+              }
+            },
+            "receipt_lines": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_lines"
+              }
+            },
+            "receipt_product_memories": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipt_product_memories"
+              }
+            },
+            "receipts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/receipts"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/tags"
+              }
+            },
+            "transaction_reporting_dates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_reporting_dates"
+              }
+            },
+            "transaction_review_reasons": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_review_reasons"
+              }
+            },
+            "transaction_split_legs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_split_legs"
+              }
+            },
+            "transaction_tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transaction_tags"
+              }
+            },
+            "transactions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/transactions"
+              }
+            },
+            "user_accounts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/rows/user_accounts"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "browsers": {
+    "A": {
+      "device_id": "11111111-2222-4333-8444-5555555555aa",
+      "recipient": {
+        "label": "browser A recipient",
+        "private_scalar_hex": "0d9ddf5f4efaeeb49bf3cd633058e2b01ba69dd9bce51c45c0877149d485a36f",
+        "public_key": "BLZkT63mNPQFENK6wP4jw6Sco3xkduFY08PyCiAps29Cz-gXK7X-S58kwJfkNLsy2x1Y66LYjz7SpFUx0DRENho",
+        "key_id": "uAq9A5e95CDNa7niqpw5nJBYkKCTgxaGZjrg3v7P68s"
+      },
+      "signing": {
+        "label": "browser A signing",
+        "private_scalar_hex": "6ffce963de9c0e0ea7a19995b9c00a6735bc81c30157765e75b19212930c76b5",
+        "public_key": "BE_Y56p3CIiKyIBhhD3B8BjTi_92WerZXmI9PivcDDUp8SWMnE2OMXFfkO1zskT2UOQWnO8_VCDKrgmdcXcOFec",
+        "key_id": "OY2UK86MZEc5QZOyMp4dtbj5liDE9XGIgcu5HL7K6w0"
+      }
+    },
+    "B": {
+      "device_id": "11111111-2222-4333-8444-5555555555ab",
+      "recipient": {
+        "label": "browser B recipient",
+        "private_scalar_hex": "cacabb2abac3f6408d11996ba56132b45741ddd2c8a6ff91e079cb8664fbdd80",
+        "public_key": "BJ5OqQlS39BLaYKpQZFmj1DH_qNbW1Yr6CpP9Y8a3d1BVj-CAVH6bJ3IpGW2u9I1taL4e_3hC38jZGX9EPBW7CI",
+        "key_id": "fhMZhcR5U2TPCQcvDTZ_Csv-xtudj9U4nf24nIFGHLQ"
+      },
+      "signing": {
+        "label": "browser B signing",
+        "private_scalar_hex": "ff3addc4c51854e3aea35d64f60db4250ba399b20287b2f7f528d7da28e28865",
+        "public_key": "BCldepF11mQhEbkbgkMmZsTgigt4810_-6WQ7hPY-mfHxbydksYQTFlF6gPn-tViPLW3dp2VX0YF1VrtVG9x3w0",
+        "key_id": "CXhKhxoezJja67x-EsQlROfEFf0NWB70Qu8sNeF6eZA"
+      }
+    },
+    "C": {
+      "device_id": "11111111-2222-4333-8444-5555555555ac",
+      "recipient": {
+        "label": "browser C recipient",
+        "private_scalar_hex": "db97ef0423335a42fe198f6d8e94b8cfb0116ed242a05f3b1e399ccdc0482de7",
+        "public_key": "BLVgBlQXkWKXtp87JMNz5LLUzzcEjfes1udSe6gVdiBjYOjJwECne8ICoHbwxRtZbTA-gw444OTxyvw1OYVvm1Q",
+        "key_id": "NVxG89pu6fnPS6XJmi8QSX7ETDcHyBY4eUdG2a__jhc"
+      },
+      "signing": {
+        "label": "browser C signing",
+        "private_scalar_hex": "142b15cead28776eb31b8c5d321d990d8d1b1e891b52a234c75990a397af3446",
+        "public_key": "BCaLlgOClMWOOLzinhgB8RTByBNrj1q72-jNShopGTWMK6iyZCxkTJhpDPik0ttmpov-NrVgqBWYOhNYrRL6zB8",
+        "key_id": "Qu-CSQsAaRY1x9pwvmYL2Wj_tYRcet8WUj7n4f7I6Mg"
+      }
+    }
+  },
+  "derivation": "private scalar = SHA-256(\"ln-web vectors|\" + label); public_key and key_id are canonical base64url (65 and 32 bytes); key_id = SHA-256(public key); scalars are hex",
+  "description": "Test-only keys for every vector. The private scalars are public fixtures and must never be used outside tests.",
+  "installation_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "origin": "https://ln-web.example.ts.net",
+  "other_phone": {
+    "signing": {
+      "label": "other phone signing",
+      "private_scalar_hex": "d694631b79d3a6dce7c68d3091f19da3c1451c26a9c39f5e47b959caf8fbeb66",
+      "public_key": "BKLn0aqy9zSbtaZTxdujjL8xD3vT61F9sAWQBICVQjyvD-3_5YUS9pmtrbqO9ZDxvFkeIN73K0LCpfUU6o1YUcE",
+      "key_id": "mkyEHxwFiJ4spYZeZ-wUcirD5Md4H9CPSQ8Tihd2wXY"
+    }
+  },
+  "pairing": {
+    "pairing_id": "toKEWl8jlWXwXCaNHbE36JVDsMaNlR3TS3hOIpjeGkQ",
+    "pairing_secret": "fP6BddSp0dxjtokl9fWU-sauMEIE5p8JqL8k4et1yN8",
+    "setup_token": "2MPRRFNu9NqCTf6kdL-dLLmNfjXofYt9XU78XFex8HA"
+  },
+  "phone": {
+    "device_id": "99999999-8888-4777-8666-5555555555ee",
+    "inbox": {
+      "label": "phone inbox",
+      "private_scalar_hex": "88776b6ab788eb301d853a3a0e5f6b51a4dc6dbbdf8ed4d50b94f6eea082d382",
+      "public_key": "BJIEbP57071tx2b7g9CGlm1NsjlKutJSA574WnreUfA6reFKwNr6fVLSPfL1KdZKmwUeuj8GarlZxDMsvPqJDuc",
+      "key_id": "fQKD6L65LrZfKTx6fwMnXY0DWUMPS6hajwlZkT88x_0"
+    },
+    "signing": {
+      "label": "phone signing",
+      "private_scalar_hex": "52af4dbed996c860b243b8f86f5ffb5fc9f926a1766b3f2da2753e5e0a1a8ba7",
+      "public_key": "BJNOC86ik4WIxn1n8nvPmX4BaWiC1i2TxQ75U3VwErlabBjhMxKkgstE7EfE6yl7fJshP7u_6o3NirTy0hsyYbk",
+      "key_id": "qM4_bFPJ-tKIBFYjNqv2lAAoyV3KTTMyoonW8PCiIYU"
+    }
+  }
+}
