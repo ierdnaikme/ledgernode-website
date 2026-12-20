@@ -72,8 +72,8 @@ services:
     restart: unless-stopped
 
   lnweb:
-    # Until the first release this is a placeholder that no registry holds, so nothing starts.
-    image: "ghcr.io/ierdnaikme/ledgernode-website:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    # Pinned to the signed v0.1.0 release image.
+    image: "ghcr.io/ierdnaikme/ledgernode-website:v0.1.0@sha256:c47a70f9af6deb8e32edd04232c20d43ac1c73cb3bab71b3197f26e07f57b4d3"
     # The image is pinned by digest, so the copy on disk can only be this signed image. "missing"
     # pulls once; "always" would ask the private registry on every Compose Up and reboot autostart,
     # which fails once the short-lived read token is revoked.

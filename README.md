@@ -4,9 +4,9 @@ A self-hosted encrypted website for the LedgerNode iPhone app. Your iPhone publi
 copy of its ledger while the app is open, and a paired browser opens it locally: the server never
 sees plaintext.
 
-> **Status: pre-release.** You can build and run it from source with the guide in
-> [docs/guide](docs/guide/README.md). There is no released image yet. The protocol is frozen in
-> [spec/](spec/README.md).
+Install from the signed container image pinned in
+[deploy/compose.release.yaml](deploy/compose.release.yaml) (or build from source) using the guide
+in [docs/guide](docs/guide/README.md). The protocol is frozen in [spec/](spec/README.md).
 
 ## What it does
 

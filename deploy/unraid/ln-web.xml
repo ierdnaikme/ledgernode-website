@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Container version="2">
   <Name>LedgerNode Web</Name>
-  <Repository>ghcr.io/ierdnaikme/ledgernode-website:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000</Repository>
+  <Repository>ghcr.io/ierdnaikme/ledgernode-website:v0.1.0@sha256:c47a70f9af6deb8e32edd04232c20d43ac1c73cb3bab71b3197f26e07f57b4d3</Repository>
   <Registry>https://github.com/ierdnaikme/ledgernode-website/pkgs/container/ledgernode-website</Registry>
   <Network>container:ln-web-tailscale</Network>
   <Privileged>false</Privileged>
