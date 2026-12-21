@@ -34,6 +34,49 @@ scripts/check-public-tree.sh
 `go test -count=1 ./web/webtest` runs the browser suite in headless Chrome (it skips when Chrome is
 not installed). `scripts/typecheck.sh` type-checks the TypeScript browser code without Node.
 
+## Work without the iPhone app
+
+The LedgerNode iPhone app is not open source, but you do not need it to work on Website.
+`internal/cmd/phonesim` is a command-line stand-in for the phone, and the browser suite above already
+uses the same simulator. To use the site by hand with an invented ledger, start a local server:
+
+```bash
+mkdir -p .devdata
+go run ./cmd/webbuild
+go run ./cmd/lnweb serve --data-dir .devdata
+```
+
+Then, in a second shell:
+
+1. Open the setup address that the server printed, in a browser that supports passkeys with the PRF
+   extension. Copy the text under the code and claim the server with it:
+
+   ```bash
+   go run ./internal/cmd/phonesim claim --state .devdata/phone.json '<setup text>'
+   ```
+
+2. In the browser, choose **Pair with my iPhone** and create the passkey. Copy the text under the new
+   code and pair:
+
+   ```bash
+   go run ./internal/cmd/phonesim pair --state .devdata/phone.json '<pairing text>'
+   ```
+
+3. Publish the test ledger. It appears in the browser:
+
+   ```bash
+   go run ./internal/cmd/phonesim publish --state .devdata/phone.json --inbox spec/vectors/mirror-1.3.json
+   ```
+
+`go run ./internal/cmd/phonesim --help` lists the other commands, such as `inbox` and `decide`, which
+answer changes made in the browser. The state file holds private keys in clear, so never use the
+simulator with real data. Git ignores `.devdata/`. To start over, stop the server and delete that
+folder.
+
+Work on reports, charts, accessibility, the browser app or the guides needs nothing from the app. A
+change to `spec/`, or to what the phone sends or receives, needs a matching change in the app, so open
+an issue first.
+
 ## What must never be committed
 
 - Keys, tokens, `.env` files, databases, backups or real ledger snapshots.
