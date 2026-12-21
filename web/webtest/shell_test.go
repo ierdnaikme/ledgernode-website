@@ -95,13 +95,17 @@ func (r *appRun) setWidth(t *testing.T, width int64) {
 	r.waitFor(t, fmt.Sprintf(`window.innerWidth === %d`, width))
 }
 
+// The sidebar slides between its two widths and carries the fold button with it, so both conditions
+// also wait for the slide to end: a click aimed at a moving button misses it.
 const railShown = `document.querySelector(".shell")?.classList.contains("rail") === true
 	&& document.getElementById("sidebar-fold").getAttribute("aria-expanded") === "false"
-	&& document.querySelector(".sidebar").getBoundingClientRect().width < 100`
+	&& document.querySelector(".sidebar").getBoundingClientRect().width < 100
+	&& document.querySelector(".shell").getAnimations().length === 0`
 
 const sidebarOpen = `document.querySelector(".shell")?.classList.contains("rail") === false
 	&& document.getElementById("sidebar-fold").getAttribute("aria-expanded") === "true"
-	&& document.querySelector(".sidebar").getBoundingClientRect().width > 200`
+	&& document.querySelector(".sidebar").getBoundingClientRect().width > 200
+	&& document.querySelector(".shell").getAnimations().length === 0`
 
 func TestSidebarRail(t *testing.T) {
 	run := showFixture(t)
