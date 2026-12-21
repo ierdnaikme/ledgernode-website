@@ -401,6 +401,10 @@ function holds(value: unknown, needle: string): boolean {
 }
 
 describe("no plaintext in IndexedDB", () => {
+  // Item IDs are stored in the clear and are random, so one may contain any four digits. This one holds
+  // the digits of every note below: the scans must look for text that no ID can contain.
+  const digitsItemId = "91917373-3131-4000-8000-000000000000";
+
   it("finds a needle where there is one (the scan itself works)", () => {
     expect(holds({ a: [new Uint8Array(utf8("xx needle yy"))] }, "needle")).toBe(true);
     expect(holds({ a: new Uint8Array(utf8("xx needle yy")).buffer }, "needle")).toBe(true);
@@ -419,6 +423,7 @@ describe("no plaintext in IndexedDB", () => {
       keys, nowMs: 1_790_000_000_000,
       device: { installationId, deviceId: "11111111-2222-4333-8444-5555555555aa", phoneInboxPublicKey: phonePublic },
       proposal: expenseProposal(payee, note),
+      itemId: digitsItemId,
     });
     await writeOutboxRecord(queued);
     await writeMirror({ highestVersion: 1, envelope: utf8("ciphertext only"), envelopeVersion: 1, createdAtMs: 1, interfaceLanguage: "en" });
@@ -428,7 +433,7 @@ describe("no plaintext in IndexedDB", () => {
       const stores = await allValues(db);
       expect(stores.map((s) => s.store).sort().join()).toBe("device,mirror,outbox");
       expect(stores.find((s) => s.store === "outbox")!.values.length).toBe(1);
-      for (const needle of [payee, note, "Zebra", "9191", "private note", "transaction.create"]) {
+      for (const needle of [payee, note, "Zebra", "loan 9191", "private note", "transaction.create"]) {
         for (const s of stores) {
           if (holds(s.values, needle) || holds(s.keys, needle)) {
             throw new Error(`${needle} is stored in plaintext in ${s.store}`);
@@ -460,12 +465,13 @@ describe("no plaintext in IndexedDB", () => {
           base: { note: { note: "old private note 3131" } }, changes: { note: { note: "new private note 7373" } },
         },
       },
+      itemId: digitsItemId,
     });
     await writeOutboxRecord(queued);
     const db = await rawOpen();
     try {
       for (const s of await allValues(db)) {
-        for (const needle of ["private note", "7373", "3131", "7E57ED00", "transaction.update", "base_semantic_revision"]) {
+        for (const needle of ["private note", "note 7373", "note 3131", "7E57ED00", "transaction.update", "base_semantic_revision"]) {
           if (holds(s.values, needle) || holds(s.keys, needle)) {
             throw new Error(`${needle} is stored in plaintext in ${s.store}`);
           }
