@@ -2,23 +2,46 @@
 // receipt tables, run through the report client as `review/duplicateTwins.ts` does. Nothing here is
 // in `registry.ts` or `spec/`.
 //
-// A purchase is one receipt line. Its date is the receipt's date, or its transaction's date when the
-// receipt has none, as `topProducts` dates it; its store is the transaction's payee. A product is the
-// lines that share a `normalized_key`, named as `topProducts` names it: the product memory's display
-// text, else the description of its latest line in the window.
+// A purchase is one receipt line. It counts on its transaction's reporting date, as in the other
+// reports and on the phone, not on the receipt's date as in `topProducts`; its store is the
+// transaction's payee. A product is the lines whose texts lead to one product of the phone (mirror
+// 1.5). A line whose text leads to none is grouped by its `normalized_key` and named by the product
+// memory's display text, else by the description of its latest line in the window.
 import { productToken } from "../app/route";
 import { ledgerFold } from "../db/fold";
 import { columnIndexes, type Int, intColumn, optionalText, textColumn } from "../reports/columns";
-import { checkedSum, roundedAverage } from "../reports/payeeSpending";
+import { checkedSum } from "../reports/payeeSpending";
 import type { ReportClient } from "../reports/run";
 import { assertCurrencyCode } from "../reports/validate";
-import { changeOf, type Change } from "./Figures";
+import { type Change, changeOf } from "./Figures";
+import {
+  averagePriceOf,
+  type Compared,
+  comparedPrice,
+  comparedPurchases,
+  comparePrices,
+  isQuantityUnit,
+  looksEqual,
+  type Price,
+  priceMove,
+  type PricedPurchase,
+} from "./productPrices";
 
-export interface ProductPurchase {
+/** A product as the phone names it. */
+export interface NamedProduct {
+  readonly id: string;
+  readonly name: string;
+  /** What it is in general, such as Water; null when the phone does not know. */
+  readonly commonName: string | null;
+}
+
+export interface ProductPurchase extends PricedPurchase {
   readonly lineID: string;
   readonly normalizedKey: string;
   readonly description: string;
-  /** `YYYY-MM-DD`: the receipt's date, else its transaction's. */
+  /** The product its text leads to; null for a text without one, and for a mirror below 1.5. */
+  readonly product: NamedProduct | null;
+  /** `YYYY-MM-DD`: the transaction's reporting date. */
   readonly date: string;
   readonly receiptID: string;
   readonly transactionID: string;
@@ -34,18 +57,25 @@ export interface ProductPurchase {
 }
 
 export interface ProductSummary {
-  readonly normalizedKey: string;
-  /** The address names a product by this token, never by its name (RD1, T14). */
+  /**
+   * What the address names it by: the product's id, or `productToken` of a text without a product.
+   * Never its name (RD1, T14).
+   */
   readonly token: string;
   readonly label: string;
+  readonly commonName: string | null;
+  /** The `normalized_key`s of its lines in the window. One for a text without a product. */
+  readonly texts: readonly string[];
   /** How many receipt lines in the window. */
   readonly timesBought: number;
   readonly totalNetMinor: bigint;
-  /** The first and last purchase in the window (by date, then line id), and what each cost. */
+  /** How many of those lines have a price that can be compared (`comparedPurchases`). At least 1. */
+  readonly timesCompared: number;
+  /** The first and last of the compared purchases (by date, then line id), and their prices. */
   readonly firstDate: string;
-  readonly firstPriceMinor: bigint;
+  readonly firstPrice: Price;
   readonly lastDate: string;
-  readonly lastPriceMinor: bigint;
+  readonly lastPrice: Price;
 }
 
 export interface DateWindow {
@@ -53,11 +83,32 @@ export interface DateWindow {
   readonly endDateExclusive: string;
 }
 
-const purchasesSql = (oneProduct: boolean): string => `
+const purchaseColumns = [
+  "line_id",
+  "normalized_key",
+  "description",
+  "line_date",
+  "receipt_id",
+  "transaction_id",
+  "store_id",
+  "store_name",
+  "gross_minor",
+  "discount_minor",
+  "net_minor",
+  "category_name",
+  "product_id",
+  "product_name",
+  "common_name",
+  "amount",
+  "unit",
+] as const;
+
+// The 1.4 and 1.5 tables exist, and are empty, for a mirror without them (mirror/load.ts).
+const purchasesSql = (product: boolean): string => `
 SELECT l.id AS line_id,
        l.normalized_key AS normalized_key,
        l.description AS description,
-       COALESCE(r.receipt_date, t.transaction_date) AS line_date,
+       COALESCE(d.reporting_date, t.transaction_date) AS line_date,
        r.id AS receipt_id,
        t.id AS transaction_id,
        p.id AS store_id,
@@ -65,56 +116,66 @@ SELECT l.id AS line_id,
        l.gross_minor AS gross_minor,
        l.discount_minor AS discount_minor,
        l.net_minor AS net_minor,
-       c.name AS category_name
+       c.name AS category_name,
+       n.id AS product_id,
+       n.name AS product_name,
+       n.common_name AS common_name,
+       q.amount AS amount,
+       q.unit AS unit
 FROM receipt_lines l
 JOIN receipts r ON r.id = l.receipt_id
 JOIN transactions t ON t.id = r.transaction_id
+LEFT JOIN transaction_reporting_dates d ON d.transaction_id = t.id
 LEFT JOIN payees p ON p.id = t.payee_id
 LEFT JOIN categories c ON c.id = l.category_id
+LEFT JOIN product_texts x ON x.normalized_key = l.normalized_key
+LEFT JOIN products n ON n.id = x.product_id
+LEFT JOIN receipt_line_quantities q ON q.receipt_line_id = l.id
 WHERE r.currency = ?
-    AND COALESCE(r.receipt_date, t.transaction_date) >= ?
-    AND COALESCE(r.receipt_date, t.transaction_date) < ?${oneProduct ? "\n    AND l.normalized_key = ?" : ""}
+    AND COALESCE(d.reporting_date, t.transaction_date) >= ?
+    AND COALESCE(d.reporting_date, t.transaction_date) < ?${product ? "\n    AND (n.id = ? OR (n.id IS NULL AND l.normalized_key = ?))" : ""}
 ORDER BY line_date, l.id`;
 
 const memoriesSql = "SELECT normalized_key, display_text FROM receipt_product_memories";
 
-/**
- * Every purchase in the currency and window, oldest first (by date, then line id); with
- * `normalizedKey`, only that product's.
- */
-export async function loadPurchases(client: ReportClient, currency: string, window: DateWindow, normalizedKey?: string): Promise<readonly ProductPurchase[]> {
-  assertCurrencyCode(currency);
-  const params = [currency, window.startDate, window.endDateExclusive, ...(normalizedKey === undefined ? [] : [normalizedKey])];
-  const { columns, rows } = await client.query(purchasesSql(normalizedKey !== undefined), params);
-  const at = columnIndexes(columns, [
-    "line_id",
-    "normalized_key",
-    "description",
-    "line_date",
-    "receipt_id",
-    "transaction_id",
-    "store_id",
-    "store_name",
-    "gross_minor",
-    "discount_minor",
-    "net_minor",
-    "category_name",
-  ]);
+/** What picks one product's purchases: its token, and its texts when it has no product on the phone. */
+type ProductKey = Pick<ProductSummary, "token" | "texts">;
 
-  return rows.map((row) => ({
-    lineID: textColumn(row, at.line_id, "line_id"),
-    normalizedKey: textColumn(row, at.normalized_key, "normalized_key"),
-    description: textColumn(row, at.description, "description"),
-    date: textColumn(row, at.line_date, "line_date"),
-    receiptID: textColumn(row, at.receipt_id, "receipt_id"),
-    transactionID: textColumn(row, at.transaction_id, "transaction_id"),
-    storeID: optionalText(row, at.store_id, "store_id"),
-    storeName: optionalText(row, at.store_name, "store_name"),
-    grossMinor: intColumn(row, at.gross_minor, "gross_minor"),
-    discountMinor: intColumn(row, at.discount_minor, "discount_minor"),
-    netMinor: intColumn(row, at.net_minor, "net_minor"),
-    categoryName: optionalText(row, at.category_name, "category_name"),
-  }));
+/**
+ * Every purchase in the currency and window, oldest first (by date, then line id); with `product`,
+ * only that product's.
+ */
+export async function loadPurchases(client: ReportClient, currency: string, window: DateWindow, product?: ProductKey): Promise<readonly ProductPurchase[]> {
+  assertCurrencyCode(currency);
+  const params = [currency, window.startDate, window.endDateExclusive, ...(product === undefined ? [] : [product.token, product.texts[0] ?? ""])];
+  const { columns, rows } = await client.query(purchasesSql(product !== undefined), params);
+  const at = columnIndexes(columns, purchaseColumns);
+
+  return rows.map((row) => {
+    const productID = optionalText(row, at.product_id, "product_id");
+    const unit = optionalText(row, at.unit, "unit");
+
+    return {
+      lineID: textColumn(row, at.line_id, "line_id"),
+      normalizedKey: textColumn(row, at.normalized_key, "normalized_key"),
+      description: textColumn(row, at.description, "description"),
+      product:
+        productID === null
+          ? null
+          : { id: productID, name: textColumn(row, at.product_name, "product_name"), commonName: optionalText(row, at.common_name, "common_name") },
+      date: textColumn(row, at.line_date, "line_date"),
+      receiptID: textColumn(row, at.receipt_id, "receipt_id"),
+      transactionID: textColumn(row, at.transaction_id, "transaction_id"),
+      storeID: optionalText(row, at.store_id, "store_id"),
+      storeName: optionalText(row, at.store_name, "store_name"),
+      grossMinor: intColumn(row, at.gross_minor, "gross_minor"),
+      discountMinor: intColumn(row, at.discount_minor, "discount_minor"),
+      netMinor: intColumn(row, at.net_minor, "net_minor"),
+      // The mirror's CHECK admits only the three units.
+      quantity: unit === null || !isQuantityUnit(unit) ? null : { amount: intColumn(row, at.amount, "amount"), unit },
+      categoryName: optionalText(row, at.category_name, "category_name"),
+    };
+  });
 }
 
 /** The product memories' display text by key. */
@@ -129,34 +190,47 @@ function compareCodeUnits(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** What the address names a purchase's product by. */
+function tokenOf(purchase: ProductPurchase): string {
+  return purchase.product?.id ?? productToken(purchase.normalizedKey);
+}
+
 /**
- * Groups purchases (oldest first, as `loadPurchases` returns them) into products, ordered as
- * `topProducts` orders them: total descending, then label, then key.
+ * Groups purchases (oldest first, as `loadPurchases` returns them) into products: total descending,
+ * then label, then token.
  */
 export function summarizeProducts(purchases: readonly ProductPurchase[], names: ReadonlyMap<string, string>): readonly ProductSummary[] {
-  const byKey = new Map<string, ProductPurchase[]>();
+  const groups = new Map<string, ProductPurchase[]>();
+  // One token per text: hashing every line's text again would be most of the work.
+  const tokens = new Map<string, string>();
   for (const purchase of purchases) {
-    const lines = byKey.get(purchase.normalizedKey) ?? [];
+    const token = tokens.get(purchase.normalizedKey) ?? tokenOf(purchase);
+    tokens.set(purchase.normalizedKey, token);
+    const lines = groups.get(token) ?? [];
     lines.push(purchase);
-    byKey.set(purchase.normalizedKey, lines);
+    groups.set(token, lines);
   }
   const products: ProductSummary[] = [];
-  for (const [normalizedKey, lines] of byKey) {
-    const first = lines[0];
-    const last = lines[lines.length - 1];
-    if (first === undefined || last === undefined) {
+  for (const [token, lines] of groups) {
+    const latest = lines[lines.length - 1];
+    const compared = comparedPurchases(lines);
+    const first = compared.purchases[0];
+    const last = compared.purchases[compared.purchases.length - 1];
+    if (latest === undefined || first === undefined || last === undefined) {
       continue;
     }
     products.push({
-      normalizedKey,
-      token: productToken(normalizedKey),
-      label: names.get(normalizedKey) ?? last.description,
+      token,
+      label: latest.product?.name ?? names.get(latest.normalizedKey) ?? latest.description,
+      commonName: latest.product?.commonName ?? null,
+      texts: [...new Set(lines.map((line) => line.normalizedKey))],
       timesBought: lines.length,
       totalNetMinor: checkedSum(lines.map((line) => line.netMinor)),
+      timesCompared: compared.purchases.length,
       firstDate: first.date,
-      firstPriceMinor: BigInt(first.netMinor),
+      firstPrice: comparedPrice(first, compared.unit),
       lastDate: last.date,
-      lastPriceMinor: BigInt(last.netMinor),
+      lastPrice: comparedPrice(last, compared.unit),
     });
   }
 
@@ -164,7 +238,7 @@ export function summarizeProducts(purchases: readonly ProductPurchase[], names: 
     (a, b) =>
       (a.totalNetMinor === b.totalNetMinor ? 0 : a.totalNetMinor > b.totalNetMinor ? -1 : 1) ||
       compareCodeUnits(a.label, b.label) ||
-      compareCodeUnits(a.normalizedKey, b.normalizedKey),
+      compareCodeUnits(a.token, b.token),
   );
 }
 
@@ -221,24 +295,32 @@ export function atStore(list: ProductsList, storeID: string | null): ProductsLis
   return storeID === null ? list : productsListOf(list.purchases.filter((purchase) => purchase.storeID === storeID), list.names);
 }
 
-/** A product's price change from its first to its last purchase in the window. */
-export function priceChange(product: ProductSummary): Change {
-  return changeOf(product.lastPriceMinor, product.firstPriceMinor);
+/**
+ * How a product's price moved from its first to its last compared purchase in the window. Null with
+ * fewer than two of them: then there is nothing to compare.
+ */
+export function priceChange(product: ProductSummary): Change | null {
+  if (product.timesCompared < 2) {
+    return null;
+  }
+  const { current, previous } = priceMove(product.firstPrice, product.lastPrice);
+
+  return changeOf(current, previous);
 }
 
 /** How many products the price watch shows (Design details, Products). */
 export const priceWatchLimit = 4;
 
 /**
- * The price watch: products bought at least twice in the window whose last price differs from the
- * first, the largest change (either way, by fraction) first, then label and key.
+ * The price watch: products whose last price is shown as another amount than their first, the largest
+ * change (either way, by fraction) first, then label and token.
  */
 export function priceWatch(products: readonly ProductSummary[], limit = priceWatchLimit): readonly ProductSummary[] {
-  const size = (product: ProductSummary): number => Math.abs(priceChange(product).fraction ?? 0);
+  const size = (product: ProductSummary): number => Math.abs(priceChange(product)?.fraction ?? 0);
 
   return products
-    .filter((product) => product.timesBought >= 2 && product.firstPriceMinor > 0n && product.lastPriceMinor !== product.firstPriceMinor)
-    .sort((a, b) => size(b) - size(a) || compareCodeUnits(a.label, b.label) || compareCodeUnits(a.normalizedKey, b.normalizedKey))
+    .filter((product) => product.timesCompared >= 2 && product.firstPrice.netMinor > 0n && !looksEqual(product.firstPrice, product.lastPrice))
+    .sort((a, b) => size(b) - size(a) || compareCodeUnits(a.label, b.label) || compareCodeUnits(a.token, b.token))
     .slice(0, limit);
 }
 
@@ -256,45 +338,51 @@ export const productFilters = ["all", "up", "down"] as const;
 
 export type ProductFilter = (typeof productFilters)[number];
 
+/** Whether a product's name, its common name or one of its texts contains `folded`. */
+export function matchesProduct(product: { readonly label: string; readonly commonName: string | null; readonly texts: readonly string[] }, folded: string): boolean {
+  return [product.label, product.commonName ?? "", ...product.texts].some((text) => ledgerFold(text).includes(folded));
+}
+
 /**
- * The products whose label contains `query` (folded with `ledgerFold`) and that pass `filter`. "up"
- * and "down" follow the change chip, so a change within 5% ("as usual") is in neither, and a product
- * bought once is in neither.
+ * The products that `query` finds (folded with `ledgerFold`) and that pass `filter`. "up" and "down"
+ * follow the change chip, so a change within 5% ("as usual") is in neither, and neither is a product
+ * without two prices to compare.
  */
 export function filterProducts(products: readonly ProductSummary[], query: string, filter: ProductFilter): readonly ProductSummary[] {
   const folded = ledgerFold(query.trim());
 
   return products.filter(
-    (product) =>
-      (folded === "" || ledgerFold(product.label).includes(folded)) &&
-      (filter === "all" || (product.timesBought > 1 && priceChange(product).kind === filter)),
+    (product) => (folded === "" || matchesProduct(product, folded)) && (filter === "all" || priceChange(product)?.kind === filter),
   );
 }
 
 /**
  * Orders products. "amount" keeps `summarizeProducts`' order (total, largest first); "times" is the
- * most often bought first, then total; "change" is the largest rise by fraction first, products bought
- * once last; "name" is A to Z, folded. Ties end on the key.
+ * most often bought first, then total; "change" is the largest rise by fraction first, products
+ * without two prices to compare last; "name" is A to Z, folded. Ties end on the token.
  */
 export function sortProducts(products: readonly ProductSummary[], sort: ProductSort): readonly ProductSummary[] {
   if (sort === "amount") {
     return products;
   }
-  const byKey = (a: ProductSummary, b: ProductSummary): number => compareCodeUnits(a.normalizedKey, b.normalizedKey);
+  const byName = (a: ProductSummary, b: ProductSummary): number => compareCodeUnits(ledgerFold(a.label), ledgerFold(b.label)) || compareCodeUnits(a.token, b.token);
   const total = (a: ProductSummary, b: ProductSummary): number => (a.totalNetMinor === b.totalNetMinor ? 0 : a.totalNetMinor > b.totalNetMinor ? -1 : 1);
-  const rise = (product: ProductSummary): number =>
-    product.timesBought < 2 ? Number.NEGATIVE_INFINITY : (priceChange(product).fraction ?? Number.POSITIVE_INFINITY);
+  const rise = (product: ProductSummary): number => {
+    const change = priceChange(product);
+
+    return change === null ? Number.NEGATIVE_INFINITY : (change.fraction ?? Number.POSITIVE_INFINITY);
+  };
   const compare =
     sort === "times"
-      ? (a: ProductSummary, b: ProductSummary): number => b.timesBought - a.timesBought || total(a, b) || byKey(a, b)
+      ? (a: ProductSummary, b: ProductSummary): number => b.timesBought - a.timesBought || total(a, b) || byName(a, b)
       : sort === "change"
         ? (a: ProductSummary, b: ProductSummary): number => {
             const x = rise(a);
             const y = rise(b);
 
-            return (x === y ? 0 : x > y ? -1 : 1) || byKey(a, b);
+            return (x === y ? 0 : x > y ? -1 : 1) || byName(a, b);
           }
-        : (a: ProductSummary, b: ProductSummary): number => compareCodeUnits(ledgerFold(a.label), ledgerFold(b.label)) || byKey(a, b);
+        : byName;
 
   return [...products].sort(compare);
 }
@@ -306,45 +394,43 @@ const allTime: DateWindow = { startDate: "0001-01-01", endDateExclusive: "9999-1
  * Every purchase of one product in the currency, over all time, oldest first: the product detail
  * (R22), which shows the whole price history as the D8 prototype's did, whatever the period.
  */
-export function loadProductHistory(client: ReportClient, currency: string, normalizedKey: string): Promise<readonly ProductPurchase[]> {
-  return loadPurchases(client, currency, allTime, normalizedKey);
+export function loadProductHistory(client: ReportClient, currency: string, product: ProductKey): Promise<readonly ProductPurchase[]> {
+  return loadPurchases(client, currency, allTime, product);
 }
 
 export interface StorePrice {
   /** The store's payee id; null for the purchases whose transaction has no payee. */
   readonly storeID: string | null;
   readonly storeName: string | null;
-  /** How many purchases at the store. */
+  /** How many of the compared purchases were at the store. */
   readonly count: number;
-  /** The average price paid (net), rounded half away from zero. */
-  readonly averageMinor: bigint;
+  /** All the money for all the quantity. */
+  readonly average: Price;
 }
 
 /**
- * A product's purchases by store: the cheapest average first, then the most purchases, then the name
- * and id. The purchases without a store come last, whatever their average.
+ * The compared purchases of a product by store: the cheapest average first, then the most purchases,
+ * then the name and id. The purchases without a store come last, whatever their average.
  */
-export function storePrices(purchases: readonly ProductPurchase[]): readonly StorePrice[] {
+export function storePrices(compared: Compared<ProductPurchase>): readonly StorePrice[] {
   const byStore = new Map<string | null, ProductPurchase[]>();
-  for (const purchase of purchases) {
+  for (const purchase of compared.purchases) {
     const lines = byStore.get(purchase.storeID) ?? [];
     lines.push(purchase);
     byStore.set(purchase.storeID, lines);
   }
   const stores: StorePrice[] = [];
   for (const [storeID, lines] of byStore) {
-    stores.push({
-      storeID,
-      storeName: lines[lines.length - 1]?.storeName ?? null,
-      count: lines.length,
-      averageMinor: BigInt(roundedAverage(checkedSum(lines.map((line) => line.netMinor)), lines.length)),
-    });
+    const average = averagePriceOf({ unit: compared.unit, purchases: lines });
+    if (average !== null) {
+      stores.push({ storeID, storeName: lines[lines.length - 1]?.storeName ?? null, count: lines.length, average });
+    }
   }
 
   return stores.sort(
     (a, b) =>
       Number(a.storeID === null) - Number(b.storeID === null) ||
-      (a.averageMinor === b.averageMinor ? 0 : a.averageMinor < b.averageMinor ? -1 : 1) ||
+      comparePrices(a.average, b.average) ||
       b.count - a.count ||
       compareCodeUnits(ledgerFold(a.storeName ?? ""), ledgerFold(b.storeName ?? "")) ||
       compareCodeUnits(a.storeID ?? "", b.storeID ?? ""),
@@ -361,16 +447,11 @@ export function cheapestStore(stores: readonly StorePrice[]): StorePrice | null 
   return named.length >= 2 ? (named[0] ?? null) : null;
 }
 
-/** The average price over every purchase, rounded half away from zero; null without purchases. */
-export function averagePrice(purchases: readonly ProductPurchase[]): bigint | null {
-  return purchases.length === 0 ? null : BigInt(roundedAverage(checkedSum(purchases.map((line) => line.netMinor)), purchases.length));
-}
-
-/** The dearest purchase, the latest on a tie; null without purchases. */
-export function highestPurchase(purchases: readonly ProductPurchase[]): ProductPurchase | null {
+/** The dearest of the compared purchases, the latest on a tie; null without purchases. */
+export function highestPurchase(compared: Compared<ProductPurchase>): ProductPurchase | null {
   let highest: ProductPurchase | null = null;
-  for (const purchase of purchases) {
-    if (highest === null || BigInt(purchase.netMinor) >= BigInt(highest.netMinor)) {
+  for (const purchase of compared.purchases) {
+    if (highest === null || comparePrices(comparedPrice(purchase, compared.unit), comparedPrice(highest, compared.unit)) >= 0) {
       highest = purchase;
     }
   }
@@ -378,16 +459,24 @@ export function highestPurchase(purchases: readonly ProductPurchase[]): ProductP
   return highest;
 }
 
-/** The cheapest purchase, the earliest on a tie; null without purchases. */
-export function lowestPurchase(purchases: readonly ProductPurchase[]): ProductPurchase | null {
+/** The cheapest of the compared purchases, the earliest on a tie; null without purchases. */
+export function lowestPurchase(compared: Compared<ProductPurchase>): ProductPurchase | null {
   let lowest: ProductPurchase | null = null;
-  for (const purchase of purchases) {
-    if (lowest === null || BigInt(purchase.netMinor) < BigInt(lowest.netMinor)) {
+  for (const purchase of compared.purchases) {
+    if (lowest === null || comparePrices(comparedPrice(purchase, compared.unit), comparedPrice(lowest, compared.unit)) < 0) {
       lowest = purchase;
     }
   }
 
   return lowest;
+}
+
+/**
+ * The product a token names: its own token, or that of one of its texts. The second is an address from
+ * before the text had a product; the view then replaces it.
+ */
+export function productNamed(products: readonly ProductSummary[], token: string): ProductSummary | null {
+  return products.find((product) => product.token === token) ?? products.find((product) => product.texts.some((text) => productToken(text) === token)) ?? null;
 }
 
 /**
@@ -397,5 +486,5 @@ export function lowestPurchase(purchases: readonly ProductPurchase[]): ProductPu
 export async function findProduct(client: ReportClient, currency: string, token: string): Promise<ProductSummary | null> {
   const list = await loadProductsList(client, currency, allTime);
 
-  return list.products.find((product) => product.token === token) ?? null;
+  return productNamed(list.products, token);
 }

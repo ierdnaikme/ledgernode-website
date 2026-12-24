@@ -20,6 +20,8 @@ export interface JumpEntry {
   readonly key: string;
   readonly group: JumpGroup;
   readonly name: string;
+  /** Other texts that find the entry: a product's common name and its receipt texts. */
+  readonly alsoFoundBy?: readonly string[];
   readonly route: Route;
 }
 
@@ -29,25 +31,43 @@ export interface JumpData {
   readonly categories: readonly { readonly id: string; readonly name: string }[];
   readonly payees: readonly { readonly id: string; readonly name: string }[];
   /** Empty under minor 0, which has no receipt tables (trap T9). */
-  readonly products: readonly { readonly key: string; readonly name: string }[];
+  readonly products: readonly JumpProduct[];
 }
 
-/** One name per product: its memory's display text, else the most recent line's description. */
+/** A product: its lines share a product of the phone, or else their text (see `productsList.ts`). */
+export interface JumpProduct {
+  /** What its address names it by: the product's id, or the token of its text. */
+  readonly token: string;
+  readonly name: string;
+  readonly commonName: string | null;
+  readonly texts: readonly string[];
+}
+
+/**
+ * One row per receipt text. Its label is its product's name, else its memory's display text, else the
+ * most recent line's description.
+ */
 const productsSql = `
 WITH dated AS (
     SELECT l.id AS line_id, l.normalized_key AS normalized_key, l.description AS description,
-           COALESCE(r.receipt_date, t.transaction_date) AS line_date
+           COALESCE(d.reporting_date, t.transaction_date) AS line_date
     FROM receipt_lines l
     JOIN receipts r ON r.id = l.receipt_id
     JOIN transactions t ON t.id = r.transaction_id
+    LEFT JOIN transaction_reporting_dates d ON d.transaction_id = t.id
 ), keys AS (SELECT DISTINCT normalized_key FROM dated)
 SELECT k.normalized_key AS normalized_key,
+       n.id AS product_id,
+       n.common_name AS common_name,
        COALESCE(
+           n.name,
            (SELECT m.display_text FROM receipt_product_memories m WHERE m.normalized_key = k.normalized_key),
            (SELECT d.description FROM dated d WHERE d.normalized_key = k.normalized_key
             ORDER BY d.line_date DESC, d.line_id DESC LIMIT 1)
        ) AS label
 FROM keys k
+LEFT JOIN product_texts x ON x.normalized_key = k.normalized_key
+LEFT JOIN products n ON n.id = x.product_id
 ORDER BY label COLLATE NOCASE, k.normalized_key`;
 
 export async function loadJumpData(client: ReportClient, minor: number): Promise<JumpData> {
@@ -55,14 +75,23 @@ export async function loadJumpData(client: ReportClient, minor: number): Promise
     loadOptions(client),
     minor >= 1 ? client.query(productsSql, []) : Promise.resolve({ columns: [] as readonly string[], rows: [] as readonly (readonly unknown[])[] }),
   ]);
-  const keyAt = products.columns.indexOf("normalized_key");
-  const labelAt = products.columns.indexOf("label");
+  const columnAt = (name: string): number => products.columns.indexOf(name);
+  const [keyAt, idAt, commonNameAt, labelAt] = [columnAt("normalized_key"), columnAt("product_id"), columnAt("common_name"), columnAt("label")];
+  const byToken = new Map<string, JumpProduct & { readonly texts: string[] }>();
+  for (const row of products.rows) {
+    const text = String(row[keyAt]);
+    const token = typeof row[idAt] === "string" ? row[idAt] : productToken(text);
+    const commonName = typeof row[commonNameAt] === "string" ? row[commonNameAt] : null;
+    const product = byToken.get(token) ?? { token, name: String(row[labelAt]), commonName, texts: [] };
+    product.texts.push(text);
+    byToken.set(token, product);
+  }
 
   return {
     accounts: options.accounts,
     categories: options.categories,
     payees: options.payees,
-    products: products.rows.map((row) => ({ key: String(row[keyAt]), name: String(row[labelAt]) })),
+    products: [...byToken.values()],
   };
 }
 
@@ -96,9 +125,14 @@ export function jumpEntries(data: JumpData | undefined, reviewOffered: boolean):
   for (const payee of data.payees) {
     entries.push({ key: `p:${payee.id}`, group: "payees", name: payee.name, route: routeTo("payees", { payee: payee.id }) });
   }
-  for (const product of data.products) {
-    const token = productToken(product.key);
-    entries.push({ key: `r:${token}`, group: "products", name: product.name, route: routeTo("products", { product: token }) });
+  for (const { token, name, commonName, texts } of data.products) {
+    entries.push({
+      key: `r:${token}`,
+      group: "products",
+      name,
+      alsoFoundBy: commonName === null ? texts : [commonName, ...texts],
+      route: routeTo("products", { product: token }),
+    });
   }
 
   return entries;
@@ -107,10 +141,11 @@ export function jumpEntries(data: JumpData | undefined, reviewOffered: boolean):
 /** At most this many entries are listed; typing narrows them. */
 export const jumpLimit = 40;
 
-/** The entries whose folded name contains the folded query, in group order. */
+/** The entries whose folded name, or another text that finds them, contains the folded query, in group order. */
 export function filterJump(entries: readonly JumpEntry[], query: string): readonly JumpEntry[] {
   const needle = ledgerFold(query.trim());
-  const found = needle === "" ? entries : entries.filter((entry) => ledgerFold(entry.name).includes(needle));
+  const found =
+    needle === "" ? entries : entries.filter((entry) => [entry.name, ...(entry.alsoFoundBy ?? [])].some((text) => ledgerFold(text).includes(needle)));
 
   return found.slice(0, jumpLimit);
 }

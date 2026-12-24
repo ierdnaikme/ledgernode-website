@@ -53,7 +53,7 @@ const paramsOf: Readonly<Record<ViewId, readonly ParamName[]>> = {
 };
 
 /**
- * What an id may look like: the mirror's ids are UUIDs, a product is named by `productToken`, a
+ * What an id may look like: the mirror's ids are UUIDs, a receipt text is named by `productToken`, a
  * month is `YYYY-MM`, and a review item is `<reason>.<transaction id>`. Spaces, punctuation beyond
  * `-_.:` and anything longer than 128 characters are refused, so free text cannot ride along in a
  * parameter.
@@ -129,9 +129,9 @@ export function sameRoute(a: Route, b: Route): boolean {
 }
 
 /**
- * A product has no id in the mirror: receipt lines are grouped by `normalized_key`, which is the
- * product's name folded. The address carries this token instead (64-bit FNV-1a of the key, in hex),
- * so the name never reaches the browser's history; the view finds its product by the same token.
+ * Names a receipt text (`normalized_key`) in an address when the mirror has no product for it. The
+ * token (64-bit FNV-1a of the text, in hex) keeps the text out of the browser's history; the view
+ * finds its product by the same token. A product of the mirror is named by its id.
  */
 export function productToken(normalizedKey: string): string {
   let hash = 0xcbf29ce484222325n;

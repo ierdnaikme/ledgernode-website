@@ -2,6 +2,7 @@ package webtest
 
 import (
 	"fmt"
+	"hash/fnv"
 	"regexp"
 	"testing"
 	"time"
@@ -359,5 +360,140 @@ func TestProductsShowAllPurchases(t *testing.T) {
 	}
 	run.click(t, "products-show-all")
 	run.waitFor(t, `document.querySelectorAll("#products-occurrences tbody tr").length === 6`)
+	run.noProblems(t)
+}
+
+// Two products of mirror-1.5.json, and the one withProducts adds.
+const (
+	productMilk   = "895B44B8-66AE-48B5-AE2A-D9197E43A1B2"
+	productApples = "AAAAAAAA-0000-4000-8000-000000000001"
+)
+
+// withProducts adds the extra receipts to mirror-1.5 content as reports/fixture.ts's
+// productsFixtureClient does: milk's quantities but for its last purchase, olive oil's quantity, and
+// apples as one product with two receipt texts.
+func withProducts(content map[string]any) {
+	withExtraReceipts(content)
+	tables := content["tables"].(map[string]any)
+	add := func(table string, rows ...any) { tables[table] = append(tables[table].([]any), rows...) }
+	line := func(suffix string) string { return "LLLLLLLL-0000-4000-8000-0000000000" + suffix }
+	quantity := func(suffix string, amount int) any {
+		return map[string]any{"receipt_line_id": line(suffix), "amount": amount, "unit": "ml"}
+	}
+	for _, row := range tables["receipt_lines"].([]any) {
+		if l := row.(map[string]any); l["id"] == line("42") {
+			l["description"], l["normalized_key"] = "APPLES LOOSE", "apples loose"
+		}
+	}
+	add("products", map[string]any{"id": productApples, "name": "Gala apples", "common_name": "Apples"})
+	add("product_texts",
+		map[string]any{"normalized_key": "apples 1kg", "product_id": productApples},
+		map[string]any{"normalized_key": "apples loose", "product_id": productApples})
+	add("receipt_line_quantities", quantity("11", 1000), quantity("21", 1000), quantity("31", 2000), quantity("32", 750))
+}
+
+// TestProductsWithNamesAndUnitPrices shows a 1.5 mirror: products under their names, prices per liter
+// and kilogram, and the addresses and searches that lead to them.
+func TestProductsWithNamesAndUnitPrices(t *testing.T) {
+	s, run := shared(t)
+	version, _, err := s.phone.Publish(t.Context(), mirrorContentFrom(t, "mirror-1.5.json", 0, withProducts), 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run.waitForVersion(t, version, 10*time.Second)
+	run.setWidth(t, 1440)
+	run.openTab(t, "products")
+	run.waitFor(t, `document.getElementById("products-summary") !== null`)
+	run.selectValue(t, "period-select", "last12")
+	run.waitFor(t, `document.querySelectorAll("#products-list [role=option]").length === 5`)
+
+	// The same money as without names. Milk: €3.00 for 1 L, then €3.20 for 2 L on the reporting date,
+	// Oct 1. Its last purchase and the second bread have no known quantity. Dish soap has no product.
+	if got := run.text(t, "products-summary"); got != "€45.68 on 5 products, 12 receipt lines · discounts saved €0.80" {
+		t.Errorf("summary = %q", got)
+	}
+	if got := run.evalString(t, productRowsText); got !=
+		"Organic milk / Bought 5 times · last €1.60/L / €15.99 / ▼ 47%|"+
+			"Boulangerie Éloi Whole-grain bread / Bought 2 times · last €6.00/kg / €9.30|"+
+			"Olive oil 750ml / Bought once · €11.99/L / €8.99|"+
+			"Gala apples / Bought 3 times · last €2.50 / €8.00 / as usual|"+
+			"Dish soap / Bought once · €3.40 / €3.40" {
+		t.Errorf("product rows = %q", got)
+	}
+	if got := run.evalString(t, `[...document.querySelectorAll("#products-watch .watch-card")].map(c => [".watch-name", ".change-chip", ".watch-prices"].map(q => c.querySelector(q).textContent).join(" / ")).join("|")`); got !=
+		"Organic milk / ▼ 47% / €3.00/L → €1.60/L" {
+		t.Errorf("price watch = %q", got)
+	}
+
+	// The common name finds the product, and its address carries its id.
+	run.setInput(t, "products-search", "milk")
+	run.waitFor(t, `document.querySelectorAll("#products-list [role=option]").length === 1`)
+	run.setInput(t, "products-search", "")
+	run.waitFor(t, `document.querySelectorAll("#products-list [role=option]").length === 5`)
+	run.js(t, productRow("bio milk 1l")+`.click()`)
+	run.waitFor(t, `document.querySelectorAll("#products-detail #products-occurrences tbody tr").length === 5`)
+	if got := run.evalString(t, `location.hash`); got != "#/products?product="+productMilk {
+		t.Errorf("milk address = %q", got)
+	}
+	if got := run.evalString(t, `[...document.querySelectorAll("#product-figures .figure-tile")].map(e => [...e.children].map(c => c.textContent).join(" / ")).join("|")`); got !=
+		"Last price / €1.60/L / Oct 1, 2026 · Supermarket Alfa|"+
+			"Lowest / €1.60/L / Oct 1, 2026 · Supermarket Alfa|"+
+			"Highest / €3.00/L / Aug 10, 2026 · Supermarket Alfa|"+
+			"Spent / €15.99 / €2.12/L on average" {
+		t.Errorf("milk figures = %q", got)
+	}
+	if got := run.text(t, "product-compared"); got != "The price per L is known for 4 of 5 purchases." {
+		t.Errorf("milk compared = %q", got)
+	}
+	// Alfa: €6.20 for 3 L. Beta: €6.49 for 3 L.
+	if got := run.text(t, "product-cheapest"); got != "Cheapest at Supermarket Alfa: €2.07/L on average, €0.09/L less than at Supermarket Beta." {
+		t.Errorf("milk cheapest banner = %q", got)
+	}
+	run.waitFor(t, `document.querySelector("#products-history-chart canvas") !== null`)
+	run.hover(t, "products-history-chart")
+	if got := run.evalString(t, `[...document.querySelectorAll("#products-occurrences tbody tr")].map(r => [...r.cells].map(c => c.textContent).join(" / ")).join("|")`); got !=
+		"Oct 11, 2026 / Supermarket Alfa / €3.60 / −€0.30 / €3.30 / —|"+
+			"Oct 1, 2026 / Supermarket Alfa / €3.20 / — / €3.20 / €1.60/L|"+
+			"Sep 20, 2026 / Supermarket Beta / €3.50 / — / €3.50 / €1.75/L|"+
+			"Aug 18, 2026 / Supermarket Beta / €2.99 / — / €2.99 / €2.99/L|"+
+			"Aug 10, 2026 / Supermarket Alfa / €3.00 / — / €3.00 / €3.00/L" {
+		t.Errorf("milk purchases = %q", got)
+	}
+	run.evalString(t, `(document.getElementById("products-list").scrollIntoView({ block: "start" }), "")`)
+	run.screenshotView(t, "products-units", "light")
+	run.screenshotView(t, "products-units", "dark")
+
+	// An address of a receipt text, as saved before the text had a product, goes on to the product.
+	// Apples have no quantity: the lines with the text that cost the most are compared.
+	hash := fnv.New64a()
+	_, _ = hash.Write([]byte("apples loose"))
+	run.js(t, fmt.Sprintf(`location.hash = "#/products?product=p%016x"`, hash.Sum64()))
+	run.waitFor(t, `location.hash === "#/products?product=`+productApples+`" && document.getElementById("product-detail-heading")?.textContent === "Gala apples"`)
+	run.waitFor(t, `document.querySelectorAll("#products-occurrences tbody tr").length === 3`)
+	if got := run.text(t, "product-compared"); got != "Prices compare 2 of 3 purchases, those printed as “Apples 1kg”." {
+		t.Errorf("apples compared = %q", got)
+	}
+	if got := run.evalString(t, `String(document.querySelectorAll("#products-occurrences thead th").length)`); got != "5" {
+		t.Errorf("apples have %s columns, want no unit price", got)
+	}
+
+	// Bread: one purchase with a unit price, so its price and no chart.
+	run.js(t, productRow("whole grain bread")+`.click()`)
+	run.waitFor(t, `document.getElementById("product-detail-heading")?.textContent.includes("bread") && document.querySelectorAll("#products-occurrences tbody tr").length === 2`)
+	if got := run.evalString(t, `[...document.querySelectorAll("#product-figures .figure-tile")].map(e => [...e.children].map(c => c.textContent).join(" / ")).join("|")`); got !=
+		"Price / €6.00/kg / Oct 1, 2026 · Supermarket Alfa|Spent / €9.30" {
+		t.Errorf("bread figures = %q", got)
+	}
+	if got := run.text(t, "product-once"); got != "Only one purchase has a price to compare so far. The price chart starts with the second." {
+		t.Errorf("bread sentence = %q", got)
+	}
+
+	// The reporting date decides the month: the Sep 12 receipt is not in September.
+	run.selectValue(t, "period-select", "month:2026-09")
+	run.waitFor(t, `document.getElementById("products-count")?.textContent === "3 products"`)
+	if got := run.text(t, "products-summary"); got != "€14.99 on 3 products, 3 receipt lines" {
+		t.Errorf("September summary = %q", got)
+	}
+
 	run.noProblems(t)
 }

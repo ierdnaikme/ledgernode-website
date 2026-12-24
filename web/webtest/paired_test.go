@@ -304,11 +304,8 @@ func mirrorContentFrom(t *testing.T, vectorFile string, extra int, edit func(con
 	if err != nil {
 		t.Fatal(err)
 	}
-	minor := 1
-	if _, ok := tables["receipts"]; !ok {
-		minor = 0
-	}
-	parsed, err := mirrorschema.Parse(data, minor, 1)
+	minor := mirrorschema.MinorWith(func(table string) bool { return tables[table] != nil })
+	parsed, err := mirrorschema.Parse(data, minor, mirrorschema.SupportedMinor)
 	if err != nil {
 		t.Fatal(err)
 	}

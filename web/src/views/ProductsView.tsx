@@ -11,12 +11,24 @@ import type { ReportClient } from "../reports/run";
 import { Chart } from "./Chart";
 import { ChangeChip, type Figure, FigureTiles } from "./Figures";
 import { ListDetail } from "./ListDetail";
-import { chartNumber, tickMinor } from "./money";
+import { tickMinor } from "./money";
 import { activeKey, loadPeriodChoices, type Period, type PeriodChoices, periodLabel, resolvePeriod } from "./period";
 import { PeriodPicker } from "./PeriodPicker";
 import {
+  averagePriceOf,
+  chartPrice,
+  type Compared,
+  comparedPrice,
+  comparedPurchases,
+  looksEqual,
+  type Price,
+  priceMinor,
+  priceMove,
+  type QuantityUnit,
+  unitPriceOf,
+} from "./productPrices";
+import {
   atStore,
-  averagePrice,
   cheapestStore,
   filterProducts,
   findProduct,
@@ -26,6 +38,7 @@ import {
   loadProductsList,
   lowestPurchase,
   priceWatch,
+  productNamed,
   type ProductFilter,
   productFilters,
   type ProductPurchase,
@@ -38,6 +51,17 @@ import {
 } from "./productsList";
 import { type ChartTheme, useChartTheme } from "./theme";
 import { useAsync } from "./useAsync";
+
+/** An amount with the unit it is said for: "€0.43/L"; a price per line has none. */
+function withUnit(amountMinor: Int, unit: QuantityUnit | null, currency: string): string {
+  const amount = formatMoney(amountMinor, currency, language);
+
+  return unit === null ? amount : t("products.per", { price: amount, unit: t(`products.unit.${unit}`) });
+}
+
+function priceText(price: Price, currency: string): string {
+  return withUnit(priceMinor(price), price.unit, currency);
+}
 
 /** One purchase on the price chart, with its tooltip text. */
 interface PricePoint {
@@ -68,11 +92,11 @@ function storeLabel(store: { readonly storeName: string | null }): string {
 }
 
 /**
- * The price paid at each purchase, oldest first: a thin line through every purchase and a dot per
+ * The price at each compared purchase, oldest first: a thin line through every purchase and a dot per
  * purchase in its store's colour, one series per store.
  */
 function priceOption(
-  purchases: readonly ProductPurchase[],
+  { unit, purchases }: Compared<ProductPurchase>,
   colours: ReadonlyMap<string | null, string>,
   currency: string,
   theme: ChartTheme,
@@ -83,11 +107,11 @@ function priceOption(
     purchases.forEach((purchase, index) => {
       if (purchase.storeID === storeID) {
         points.push({
-          value: [index, chartNumber(purchase.netMinor)],
+          value: [index, chartPrice(comparedPrice(purchase, unit))],
           tip: t("products.historyTooltip", {
             date: formatDate(purchase.date, language),
             store: storeLabel(purchase),
-            price: formatMoney(purchase.netMinor, currency, language),
+            price: priceText(comparedPrice(purchase, unit), currency),
           }),
         });
       }
@@ -122,7 +146,7 @@ function priceOption(
       type: "value",
       scale: true, // a price series reads better without forcing zero into view
       splitLine: { lineStyle: { color: theme.grid } },
-      axisLabel: { ...axisText, formatter: (value: number) => formatMoney(tickMinor(value), currency, language) },
+      axisLabel: { ...axisText, formatter: (value: number) => withUnit(tickMinor(value), unit, currency) },
     },
     series: [
       {
@@ -131,12 +155,13 @@ function priceOption(
         symbol: "none",
         z: 2,
         lineStyle: { color: theme.palette[0] ?? theme.muted, width: 2, opacity: 0.4 },
-        data: purchases.map((purchase) => chartNumber(purchase.netMinor)),
+        data: purchases.map((purchase) => chartPrice(comparedPrice(purchase, unit))),
       },
       ...series,
     ],
   };
 }
+
 export function ProductsView({ client, currency, minor }: { readonly client: ReportClient; readonly currency: string; readonly minor: number }) {
   if (minor < 1) {
     // Mirror schema 1.0 carries no receipt tables (spec/mirror.md); the other views still work.
@@ -196,26 +221,31 @@ function ProductsBody({
   const [sort, setSort] = useState<ProductSort>("amount");
   const [filter, setFilter] = useState<ProductFilter>("all");
   const [chosenStore, setChosenStore] = useState<string | null>(null);
-  // The picked product comes from the address (trap T7), named by its token (RD1, T14).
+  // The picked product comes from the address (trap T7), named by its token (T14).
   const token = route.value.view === "products" ? (route.value.params.product ?? null) : null;
   const all = data.status === "ready" ? data.value : null;
   const stores = useMemo(() => (all === null ? [] : storesOf(all.purchases)), [all]);
   // A store the period does not have falls back to every store.
   const storeID = stores.some((store) => store.storeID === chosenStore) ? chosenStore : null;
   const loaded = useMemo(() => (all === null ? null : atStore(all, storeID)), [all, storeID]);
-  const listed = loaded?.products.find((product) => product.token === token) ?? null;
+  const listed = useMemo(() => (loaded === null || token === null ? null : productNamed(loaded.products, token)), [loaded, token]);
   // A product the period's list does not hold (picked through Jump to, or before a period change)
   // is looked up among every purchase in the currency.
   const lookup = useAsync(
     async () => (token === null || listed !== null ? null : findProduct(client, currency, token)),
     [client, currency, token, listed === null],
   );
+  const picked = listed ?? (lookup.status === "ready" ? lookup.value : null);
   const unknown = token !== null && listed === null && lookup.status === "ready" && lookup.value === null;
+  // An address from before a text had a product goes on to the product.
+  const movedTo = picked !== null && picked.token !== token ? picked.token : null;
   useEffect(() => {
     if (unknown) {
       openRoute(routeTo("products"), { replace: true });
+    } else if (movedTo !== null) {
+      openRoute(routeTo("products", { product: movedTo }), { replace: true });
     }
-  }, [unknown]);
+  }, [unknown, movedTo]);
   const label = periodLabel(period);
   const storeSelect =
     stores.length > 0 ? (
@@ -266,7 +296,6 @@ function ProductsBody({
   if (loaded.products.length === 0) {
     return shell(<p id="products-empty">{t("products.empty", { currency, period: label })}</p>);
   }
-  const picked = listed ?? (lookup.status === "ready" ? lookup.value : null);
   const select = (productToken: string): void => {
     openRoute(routeTo("products", { product: productToken }));
   };
@@ -283,9 +312,9 @@ function ProductsBody({
   const lines = loaded.purchases.length === 1 ? t("products.lines.one") : t("products.lines.other", { count: formatCount(loaded.purchases.length, language) });
   const priceTitle = (product: ProductSummary): string =>
     t("products.changeTitle", {
-      first: money(product.firstPriceMinor),
+      first: priceText(product.firstPrice, currency),
       firstDate: formatDate(product.firstDate, language),
-      last: money(product.lastPriceMinor),
+      last: priceText(product.lastPrice, currency),
       lastDate: formatDate(product.lastDate, language),
     });
   const listHeader = (
@@ -396,9 +425,9 @@ function ProductsBody({
                 >
                   <span class="watch-top">
                     <span class="watch-name">{product.label}</span>
-                    <ChangeChip current={product.lastPriceMinor} previous={product.firstPriceMinor} />
+                    <ChangeChip {...priceMove(product.firstPrice, product.lastPrice)} />
                   </span>
-                  <span class="watch-prices">{t("products.watchPrices", { first: money(product.firstPriceMinor), last: money(product.lastPriceMinor) })}</span>
+                  <span class="watch-prices">{t("products.watchPrices", { first: priceText(product.firstPrice, currency), last: priceText(product.lastPrice, currency) })}</span>
                 </button>
               </li>
             ))}
@@ -414,19 +443,20 @@ function ProductsBody({
         listHeader={listHeader}
         listFooter={listFooter}
         renderRow={(product) => {
+          const last = priceText(product.lastPrice, currency);
           const bought = product.timesBought === 1 ? t("products.bought.one") : t("products.bought.other", { count: formatCount(product.timesBought, language) });
 
           return (
-            <div class="product-row" data-product-key={product.normalizedKey}>
+            <div class="product-row" data-product-key={product.texts[0]}>
               <span class="pr-main">
                 <span class="pr-name">{product.label}</span>
                 <span class="pr-meta">
-                  {product.timesBought === 1 ? `${bought} · ${money(product.lastPriceMinor)}` : t("products.rowLast", { bought, price: money(product.lastPriceMinor) })}
+                  {product.timesBought === 1 ? `${bought} · ${last}` : t("products.rowLast", { bought, price: last })}
                 </span>
               </span>
               <span class="pr-end">
                 <span class="pr-amount">{money(product.totalNetMinor)}</span>
-                {product.timesBought > 1 && <ChangeChip current={product.lastPriceMinor} previous={product.firstPriceMinor} title={priceTitle(product)} />}
+                {product.timesCompared > 1 && <ChangeChip {...priceMove(product.firstPrice, product.lastPrice)} title={priceTitle(product)} />}
               </span>
             </div>
           );
@@ -452,27 +482,30 @@ const purchasesShown = 6;
 /**
  * The picked product (R22, P10): its name and category, four price figures, the price at each
  * purchase coloured by store with the cheapest store in a banner, and its purchases. All time,
- * whatever the period, as the price history before it. A product bought once shows its one price and
- * a sentence instead of the chart.
+ * whatever the period, as the price history before it. Prices are those of the purchases that can be
+ * compared; what was spent and the table cover every purchase. With one price to show there is a
+ * sentence instead of the chart.
  */
 function ProductDetail(props: {
   readonly client: ReportClient;
   readonly currency: string;
-  readonly product: { readonly normalizedKey: string; readonly label: string };
+  readonly product: ProductSummary;
   readonly theme: ChartTheme;
 }) {
   const { client, currency, product, theme } = props;
-  const loaded = useAsync(() => loadProductHistory(client, currency, product.normalizedKey), [client, currency, product.normalizedKey]);
+  const loaded = useAsync(() => loadProductHistory(client, currency, product), [client, currency, product.token]);
   const purchases = loaded.status === "ready" ? loaded.value : null;
-  const colours = useMemo(() => storeColours(purchases ?? [], theme), [purchases, theme]);
+  const compared = useMemo(() => comparedPurchases(purchases ?? []), [purchases]);
+  const colours = useMemo(() => storeColours(compared.purchases, theme), [compared, theme]);
   const option = useMemo(
-    () => (purchases !== null && purchases.length > 1 ? priceOption(purchases, colours, currency, theme) : null),
-    [purchases, colours, currency, theme],
+    () => (compared.purchases.length > 1 ? priceOption(compared, colours, currency, theme) : null),
+    [compared, colours, currency, theme],
   );
   const [showAll, setShowAll] = useState(false);
   const first = purchases?.[0];
-  const last = purchases?.[purchases.length - 1];
-  const category = last?.categoryName ?? null;
+  const latest = purchases?.[purchases.length - 1];
+  const last = compared.purchases[compared.purchases.length - 1];
+  const category = latest?.categoryName ?? null;
   const heading = (
     <div class="pdt-title">
       <h3 id="product-detail-heading">{product.label}</h3>
@@ -492,7 +525,8 @@ function ProductDetail(props: {
       </section>
     );
   }
-  if (purchases === null || first === undefined || last === undefined) {
+  const average = averagePriceOf(compared);
+  if (purchases === null || first === undefined || latest === undefined || last === undefined || average === null) {
     return (
       <section id="product-detail" aria-labelledby="product-detail-heading">
         {heading}
@@ -502,34 +536,54 @@ function ProductDetail(props: {
   }
 
   const money = (amount: Int): string => formatMoney(amount, currency, language);
+  const price = (purchase: ProductPurchase): string => priceText(comparedPrice(purchase, compared.unit), currency);
   const place = (purchase: ProductPurchase): string =>
     purchase.storeName === null
       ? formatDate(purchase.date, language)
       : t("products.detail.place", { date: formatDate(purchase.date, language), store: purchase.storeName });
   const once = purchases.length === 1;
-  const stores = storePrices(purchases);
+  const stores = storePrices(compared);
   const cheapest = cheapestStore(stores);
   const next = cheapest === null ? null : (stores.find((store) => store.storeID !== null && store.storeID !== cheapest.storeID) ?? null);
-  const lowest = lowestPurchase(purchases) ?? last;
-  const highest = highestPurchase(purchases) ?? last;
-  const average = averagePrice(purchases) ?? BigInt(last.netMinor);
+  const lowest = lowestPurchase(compared) ?? last;
+  const highest = highestPurchase(compared) ?? last;
   const spent = purchases.reduce((sum, purchase) => sum + BigInt(purchase.netMinor), 0n);
-  const storeCount = stores.filter((store) => store.storeID !== null).length;
+  const storeCount = storesOf(purchases).length;
   const about = once
-    ? `${t("products.detail.aboutOnce", { date: formatDate(last.date, language) })}${last.storeName === null ? "" : ` · ${last.storeName}`}`
+    ? `${t("products.detail.aboutOnce", { date: formatDate(latest.date, language) })}${latest.storeName === null ? "" : ` · ${latest.storeName}`}`
     : t("products.detail.about", {
         count: formatCount(purchases.length, language),
         stores: storeCount === 1 ? t("products.detail.stores.one") : t("products.detail.stores.other", { count: formatCount(storeCount, language) }),
         date: formatDate(first.date, language),
       });
-  const figures: Figure[] = once
-    ? [{ id: "product-price", label: t("products.detail.price"), value: money(last.netMinor), note: place(last) }]
-    : [
-        { id: "product-last", label: t("products.detail.last"), value: money(last.netMinor), note: place(last) },
-        { id: "product-lowest", label: t("products.detail.lowest"), value: money(lowest.netMinor), note: place(lowest) },
-        { id: "product-highest", label: t("products.detail.highest"), value: money(highest.netMinor), note: place(highest) },
-        { id: "product-spent", label: t("products.detail.spent"), value: money(spent), note: t("products.detail.spentNote", { price: money(average) }) },
-      ];
+  const onePrice: Figure = { id: "product-price", label: t("products.detail.price"), value: price(last), note: place(last) };
+  const spentFigure: Figure = { id: "product-spent", label: t("products.detail.spent"), value: money(spent) };
+  const figures: Figure[] = once && compared.unit === null
+    ? [onePrice] // it is also what was spent
+    : option === null
+      ? [onePrice, spentFigure]
+      : [
+          { id: "product-last", label: t("products.detail.last"), value: price(last), note: place(last) },
+          { id: "product-lowest", label: t("products.detail.lowest"), value: price(lowest), note: place(lowest) },
+          { id: "product-highest", label: t("products.detail.highest"), value: price(highest), note: place(highest) },
+          { ...spentFigure, note: t("products.detail.spentNote", { price: priceText(average, currency) }) },
+        ];
+  const counts = { known: formatCount(compared.purchases.length, language), count: formatCount(purchases.length, language) };
+  // Which purchases the prices are about, unless they are about all of them and per line, as they
+  // always were.
+  const comparedText = once
+    ? null
+    : compared.unit !== null
+      ? t("products.detail.known", { ...counts, unit: t(`products.unit.${compared.unit}`) })
+      : compared.purchases.length < purchases.length
+        ? t("products.detail.sameText", { ...counts, text: last.description })
+        : null;
+  const hasUnitPrices = purchases.some((purchase) => purchase.quantity !== null);
+  const unitPriceText = (purchase: ProductPurchase): string => {
+    const own = unitPriceOf(purchase);
+
+    return own === null ? "—" : priceText(own, currency);
+  };
   const newestFirst = [...purchases].reverse();
   const listed = showAll ? newestFirst : newestFirst.slice(0, purchasesShown);
 
@@ -542,33 +596,38 @@ function ProductDetail(props: {
         </p>
       </div>
       <FigureTiles id="product-figures" figures={figures} />
-      {once || option === null ? (
+      {comparedText !== null && (
+        <p class="hint" id="product-compared">
+          {comparedText}
+        </p>
+      )}
+      {option === null ? (
         <p class="hint" id="product-once">
-          {t("products.detail.once")}
+          {once ? t("products.detail.once") : t("products.detail.onePrice")}
         </p>
       ) : (
         <div class="cd-bars">
           <div class="cd-bars-head">
-            <span>{t("products.chartHead")}</span>
+            <span>{compared.unit === null ? t("products.chartHead") : t("products.chartHeadUnit")}</span>
             <ul class="product-stores" id="product-stores" aria-label={t("products.stores")}>
               {stores.map((store) => (
                 <li key={store.storeID ?? ""} data-store-id={store.storeID ?? ""}>
                   <span class="share-dot" style={{ background: colours.get(store.storeID) ?? theme.muted }} aria-hidden="true" />
                   <span class="ps-name">{storeLabel(store)}</span>
-                  <span class="ps-price">{t("products.storeAverage", { price: money(store.averageMinor) })}</span>
+                  <span class="ps-price">{t("products.storeAverage", { price: priceText(store.average, currency) })}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <Chart id="products-history-chart" option={option} label={t("products.historyLabel", { product: product.label, currency })} />
+          <Chart id="products-history-chart" option={option} label={t(compared.unit === null ? "products.historyLabel" : "products.historyLabelUnit", { product: product.label, currency })} />
           {cheapest !== null && next !== null && (
             <p class="pdt-cheapest" id="product-cheapest">
-              {cheapest.averageMinor === next.averageMinor
-                ? t("products.cheapestSame", { store: storeLabel(cheapest), next: storeLabel(next), price: money(cheapest.averageMinor) })
+              {looksEqual(cheapest.average, next.average)
+                ? t("products.cheapestSame", { store: storeLabel(cheapest), next: storeLabel(next), price: priceText(cheapest.average, currency) })
                 : t("products.cheapestBanner", {
                     store: storeLabel(cheapest),
-                    price: money(cheapest.averageMinor),
-                    diff: money(next.averageMinor - cheapest.averageMinor),
+                    price: priceText(cheapest.average, currency),
+                    diff: withUnit(priceMinor(next.average) - priceMinor(cheapest.average), compared.unit, currency),
                     next: storeLabel(next),
                   })}
             </p>
@@ -592,6 +651,11 @@ function ProductDetail(props: {
                 <th scope="col" class="number">
                   {t("products.paid")}
                 </th>
+                {hasUnitPrices && (
+                  <th scope="col" class="number">
+                    {t("products.unitPrice")}
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -604,6 +668,7 @@ function ProductDetail(props: {
                     {BigInt(purchase.discountMinor) > 0n ? `−${money(purchase.discountMinor)}` : "—"}
                   </td>
                   <td class="number nowrap pd-amount">{money(purchase.netMinor)}</td>
+                  {hasUnitPrices && <td class={unitPriceOf(purchase) === null ? "number nowrap muted" : "number nowrap"}>{unitPriceText(purchase)}</td>}
                 </tr>
               ))}
             </tbody>

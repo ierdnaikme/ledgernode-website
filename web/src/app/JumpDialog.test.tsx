@@ -1,8 +1,8 @@
 import { render } from "preact";
-import { basicFixtureClient, fixtureClient } from "../reports/fixture";
+import { basicFixtureClient, fixtureClient, fixtureProducts, productsFixtureClient } from "../reports/fixture";
 import { describe, expect, it } from "../test/runner";
 import { filterJump, JumpDialog, type JumpData, jumpEntries, loadJumpData } from "./JumpDialog";
-import { formatRoute, type Route } from "./route";
+import { formatRoute, productToken, type Route } from "./route";
 
 const data: JumpData = {
   accounts: [{ id: "A1", name: "Current account" }],
@@ -11,7 +11,10 @@ const data: JumpData = {
     { id: "P1", name: "Café Luna" },
     { id: "P2", name: "City Transit" },
   ],
-  products: [{ key: "oat milk", name: "Oat milk" }],
+  products: [
+    { token: productToken("oat milk"), name: "Oat milk", commonName: null, texts: ["oat milk"] },
+    { token: "PRODUCT-1", name: "Rosport Blue", commonName: "Water", texts: ["rosport blue pet 6x1", 'rosport blue "l"'] },
+  ],
 };
 
 async function until<T>(read: () => T | null | undefined | false, what: string): Promise<T> {
@@ -41,6 +44,26 @@ describe("Jump to", () => {
     expect(routeOf("Café Luna")).toBe("#/payees?payee=P1");
     expect(routeOf("Oat milk").startsWith("#/products?product=p")).toBe(true);
     expect(routeOf("Oat milk").includes("milk")).toBe(false);
+  });
+
+  it("finds a product by its name, its common name and its receipt texts, and opens it by its id", () => {
+    for (const query of ["rosport blue", "water", "PET 6X1", 'blue "l"']) {
+      const found = filterJump(jumpEntries(data, false), query);
+      expect(found.map((entry) => entry.name)).toEqual(["Rosport Blue"]);
+      expect(formatRoute(found[0]!.route)).toBe("#/products?product=PRODUCT-1");
+    }
+  });
+
+  it("lists the texts of one product as one entry, and a text without a product by its token", async () => {
+    const { products } = await loadJumpData(await productsFixtureClient(), 5);
+    expect(products.find((product) => product.token === fixtureProducts.apples)).toEqual({
+      token: fixtureProducts.apples,
+      name: "Gala apples",
+      commonName: "Apples",
+      texts: ["apples 1kg", "apples loose"],
+    });
+    expect(products.find((product) => product.name === "Dish soap")?.token).toBe(productToken("dish soap"));
+    expect(products.length).toBe(5);
   });
 
   it("offers Needs review only when review is offered", () => {
