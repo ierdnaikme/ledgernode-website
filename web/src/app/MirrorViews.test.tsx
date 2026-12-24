@@ -11,7 +11,7 @@ import { dataRevision, type Loaded, type SyncState } from "../net/sync";
 import { fixtureClient12, fixtureClient13 } from "../reports/fixture";
 import { describe, expect, it } from "../test/runner";
 import { MirrorViews } from "./App";
-import { dataStatus, groupedRowCounts, timingBreakdown } from "./DataPanel";
+import { dataStatus, formatAdditions, groupedRowCounts, timingBreakdown } from "./DataPanel";
 
 async function until<T>(read: () => T | null | undefined | false, what: string): Promise<T> {
   for (let i = 0; i < 300; i++) {
@@ -218,5 +218,10 @@ describe("R30: DataPanel helpers", () => {
     const groups = groupedRowCounts({ user_accounts: 3, categories: 8, receipts: 1, transaction_review_reasons: 2 });
     expect(groups.map((g) => g.id)).toEqual(["money", "names", "receipts", "review"]);
     expect(groups[0]?.rows[0]?.label).toBe("Accounts");
+    const receipts = groupedRowCounts({ receipts: 1, products: 2, product_texts: 3, receipt_line_quantities: 4 });
+    expect(receipts.map((g) => g.id)).toEqual(["receipts"]);
+    expect(receipts[0]?.rows.map((row) => row.label)).toEqual(["Receipts", "Product names", "Receipt texts of products", "Quantities bought"]);
+    expect(formatAdditions(0)).toBe("");
+    expect(formatAdditions(5).endsWith("reporting dates, and product names and quantities included")).toBe(true);
   });
 });

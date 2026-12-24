@@ -143,7 +143,7 @@ func (p *Phone) Ack(ctx context.Context, itemID string) error {
 	return check(status, data, http.StatusNoContent)
 }
 
-// Decide records the results for waiting items and publishes the next snapshot at schema minor 2
+// Decide records the results for waiting items and publishes the next snapshot (see PublishInbox)
 // with them: base is mirror content (any minor; a 1.0 document gets empty receipt tables) that the
 // snapshot extends. It does what the phone does after the owner's tap, without the ledger:
 //
@@ -225,16 +225,16 @@ func (p *Phone) record(decision Decision) {
 	p.state.Decisions = append(kept, decision)
 }
 
-// PublishInbox publishes base at schema minor 3 (1.2 with WithPhase2) with the recorded decisions
-// (see Decide). With no decisions the inbox member has accepts and no outcomes.
+// PublishInbox publishes base with the recorded decisions (see Decide) at InboxMinor. With no
+// decisions the inbox member has accepts and no outcomes.
 func (p *Phone) PublishInbox(ctx context.Context, base []byte) (int64, []byte, error) {
 	paired, err := p.pairedBrowsers(ctx)
 	if err != nil {
 		return 0, nil, err
 	}
-	minor := 3
-	if p.config.phase2 {
-		minor = 2
+	minor, err := p.InboxMinor(base)
+	if err != nil {
+		return 0, nil, err
 	}
 	content, err := p.mirrorContent(base, paired, minor)
 	if err != nil {
@@ -242,6 +242,22 @@ func (p *Phone) PublishInbox(ctx context.Context, base []byte) (int64, []byte, e
 	}
 
 	return p.Publish(ctx, content, minor)
+}
+
+// InboxMinor is the schema minor PublishInbox and Decide publish base at: 3, or more when base has
+// tables of a later minor, and 2 with WithPhase2.
+func (p *Phone) InboxMinor(base []byte) (int, error) {
+	if p.config.phase2 {
+		return 2, nil
+	}
+	var content struct {
+		Tables tables `json:"tables"`
+	}
+	if err := json.Unmarshal(base, &content); err != nil {
+		return 0, fmt.Errorf("phonesim: mirror content: %w", err)
+	}
+
+	return max(3, mirrorschema.MinorWith(func(table string) bool { return content.Tables[table] != nil })), nil
 }
 
 func (p *Phone) pairedBrowsers(ctx context.Context) (map[string]bool, error) {
@@ -259,9 +275,9 @@ func (p *Phone) pairedBrowsers(ctx context.Context) (map[string]bool, error) {
 	return paired, nil
 }
 
-// mirrorContent builds the schema 1.2 or 1.3 content: base, plus the effect of the applied
-// decisions in the order they were recorded, anchors computed again, and the inbox member. At
-// minor 3 it has the review-reason table; at minor 2 it has none.
+// mirrorContent builds the content of a minor from 2: base, plus the effect of the applied decisions
+// in the order they were recorded, anchors computed again, and the inbox member. A later table that
+// base lacks is empty, and a table above the minor is left out.
 func (p *Phone) mirrorContent(base []byte, paired map[string]bool, minor int) ([]byte, error) {
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(base, &top); err != nil {
@@ -272,17 +288,12 @@ func (p *Phone) mirrorContent(base []byte, paired map[string]bool, minor int) ([
 	if err := json.Unmarshal(top["tables"], &t); err != nil || t == nil {
 		return nil, errors.New("phonesim: mirror content has no tables")
 	}
-	for _, name := range []string{"receipts", "receipt_lines", "receipt_product_memories"} {
-		if _, ok := t[name]; !ok {
-			t[name] = json.RawMessage(`[]`)
+	for _, table := range mirrorschema.Tables() {
+		if table.Since > minor {
+			delete(t, table.Name)
+		} else if _, ok := t[table.Name]; !ok && table.Since > 0 {
+			t[table.Name] = json.RawMessage(`[]`)
 		}
-	}
-	if minor >= 3 {
-		if _, ok := t[mirrorschema.TableReviewReasons]; !ok {
-			t[mirrorschema.TableReviewReasons] = json.RawMessage(`[]`)
-		}
-	} else {
-		delete(t, mirrorschema.TableReviewReasons)
 	}
 	now := p.config.now()
 	transactionIDs := map[string]string{}

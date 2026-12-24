@@ -43,8 +43,16 @@ func TestContentOf(t *testing.T) {
 	if raw, minor, err := contentOf(content); err != nil || minor != 1 || !bytes.Equal(raw, content) {
 		t.Fatalf("raw 1.1: minor %d, %v", minor, err)
 	}
-	if _, minor, err := contentOf([]byte(`{"tables":{"payees":[]}}`)); err != nil || minor != 0 {
-		t.Fatalf("raw 1.0: minor %d, %v", minor, err)
+	for raw, want := range map[string]int{
+		`{"tables":{"payees":[]}}`:                                             0,
+		`{"tables":{"payees":[],"receipts":[]},"inbox":{}}`:                    2,
+		`{"tables":{"transaction_review_reasons":[]},"inbox":{}}`:              3,
+		`{"tables":{"transaction_reporting_dates":[]},"inbox":{}}`:             4,
+		`{"tables":{"products":[],"product_texts":[],"payees":[]},"inbox":{}}`: 5,
+	} {
+		if _, minor, err := contentOf([]byte(raw)); err != nil || minor != want {
+			t.Fatalf("raw %s: minor %d, want %d, %v", raw, minor, want, err)
+		}
 	}
 	for _, bad := range []string{`[]`, `nope`, `{"content":{}}`} {
 		if _, _, err := contentOf([]byte(bad)); err == nil {

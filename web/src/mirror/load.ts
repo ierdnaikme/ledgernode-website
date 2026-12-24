@@ -15,6 +15,9 @@ export interface LoadTarget {
   load(statements: readonly LoadStatement[]): Promise<unknown>;
 }
 
+/** The tables of schema 1.5. `receipt_line_quantities` references `receipt_lines` (1.1). */
+const productTables: readonly string[] = tables.filter((table) => table.since === 5).map((table) => table.name);
+
 export interface LoadResult {
   readonly rowCounts: Readonly<Record<string, number>>;
   readonly sqliteLoadMs: number;
@@ -33,13 +36,10 @@ function tablesOf(content: MirrorContent): string[] {
 export async function loadMirror(target: LoadTarget, content: MirrorContent): Promise<LoadResult> {
   const start = performance.now();
   const order = tablesOf(content);
-  // Always create `transaction_reporting_dates` (empty under 1.0–1.3) so report queries can
-  // LEFT JOIN it unconditionally without branching on mirror minor.
-  await target.load(
-    schemaDdl
-      .filter((entry) => order.includes(entry.table) || entry.table === "transaction_reporting_dates")
-      .map((entry) => entry.sql),
-  );
+  // Tables that queries LEFT JOIN without branching on the mirror minor are always created, and are
+  // empty for older content: the reporting dates, and the product tables where there are receipts.
+  const joined = ["transaction_reporting_dates", ...("receipt_lines" in content.tables ? productTables : [])];
+  await target.load(schemaDdl.filter((entry) => order.includes(entry.table) || joined.includes(entry.table)).map((entry) => entry.sql));
 
   const rowCounts: Record<string, number> = {};
   const inserts = order.map((name): LoadStatement => {

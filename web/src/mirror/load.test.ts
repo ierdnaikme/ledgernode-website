@@ -2,7 +2,9 @@ import mirror10 from "../../../spec/vectors/mirror-1.0.json";
 import mirror11 from "../../../spec/vectors/mirror-1.1.json";
 import mirror12 from "../../../spec/vectors/mirror-1.2.json";
 import mirror13 from "../../../spec/vectors/mirror-1.3.json";
+import mirror15 from "../../../spec/vectors/mirror-1.5.json";
 import rejections13 from "../../../spec/vectors/mirror-rejections-1.3.json";
+import rejections15 from "../../../spec/vectors/mirror-rejections-1.5.json";
 import rejections from "../../../spec/vectors/mirror-rejections-v1.json";
 import { describe, expect, it } from "../test/runner";
 import { SpecError } from "../spec/errors";
@@ -98,14 +100,44 @@ describe("mirror loader, schema 1.3", () => {
   }
 });
 
-describe("mirror loader, constraint failures of 1.3", () => {
-  const cases13 = rejections13.cases.filter((c) => c.expect.code === "mirror.constraint");
+describe("mirror loader, schema 1.5", () => {
+  const productTables = ["product_texts", "products", "receipt_line_quantities"];
 
-  it("has the seven cases", () => {
-    expect(cases13.length).toBe(7);
+  it("loads mirror-1.5.json with the expected row counts and matching anchors", async () => {
+    const content = await loaded(JSON.stringify(mirror15.content), 5, 5);
+    for (const [table, expected] of Object.entries(mirror15.row_counts)) {
+      expect(await count(table)).toBe(expected);
+    }
+    expect(await checkAnchors(db, content.anchors)).toEqual([]);
   });
 
-  for (const c of cases13) {
+  it("creates the product tables, empty, for older content with receipts, and not without", async () => {
+    await loaded(JSON.stringify(mirror11.content), 1);
+    for (const table of productTables) {
+      expect(await count(table)).toBe(0);
+    }
+    await loaded(JSON.stringify(mirror10.content), 0);
+    const names = await tableNames();
+    expect(names.includes("transaction_reporting_dates")).toBe(true);
+    expect(productTables.some((table) => names.includes(table))).toBe(false);
+  });
+
+  for (const c of rejections15.cases.filter((c) => c.expect.ok)) {
+    it(`${c.name} loads`, async () => {
+      const content = await loaded(JSON.stringify(c.content), c.header_minor, c.reader_minor);
+      expect(await count("receipt_lines")).toBe(content.tables.receipt_lines!.length);
+    });
+  }
+});
+
+describe("mirror loader, constraint failures of 1.3 and 1.5", () => {
+  const listed = [...rejections13.cases, ...rejections15.cases].filter((c) => c.expect.code === "mirror.constraint");
+
+  it("has the 22 cases", () => {
+    expect(listed.length).toBe(22);
+  });
+
+  for (const c of listed) {
     it(`${c.name} is mirror.constraint at ${c.expect.table} row ${c.expect.row}`, async () => {
       const content = parseMirror(JSON.stringify(c.content), c.header_minor, c.reader_minor);
       await db.reset();

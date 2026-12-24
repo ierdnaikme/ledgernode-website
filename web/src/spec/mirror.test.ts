@@ -3,6 +3,8 @@ import mirror10 from "../../../spec/vectors/mirror-1.0.json";
 import mirror11 from "../../../spec/vectors/mirror-1.1.json";
 import mirror12 from "../../../spec/vectors/mirror-1.2.json";
 import mirror13 from "../../../spec/vectors/mirror-1.3.json";
+import mirror15 from "../../../spec/vectors/mirror-1.5.json";
+import rejections15 from "../../../spec/vectors/mirror-rejections-1.5.json";
 import rejections13 from "../../../spec/vectors/mirror-rejections-1.3.json";
 import rejections12 from "../../../spec/vectors/mirror-rejections-1.2.json";
 import rejections from "../../../spec/vectors/mirror-rejections-v1.json";
@@ -144,13 +146,14 @@ describe("mirror fixtures", () => {
 });
 
 describe("mirror tables", () => {
-  it("holds nine 1.0 tables and fourteen in all", () => {
-    expect(supportedMinor).toBe(4);
+  it("holds nine 1.0 tables and seventeen in all", () => {
+    expect(supportedMinor).toBe(5);
     expect(tablesFor(0).length).toBe(9);
     expect(tablesFor(1).length).toBe(12);
     expect(tablesFor(2).length).toBe(12); // 1.2 adds a member, not a table
     expect(tablesFor(3).length).toBe(13); // 1.3 adds transaction_review_reasons
     expect(tablesFor(4).length).toBe(14); // 1.4 adds transaction_reporting_dates
+    expect(tablesFor(5).length).toBe(17); // 1.5 adds the product tables
   });
 });
 
@@ -203,34 +206,37 @@ describe("mirror-1.2.json", () => {
     expect(codeOf(() => parseMirror(JSON.stringify(mirror11.content), 2, 2))).toBe("mirror.malformed");
   });
 
-  it("loads 1.0, 1.1, 1.2 and 1.3 for the same reader", () => {
-    for (const [file, minor] of [[mirror10, 0], [mirror11, 1], [mirror12, 2], [mirror13, 3]] as const) {
+  it("loads 1.0, 1.1, 1.2, 1.3 and 1.5 for the same reader", () => {
+    for (const [file, minor] of [[mirror10, 0], [mirror11, 1], [mirror12, 2], [mirror13, 3], [mirror15, 5]] as const) {
       const content = parseMirror(JSON.stringify(file.content), minor, supportedMinor);
       expect(content.inbox === null).toBe(minor < 2);
     }
   });
 });
 
-describe("mirror-rejections-1.3 cases", () => {
-  const cases13 = rejections13.cases as RejectionCase[];
-
-  it("holds the shape, constraint and minor-rule cases", () => {
-    expect(cases13.length >= 27).toBe(true);
-  });
-
-  for (const c of cases13) {
-    it(c.name, () => {
-      if (c.expect.ok) {
-        expect(counts(textOf(c), c)).toEqual(c.expect.row_counts);
-      } else if (c.expect.code === "mirror.constraint") {
-        // Only the DDL sees these: mirror/load.test.ts loads each one. The shape check accepts them.
-        expect(codeOf(() => parseMirror(textOf(c), c.header_minor, c.reader_minor))).toBe(undefined);
-      } else {
-        expect(codeOf(() => parseMirror(textOf(c), c.header_minor, c.reader_minor))).toBe(c.expect.code);
-      }
+for (const [file, listed, atLeast] of [
+  ["mirror-rejections-1.3", rejections13.cases, 27],
+  ["mirror-rejections-1.5", rejections15.cases, 40],
+] as const) {
+  describe(`${file} cases`, () => {
+    it("holds the shape, constraint and minor-rule cases", () => {
+      expect(listed.length >= atLeast).toBe(true);
     });
-  }
-});
+
+    for (const c of listed as RejectionCase[]) {
+      it(c.name, () => {
+        if (c.expect.ok) {
+          expect(counts(textOf(c), c)).toEqual(c.expect.row_counts);
+        } else if (c.expect.code === "mirror.constraint") {
+          // Only the DDL sees these: mirror/load.test.ts loads each one. The shape check accepts them.
+          expect(codeOf(() => parseMirror(textOf(c), c.header_minor, c.reader_minor))).toBe(undefined);
+        } else {
+          expect(codeOf(() => parseMirror(textOf(c), c.header_minor, c.reader_minor))).toBe(c.expect.code);
+        }
+      });
+    }
+  });
+}
 
 describe("mirror-1.3.json", () => {
   const text = JSON.stringify(mirror13.content);
@@ -252,5 +258,25 @@ describe("mirror-1.3.json", () => {
     const newer = parseMirror(JSON.stringify(mirror12.content), 2, 3);
     expect("transaction_review_reasons" in newer.tables).toBe(false);
     expect(codeOf(() => parseMirror(JSON.stringify(mirror12.content), 3, 3))).toBe("mirror.malformed");
+  });
+});
+
+describe("mirror-1.5.json", () => {
+  const text = JSON.stringify(mirror15.content);
+
+  it("loads for a 1.5 reader with the product tables", () => {
+    const content = parseMirror(text, 5);
+    expect(Object.keys(content.tables).length).toBe(17);
+    for (const [table, count] of Object.entries(mirror15.row_counts)) {
+      expect(content.tables[table]!.length).toBe(count);
+    }
+  });
+
+  it("is read without them by a 1.4 reader, and 1.3 content has none for a 1.5 reader", () => {
+    const old = parseMirror(text, 5, 4);
+    expect(Object.keys(old.tables).length).toBe(14);
+    expect("products" in old.tables).toBe(false);
+    expect("products" in parseMirror(JSON.stringify(mirror13.content), 3).tables).toBe(false);
+    expect(codeOf(() => parseMirror(text, 4))).toBe("mirror.malformed");
   });
 });

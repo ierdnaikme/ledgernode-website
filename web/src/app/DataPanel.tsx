@@ -159,6 +159,9 @@ const groupDefs: readonly {
       { name: "receipts", label: "data.table.receipts" },
       { name: "receipt_lines", label: "data.table.receipt_lines" },
       { name: "receipt_product_memories", label: "data.table.receipt_product_memories" },
+      { name: "products", label: "data.table.products" },
+      { name: "product_texts", label: "data.table.product_texts" },
+      { name: "receipt_line_quantities", label: "data.table.receipt_line_quantities" },
     ],
   },
   {
@@ -282,7 +285,7 @@ function FingerprintRow(props: { readonly id: string; readonly buttonId: string;
 
 /** What a schema minor adds, in words: "review reasons and reporting dates included" (P11). */
 export function formatAdditions(minor: number): string {
-  const added: MessageKey[] = ["data.format.receipts", "data.format.inbox", "data.format.reviewReasons", "data.format.reportingDates"];
+  const added: MessageKey[] = ["data.format.receipts", "data.format.inbox", "data.format.reviewReasons", "data.format.reportingDates", "data.format.products"];
   const parts = added.slice(0, Math.max(0, minor)).map((key) => t(key));
   if (parts.length === 0) {
     return "";

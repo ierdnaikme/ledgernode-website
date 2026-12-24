@@ -222,7 +222,7 @@ func applyDelete(t tables, id string) error {
 	}
 	for _, receipt := range receipts {
 		if receipt.TransactionID == id {
-			if err := remove(t, "receipt_lines", func(l ledgerfixture.ReceiptLine) bool { return l.ReceiptID == receipt.ID }); err != nil {
+			if err := deleteLines(t, receipt.ID); err != nil {
 				return err
 			}
 		}
@@ -239,11 +239,38 @@ func applyDelete(t tables, id string) error {
 	if err := remove(t, "ledger_entries", func(e ledgerfixture.LedgerEntry) bool { return e.TransactionID == id }); err != nil {
 		return err
 	}
-	if _, ok := t[mirrorschema.TableReviewReasons]; !ok {
+	if err := removeIfShipped(t, mirrorschema.TableReportingDates, func(d ledgerfixture.TransactionReportingDate) bool { return d.TransactionID == id }); err != nil {
+		return err
+	}
+
+	return removeIfShipped(t, mirrorschema.TableReviewReasons, func(r ledgerfixture.TransactionReviewReason) bool { return r.TransactionID == id })
+}
+
+// deleteLines removes a receipt's lines and their quantities. The products and texts stay: a reader
+// does not ask that a shipped line leads to them.
+func deleteLines(t tables, receiptID string) error {
+	lines, err := read[ledgerfixture.ReceiptLine](t, "receipt_lines")
+	if err != nil {
+		return err
+	}
+	gone := map[string]bool{}
+	for _, line := range lines {
+		gone[line.ID] = line.ReceiptID == receiptID
+	}
+	if err := removeIfShipped(t, mirrorschema.TableLineQuantities, func(q ledgerfixture.ReceiptLineQuantity) bool { return gone[q.ReceiptLineID] }); err != nil {
+		return err
+	}
+
+	return remove(t, "receipt_lines", func(l ledgerfixture.ReceiptLine) bool { return gone[l.ID] })
+}
+
+// removeIfShipped is remove for a table that the snapshot's minor may not have.
+func removeIfShipped[T any](t tables, name string, drop func(T) bool) error {
+	if _, ok := t[name]; !ok {
 		return nil
 	}
 
-	return remove(t, mirrorschema.TableReviewReasons, func(r ledgerfixture.TransactionReviewReason) bool { return r.TransactionID == id })
+	return remove(t, name, drop)
 }
 
 // applyReview dismisses the listed reasons that are still active, and advances the revision when

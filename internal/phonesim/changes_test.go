@@ -288,3 +288,48 @@ func TestPhase2PhoneKeepsOldShape(t *testing.T) {
 		t.Error("a create was recorded as conflicted")
 	}
 }
+
+// A base with the product tables is published at 1.5. Deleting the transaction of its receipt also
+// removes its reporting date and the quantities of its lines, so that the snapshot still loads.
+func TestDeletingAReceiptWithQuantities(t *testing.T) {
+	ctx := t.Context()
+	s := newServer(t)
+	phone, err := phonesim.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := phone.Claim(ctx, s.claimQR(t)); err != nil {
+		t.Fatal(err)
+	}
+	a := newInboxBrowser(t, s, phone, "A")
+	content, counts := readVector(t, "mirror-1.5.json")
+	if counts[mirrorschema.TableLineQuantities] == 0 || counts[mirrorschema.TableReportingDates] == 0 {
+		t.Fatal("the base has no quantity or no reporting date")
+	}
+	snapshot := func(envelope []byte) *mirrorschema.Content {
+		opened, err := a.open(t, phone, envelope)
+		if err != nil || opened.Header.SchemaMinor != 5 {
+			t.Fatalf("1.5 snapshot: %v", err)
+		}
+
+		return opened.Mirror
+	}
+	_, envelope, err := phone.PublishInbox(ctx, content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receipt := rowsOf[ledgerfixture.Receipt](t, snapshot(envelope), "receipts")[0]
+	a.postPlain(t, itemDelete, proposal.MarshalDelete(proposal.Delete{TransactionID: receipt.TransactionID}))
+	if _, envelope, err = phone.Decide(ctx, content, []phonesim.Result{{ItemID: itemDelete, Outcome: phonesim.OutcomeApplied}}); err != nil {
+		t.Fatal(err)
+	}
+	after := snapshot(envelope)
+	for _, table := range []string{"receipts", "receipt_lines", mirrorschema.TableLineQuantities, mirrorschema.TableReportingDates} {
+		if len(after.Tables[table]) != 0 {
+			t.Errorf("%s: %d rows left", table, len(after.Tables[table]))
+		}
+	}
+	if len(after.Tables[mirrorschema.TableProducts]) != counts[mirrorschema.TableProducts] {
+		t.Error("the products changed")
+	}
+}

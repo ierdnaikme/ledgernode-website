@@ -7,7 +7,7 @@ import { SpecError } from "./errors";
 import { JsonSyntaxError, type JsonObject, type JsonValue, decodeUtf8, hasExactly, isObject, parseJson } from "./json";
 
 /** The highest mirror schema minor this reader reads. */
-export const supportedMinor = 4;
+export const supportedMinor = 5;
 
 export interface Column {
   name: string;

@@ -11,7 +11,7 @@ import (
 )
 
 // SupportedMinor is the highest mirror schema minor this package reads.
-const SupportedMinor = 4
+const SupportedMinor = 5
 
 // Column is a frozen column.
 type Column struct {
@@ -81,6 +81,18 @@ func TableByName(name string) (Table, bool) {
 	t, ok := loadSchema().byName[name]
 
 	return t, ok
+}
+
+// MinorWith returns the lowest minor whose tables include every known table that has names.
+func MinorWith(has func(table string) bool) int {
+	minor := 0
+	for _, t := range Tables() {
+		if has(t.Name) {
+			minor = max(minor, t.Since)
+		}
+	}
+
+	return minor
 }
 
 // TablesFor returns the tables defined up to and including a minor.

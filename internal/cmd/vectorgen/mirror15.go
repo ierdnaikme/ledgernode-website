@@ -9,28 +9,6 @@ import (
 	"github.com/ierdnaikme/ledgernode-website/internal/mirrorschema"
 )
 
-type reportingDate struct {
-	TransactionID string `json:"transaction_id"`
-	ReportingDate string `json:"reporting_date"`
-}
-
-type product struct {
-	ID         string  `json:"id"`
-	Name       string  `json:"name"`
-	CommonName *string `json:"common_name"`
-}
-
-type productText struct {
-	NormalizedKey string `json:"normalized_key"`
-	ProductID     string `json:"product_id"`
-}
-
-type lineQuantity struct {
-	ReceiptLineID string `json:"receipt_line_id"`
-	Amount        int64  `json:"amount"`
-	Unit          string `json:"unit"`
-}
-
 // addTables returns content with more tables. Everything else stays as it is.
 func addTables(content []byte, added map[string]any) ([]byte, error) {
 	var top, tables map[string]json.RawMessage
@@ -73,18 +51,18 @@ func buildMirror15(m *mirrors) (*mirrorFile, error) {
 		lines[l.NormalizedKey] = l.ID
 	}
 	milk, bread := mid("product", "milk"), mid("product", "bread")
-	products := []product{
+	products := []ledgerfixture.Product{
 		{ID: milk, Name: "Organic milk", CommonName: ptr("Milk")},
 		{ID: bread, Name: "Boulangerie Éloi Whole-grain bread"},
 	}
-	sortBy(products, func(r product) string { return r.ID })
-	texts := []productText{{"bio milk 1l", milk}, {"whole grain bread", bread}}
-	quantities := []lineQuantity{
-		{lines["bio milk 1l"], 2000, mirrorschema.UnitMilliliters},
-		{lines["whole grain bread"], 750, mirrorschema.UnitGrams},
+	sortBy(products, func(r ledgerfixture.Product) string { return r.ID })
+	texts := []ledgerfixture.ProductText{{NormalizedKey: "bio milk 1l", ProductID: milk}, {NormalizedKey: "whole grain bread", ProductID: bread}}
+	quantities := []ledgerfixture.ReceiptLineQuantity{
+		{ReceiptLineID: lines["bio milk 1l"], Amount: 2000, Unit: mirrorschema.UnitMilliliters},
+		{ReceiptLineID: lines["whole grain bread"], Amount: 750, Unit: mirrorschema.UnitGrams},
 	}
-	sortBy(quantities, func(r lineQuantity) string { return r.ReceiptLineID })
-	dates := []reportingDate{{doc.Tables.Receipts[0].TransactionID, "2026-10-01"}}
+	sortBy(quantities, func(r ledgerfixture.ReceiptLineQuantity) string { return r.ReceiptLineID })
+	dates := []ledgerfixture.TransactionReportingDate{{TransactionID: doc.Tables.Receipts[0].TransactionID, ReportingDate: "2026-10-01"}}
 	content, err := addTables(m.v13.bytes, map[string]any{
 		mirrorschema.TableReportingDates: dates, mirrorschema.TableProducts: products,
 		mirrorschema.TableProductTexts: texts, mirrorschema.TableLineQuantities: quantities,
@@ -141,10 +119,15 @@ func smallBase15() (map[string]any, map[string]int, error) {
 		"receipt_lines": []ledgerfixture.ReceiptLine{
 			line(0, "blue water 6x1.5l", 390, "drinks"), line(1, `blue water "m"`, 60, "drinks"), line(2, "scarf", 550, "clothing"),
 		},
-		mirrorschema.TableReportingDates: []reportingDate{{tx.ID, "2026-10-31"}},
-		mirrorschema.TableProducts:       []product{{"PRODUCT-0", "Blue Water", ptr("Water")}, {"PRODUCT-1", "Scarf", nil}},
-		mirrorschema.TableProductTexts:   []productText{{`blue water "m"`, "PRODUCT-0"}, {"blue water 6x1.5l", "PRODUCT-0"}, {"scarf", "PRODUCT-1"}},
-		mirrorschema.TableLineQuantities: []lineQuantity{{lineIDs[0], 9000, mirrorschema.UnitMilliliters}, {lineIDs[2], 1, mirrorschema.UnitPieces}},
+		mirrorschema.TableReportingDates: []ledgerfixture.TransactionReportingDate{{TransactionID: tx.ID, ReportingDate: "2026-10-31"}},
+		mirrorschema.TableProducts:       []ledgerfixture.Product{{ID: "PRODUCT-0", Name: "Blue Water", CommonName: ptr("Water")}, {ID: "PRODUCT-1", Name: "Scarf"}},
+		mirrorschema.TableProductTexts: []ledgerfixture.ProductText{
+			{NormalizedKey: `blue water "m"`, ProductID: "PRODUCT-0"}, {NormalizedKey: "blue water 6x1.5l", ProductID: "PRODUCT-0"},
+			{NormalizedKey: "scarf", ProductID: "PRODUCT-1"},
+		},
+		mirrorschema.TableLineQuantities: []ledgerfixture.ReceiptLineQuantity{
+			{ReceiptLineID: lineIDs[0], Amount: 9000, Unit: mirrorschema.UnitMilliliters}, {ReceiptLineID: lineIDs[2], Amount: 1, Unit: mirrorschema.UnitPieces},
+		},
 	}
 	if b, err = addTables(b, added); err != nil {
 		return nil, nil, err

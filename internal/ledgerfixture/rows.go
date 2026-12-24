@@ -226,3 +226,29 @@ type Ledger struct {
 	// one dismissed row and one row with a reason the app does not have (future_reason).
 	TransactionReviewReasons []TransactionReviewReason
 }
+
+// TransactionReportingDate is a row of transaction_reporting_dates (mirror schema 1.4).
+type TransactionReportingDate struct {
+	TransactionID string `json:"transaction_id"`
+	ReportingDate string `json:"reporting_date"`
+}
+
+// Product is a row of products (mirror schema 1.5), which the phone builds for the mirror.
+type Product struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	CommonName *string `json:"common_name"`
+}
+
+// ProductText is a row of product_texts (mirror schema 1.5).
+type ProductText struct {
+	NormalizedKey string `json:"normalized_key"`
+	ProductID     string `json:"product_id"`
+}
+
+// ReceiptLineQuantity is a row of receipt_line_quantities (mirror schema 1.5).
+type ReceiptLineQuantity struct {
+	ReceiptLineID string `json:"receipt_line_id"`
+	Amount        int64  `json:"amount"`
+	Unit          string `json:"unit"`
+}

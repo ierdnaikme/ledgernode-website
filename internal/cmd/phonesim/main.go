@@ -42,13 +42,13 @@ Usage (flags go before the arguments):
 
 claim reads the claim QR text the website shows (the origin is taken from it). publish takes either
 a raw mirror content file or a vector file such as spec/vectors/mirror-1.1.json, whose "content"
-member it uses; the minor defaults to the vector's, or to 1 if the content has a receipts table and
-0 otherwise. publish --inbox publishes at minor 3 with the decisions the state file holds, the
-review reasons and the four kinds in accepts; --phase2 publishes 1.2 with only transaction.create.v1
+member it uses; the minor defaults to the vector's, or to the lowest one that has the content's
+members and tables. publish --inbox publishes at minor 3, or at that of the content's tables if it is
+higher, with the decisions the state file holds and the four kinds in accepts; --phase2 publishes 1.2 with only transaction.create.v1
 instead, like a Phase 2 phone. inbox lists the waiting items, opened with the phone's inbox key: the
 item ID, the sending browser, and the proposal or the code that rejected the item. decide records a
-result for each named item (at least one flag is repeatable) and publishes the next snapshot at
-minor 3 (2 with --phase2) from the given mirror content, which is the same file every time: the state
+result for each named item (at least one flag is repeatable) and publishes the next snapshot at the
+minor of publish --inbox (2 with --phase2) from the given mirror content, which is the same file every time: the state
 file keeps the decisions, and an applied simple expense or income adds its rows, an applied update,
 deletion or review answer changes them, and the anchors are computed again. --conflicted records
 an update or a deletion as conflicted (nothing changes). --ack then
@@ -248,7 +248,7 @@ func runPair(ctx context.Context, arguments []string, stdout, stderr io.Writer) 
 // contentOf accepts a raw mirror content file or a vector file. A vector file is a JSON object
 // with a "content" member that is itself an object (spec/vectors/mirror-1.0.json and 1.1.json);
 // raw mirror content never has a top-level "content" member. The default minor is the vector's
-// mirror_schema_minor, or for raw content 1 when it has a receipts table and 0 otherwise.
+// mirror_schema_minor, or for raw content the lowest one that has its members and tables.
 func contentOf(data []byte) ([]byte, int, error) {
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(data, &top); err != nil {
@@ -269,11 +269,12 @@ func contentOf(data []byte) ([]byte, int, error) {
 		Tables map[string]json.RawMessage `json:"tables"`
 	}
 	_ = json.Unmarshal(data, &tables)
-	if _, ok := tables.Tables["receipts"]; ok {
-		return data, 1, nil
+	minor := mirrorschema.MinorWith(func(table string) bool { return tables.Tables[table] != nil })
+	if _, ok := top["inbox"]; ok {
+		minor = max(minor, 2)
 	}
 
-	return data, 0, nil
+	return data, minor, nil
 }
 
 func runPublish(ctx context.Context, arguments []string, stdout, stderr io.Writer) error {
@@ -283,7 +284,7 @@ func runPublish(ctx context.Context, arguments []string, stdout, stderr io.Write
 	flags, err := parse("publish", arguments, stderr, 1, func(f *flag.FlagSet) {
 		f.StringVar(&statePath, "state", "", "state file")
 		f.IntVar(&minor, "minor", -1, "mirror schema minor (default: see --help)")
-		f.BoolVar(&withInbox, "inbox", false, "publish at minor 2 with the inbox results the state file holds")
+		f.BoolVar(&withInbox, "inbox", false, "publish with the inbox results the state file holds")
 		f.BoolVar(&phase2, "phase2", false, "with --inbox, publish 1.2 with only transaction.create.v1")
 		f.StringVar(&out, "out", "", "also write the envelope to this file")
 	})
@@ -309,9 +310,8 @@ func runPublish(ctx context.Context, arguments []string, stdout, stderr io.Write
 	var envelope []byte
 	var publishErr error
 	if withInbox {
-		minor = 3
-		if phase2 {
-			minor = 2
+		if minor, err = phone.InboxMinor(content); err != nil {
+			return err
 		}
 		version, envelope, publishErr = phone.PublishInbox(ctx, content)
 	} else {
@@ -466,9 +466,9 @@ func runDecide(ctx context.Context, arguments []string, stdout, stderr io.Writer
 			return err
 		}
 	}
-	minor := 3
-	if phase2 {
-		minor = 2
+	minor, err := phone.InboxMinor(content)
+	if err != nil {
+		return err
 	}
 	_, _ = fmt.Fprintf(stdout, "published version %d (%d bytes, schema minor %d): %d applied, %d declined, %d invalid, %d conflicted\n",
 		version, len(envelope), minor, len(applied), len(declined), len(invalid), len(conflicted))
