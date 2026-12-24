@@ -26,7 +26,7 @@ func TestTablesEqualTheJSONSchema(t *testing.T) {
 		t.Fatal(err)
 	}
 	tables := Tables()
-	if len(tables) != 14 || len(s.Defs.Rows) != 14 {
+	if len(tables) != 17 || len(s.Defs.Rows) != 17 {
 		t.Fatalf("%d tables, schema has %d", len(tables), len(s.Defs.Rows))
 	}
 	for _, tb := range tables {

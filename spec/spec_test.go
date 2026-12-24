@@ -56,7 +56,7 @@ func section(t *testing.T, doc, heading string) string {
 	return rest[:end]
 }
 
-var columnRow = regexp.MustCompile("^\\| `([a-z_]+)` \\| (1\\.[0-4]) \\| `([a-z_]+)` \\| (TEXT|INTEGER) \\| (yes|no) \\|$")
+var columnRow = regexp.MustCompile("^\\| `([a-z_]+)` \\| (1\\.[0-5]) \\| `([a-z_]+)` \\| (TEXT|INTEGER) \\| (yes|no) \\|$")
 
 // mirrorTable parses the table in mirror.md section 4, in document order.
 func mirrorTable(t *testing.T) (map[string]*table, []string) {
@@ -82,8 +82,8 @@ func mirrorTable(t *testing.T) (map[string]*table, []string) {
 		}
 		tb.columns = append(tb.columns, column{m[3], m[4], m[5] == "yes"})
 	}
-	if len(tables) != 14 {
-		t.Fatalf("mirror.md lists %d tables, want 14", len(tables))
+	if len(tables) != 17 {
+		t.Fatalf("mirror.md lists %d tables, want 17", len(tables))
 	}
 
 	return tables, order
@@ -156,7 +156,7 @@ func TestSchemaEqualsMirrorTable(t *testing.T) {
 		}
 	}
 
-	// The 1.0, 1.1, 1.2, 1.3 and 1.4 top-level member and table sets.
+	// The 1.0, 1.1, 1.2, 1.3, 1.4 and 1.5 top-level member and table sets.
 	var content map[string]struct {
 		Required   []string `json:"required"`
 		Properties struct {
@@ -166,7 +166,7 @@ func TestSchemaEqualsMirrorTable(t *testing.T) {
 		} `json:"properties"`
 	}
 	contentDefs := map[string]json.RawMessage{}
-	for _, k := range []string{"content_1_0", "content_1_1", "content_1_2", "content_1_3", "content_1_4"} {
+	for _, k := range []string{"content_1_0", "content_1_1", "content_1_2", "content_1_3", "content_1_4", "content_1_5"} {
 		contentDefs[k] = raw.Defs[k]
 	}
 	b, _ := json.Marshal(contentDefs)
@@ -177,7 +177,7 @@ func TestSchemaEqualsMirrorTable(t *testing.T) {
 	topWithInbox := []string{"anchors", "base_currency", "inbox", "interface_language", "tables"}
 	minors := map[string]string{
 		"content_1_0": "1.0", "content_1_1": "1.1", "content_1_2": "1.2",
-		"content_1_3": "1.3", "content_1_4": "1.4",
+		"content_1_3": "1.3", "content_1_4": "1.4", "content_1_5": "1.5",
 	}
 	for key, minor := range minors {
 		wantTop := top
@@ -531,7 +531,9 @@ var phase2Vectors = map[string]string{
 
 // postPhase3Vectors are the SHA-256 of vector files added after Phase 3, frozen at their spec gate.
 var postPhase3Vectors = map[string]string{
-	"reports-payees-v1.json": "8992c3fc44bf3bf082b2b2b5effe1e8bdc857e4affdaf6b5aa51fbdc929231a1",
+	"reports-payees-v1.json":     "8992c3fc44bf3bf082b2b2b5effe1e8bdc857e4affdaf6b5aa51fbdc929231a1",
+	"mirror-1.5.json":            "f0445bc506a0372ddd62023ad45471fa2a70f9634bbea171379721550a59981e",
+	"mirror-rejections-1.5.json": "5444393d6059d51e633ec92951356e888ec2be02f580cf0021e8e6c5ecdf8516",
 }
 
 func TestPhase1VectorsAreByteIdentical(t *testing.T) {

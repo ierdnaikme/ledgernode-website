@@ -23,13 +23,13 @@ var MirrorSchemaJSON []byte
 // Column is one row of the frozen-columns table in mirror.md.
 type Column struct {
 	Table    string
-	Since    int // the minor that added the table: 0 for 1.0, 1 for 1.1, 3 for 1.3, 4 for 1.4
+	Since    int // the minor that added the table: 0 for 1.0, 1 for 1.1, 3 for 1.3, 4 for 1.4, 5 for 1.5
 	Name     string
 	Type     string // TEXT or INTEGER
 	Nullable bool
 }
 
-var columnRow = regexp.MustCompile("^\\| `([a-z_]+)` \\| 1\\.([0-4]) \\| `([a-z_]+)` \\| (TEXT|INTEGER) \\| (yes|no) \\|$")
+var columnRow = regexp.MustCompile("^\\| `([a-z_]+)` \\| 1\\.([0-5]) \\| `([a-z_]+)` \\| (TEXT|INTEGER) \\| (yes|no) \\|$")
 
 // section returns the text under a "## " heading, up to the next "## " heading.
 func section(doc, heading string) (string, error) {

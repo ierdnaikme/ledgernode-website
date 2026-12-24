@@ -16,7 +16,7 @@ and MAY are normative.
 - [`envelope.md`](envelope.md): mirror envelope v1. The byte layout, the canonical header, the key
   wrap, the content, the signature and the validation order;
 - [`mirror.md`](mirror.md) and [`mirror-schema-v1.json`](mirror-schema-v1.json): mirror content
-  schema 1.0 through 1.4;
+  schema 1.0 through 1.5;
 - [`inbox.md`](inbox.md): inbox v1. The item format, proposals for creating, updating, deleting and
   reviewing transactions, file imports and encrypted file bodies, currency exponents, the phone's
   ledger checks and the delivery rules;
@@ -35,7 +35,7 @@ every member name, domain string and error code that document uses.
 |---|---|---|
 | web-pair | `v` = 1, `protocol` = `ln-web-claim` / `ln-web-pair` | Any incompatible change needs a new `v` and new protocol strings. Readers reject unknown values. There is no negotiation. |
 | Envelope | magic `LNWEBMV1`, header `v` = 1, `protocol` = `ln-web-mirror` | Any incompatible change needs a new magic and a new `v`. |
-| Mirror schema | `mirror_schema_major` = 1, `mirror_schema_minor` 0 to 4 | Minor versions only add top-level members and tables, under the minor rule in `mirror.md`. Anything else is a new major version and a new envelope version. |
+| Mirror schema | `mirror_schema_major` = 1, `mirror_schema_minor` 0 to 5 | Minor versions only add top-level members and tables, under the minor rule in `mirror.md`. Anything else is a new major version and a new envelope version. |
 | Inbox item | magic `LNWEBIV1`, header `v` = 1, `protocol` = `ln-web-inbox` | Any incompatible change needs a new magic and a new `v`. A new proposal kind is a new `kind` and `v` inside the content, and a new entry in `inbox.accepts`. |
 | File body | magic `LNWEBFV1`, the `file.import` proposal's `v` = 1 | Any incompatible change needs a new magic, a new domain string and a new `v` of `file.import`. |
 | API | the `/v1/` path prefix | An incompatible change moves routes to `/v2/`. Error codes are a closed set. |
@@ -98,3 +98,4 @@ implementations:
 36. **Lone surrogates.** Go's JSON tokenizer turns a lone surrogate escape (`\ud800`) into U+FFFD where `JSON.parse` keeps it. No field of these specs can hold one (every protocol field has a fixed ASCII alphabet), but mirror TEXT values could. The spec does not forbid it.
 37. **Envelope reasons in API errors.** `invalid_envelope`'s `reason` is one of the seven codes of validation steps 1 to 5, because the server runs no later step. `api-errors-v1.json` lists them.
 38. **Recipient order in vector expectations.** A vector's `recipient_device_ids` is in header order (sorted by the base64url text of the key IDs), not in the order of the browser names, so a reader compares the list as it is.
+39. **Names and quantities come from the phone.** The mirror carries a product's finished name and a line's total quantity, not the parts the phone made them from (brand, pack size, printed count). The rules for both live in one place, and a reader cannot come to another result.

@@ -382,6 +382,32 @@ CREATE TABLE transaction_reporting_dates (
 ) STRICT;
 `;
 
+/** `products` (schema 1.5). Source: spec/mirror.md section 5. */
+export const productsDdl = `
+CREATE TABLE products (
+    id TEXT PRIMARY KEY NOT NULL CHECK (length(id) > 0),
+    name TEXT NOT NULL CHECK (length(name) > 0),
+    common_name TEXT CHECK (common_name IS NULL OR length(common_name) > 0)
+) STRICT;
+`;
+
+/** `product_texts` (schema 1.5). Source: spec/mirror.md section 5. */
+export const productTextsDdl = `
+CREATE TABLE product_texts (
+    normalized_key TEXT PRIMARY KEY NOT NULL CHECK (length(normalized_key) > 0),
+    product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE
+) STRICT;
+`;
+
+/** `receipt_line_quantities` (schema 1.5). Source: spec/mirror.md section 5. */
+export const receiptLineQuantitiesDdl = `
+CREATE TABLE receipt_line_quantities (
+    receipt_line_id TEXT PRIMARY KEY NOT NULL REFERENCES receipt_lines(id) ON DELETE CASCADE,
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    unit TEXT NOT NULL CHECK (unit IN ('ml', 'g', 'piece'))
+) STRICT;
+`;
+
 /** The DDL in creation order: parents before the tables that reference them. */
 export const schemaDdl: readonly { readonly table: string; readonly sql: string }[] = [
   { table: "user_accounts", sql: userAccountsDdl },
@@ -398,4 +424,7 @@ export const schemaDdl: readonly { readonly table: string; readonly sql: string 
   { table: "receipt_product_memories", sql: receiptProductMemoriesDdl },
   { table: "transaction_review_reasons", sql: transactionReviewReasonsDdl },
   { table: "transaction_reporting_dates", sql: transactionReportingDatesDdl },
+  { table: "products", sql: productsDdl },
+  { table: "product_texts", sql: productTextsDdl },
+  { table: "receipt_line_quantities", sql: receiptLineQuantitiesDdl },
 ];

@@ -352,3 +352,62 @@ func TestMirror13IsMirror12PlusReviewReasons(t *testing.T) {
 		t.Errorf("minor-2 reader: %v", err)
 	}
 }
+
+// The 1.5 cases: the reporting dates of 1.4, the product tables and the minor rule around them.
+func TestMirror15RejectionVectors(t *testing.T) {
+	codes := checkRejectionFile(t, "mirror-rejections-1.5.json", 40)
+	if codes[CodeMalformed] < 13 || codes[CodeConstraint] < 15 {
+		t.Errorf("codes covered: %v", codes)
+	}
+}
+
+// mirror-1.5.json has everything of mirror-1.3.json, plus the reporting dates and the product tables.
+func TestMirror15IsMirror13PlusTheNewTables(t *testing.T) {
+	var v13, v15 mirrorVector
+	loadVector(t, "mirror-1.3.json", &v13)
+	loadVector(t, "mirror-1.5.json", &v15)
+	c, err := Parse(v15.Content, v15.Minor, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Load(c); err != nil {
+		t.Fatal(err)
+	}
+	if m := CompareAnchors(c.Anchors, ComputeAnchors(c)); len(m) != 0 {
+		t.Errorf("anchors %v", m)
+	}
+	checkRowOrder(t, "mirror-1.5.json", c)
+	old, err := Parse(v13.Content, 3, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, rows := range old.Tables {
+		if !reflect.DeepEqual(rows, c.Tables[name]) {
+			t.Errorf("table %s differs between 1.3 and 1.5", name)
+		}
+	}
+	if !reflect.DeepEqual(old.Anchors, c.Anchors) || !reflect.DeepEqual(old.Inbox, c.Inbox) {
+		t.Error("the anchors or the inbox differ between 1.3 and 1.5")
+	}
+	counts := map[string]int{}
+	for name, rows := range c.Tables {
+		counts[name] = len(rows)
+	}
+	if len(counts) != 17 || !reflect.DeepEqual(counts, v15.RowCounts) {
+		t.Errorf("counts %v, file says %v", counts, v15.RowCounts)
+	}
+	// Every shipped text is on a line, every product has a text, and one line has neither.
+	products, printed := map[any]bool{}, map[any]bool{}
+	for _, r := range c.Tables["receipt_lines"] {
+		printed[r[4]] = true
+	}
+	for _, r := range c.Tables[TableProductTexts] {
+		products[r[1]] = true
+		if !printed[r[0]] {
+			t.Errorf("no line prints %v", r[0])
+		}
+	}
+	if len(products) != len(c.Tables[TableProducts]) || len(c.Tables[TableProductTexts]) >= len(printed) {
+		t.Errorf("%d products with a text of %d, %d texts", len(products), len(c.Tables[TableProducts]), len(printed))
+	}
+}

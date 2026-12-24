@@ -25,6 +25,8 @@ Never change a vector to make an implementation pass.
 | `proposal-changes-v1.json` | Proposal cases for `transaction.update`, `transaction.delete` and `transaction.review`: valid proposals and rejections for each structural reason, including the order of reasons and the unsupported-pair cases of `inbox.md` 6.1. |
 | `mirror-1.3.json` | Mirror content, schema 1.3: the tables and anchors of `mirror-1.2.json`, plus `transaction_review_reasons` and an inbox that lists four kinds. |
 | `mirror-rejections-1.3.json` | Review-table rejections and the minor rule around schema 1.3. |
+| `mirror-1.5.json` | Mirror content, schema 1.5: `mirror-1.3.json` plus `transaction_reporting_dates` and the three product tables. There is no file for 1.4. |
+| `mirror-rejections-1.5.json` | Reporting-date and product-table rejections and the minor rule around schema 1.5. |
 | `file-v1.json` | File drop: sealed file bodies with every intermediate value, one body rejection or more per check of `inbox.md` 7.3, and `file.import` proposal cases. |
 | `reports-v1.json` | Hand-written report cases, run against `mirror-1.1.json`. The generator leaves it alone. |
 | `reports-payees-v1.json` | Hand-written payee and year-over-year report cases, run against `mirror-1.1.json` (and 1.0, 1.2, 1.3). The generator leaves it alone. |
@@ -187,6 +189,17 @@ These three files cover update, delete and review proposals along with schema 1.
   and a duplicate key. The last cases are the minor rule: a 1.3 document read by 1.2 and 1.1 readers (the
   table is ignored, even a broken one), a 1.2 document read by a 1.3 reader, a review table in a 1.2
   document (rejected) and a higher minor read by a 1.3 reader.
+
+## Schema 1.5 files
+
+- `mirror-1.5.json`: like `mirror-1.3.json`, with `mirror_schema_minor` 5. Its other tables, its anchors
+  and its inbox are those of `mirror-1.3.json`. One reporting date moves the transaction of the only
+  receipt to another month, so the report cases do not run on it. The receipt's lines cover a product
+  with a common name, a product without one, a line without a product, two units and a line whose
+  quantity is not known.
+- `mirror-rejections-1.5.json`: the format of `mirror-rejections-v1.json`, over the small base of the 1.3
+  cases with one receipt, a reporting date and the product tables. It covers the shape and the checks
+  of the 1.4 and 1.5 tables, and the minor rule around 1.5.
 
 ## File-import vectors (`file-v1.json`)
 
@@ -434,7 +447,7 @@ together with any versioned specification change.
 
 - `internal/webpair`: `claim-v1.json`, `pair-v1.json`.
 - `internal/mirrorenv`: `keys.json`, `hpke-v1.json` (opened with `crypto/hpke`), `envelope-v1.json`.
-- `internal/mirrorschema`: `mirror-1.0.json`, `mirror-1.1.json`, `mirror-1.2.json`, `mirror-1.3.json`, `mirror-rejections-v1.json`, `mirror-rejections-1.2.json`, `mirror-rejections-1.3.json`.
+- `internal/mirrorschema`: `mirror-1.0.json`, `mirror-1.1.json`, `mirror-1.2.json`, `mirror-1.3.json`, `mirror-rejections-v1.json`, `mirror-rejections-1.2.json`, `mirror-rejections-1.3.json`, `mirror-1.5.json`, `mirror-rejections-1.5.json`.
 - `internal/inboxenv`: `inbox-v1.json` (all seven steps, with `internal/proposal` for step 7; and the server's steps 1 to 5), with `keys.json`.
 - `internal/proposal`: `proposal-v1.json`, `proposal-changes-v1.json`, `currency-exponents-v1.json`, and the `proposal_cases` of `file-v1.json`.
 - `internal/fileblob`: the `bodies` and `body_rejections` of `file-v1.json`, with `internal/proposal` to decode each `proposal`.

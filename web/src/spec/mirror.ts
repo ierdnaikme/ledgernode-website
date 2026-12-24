@@ -135,6 +135,27 @@ const tableSources = [
       transaction_id reporting_date
     `,
   },
+  {
+    name: "products",
+    since: 5,
+    columns: `
+      id name common_name?
+    `,
+  },
+  {
+    name: "product_texts",
+    since: 5,
+    columns: `
+      normalized_key product_id
+    `,
+  },
+  {
+    name: "receipt_line_quantities",
+    since: 5,
+    columns: `
+      receipt_line_id amount:int unit
+    `,
+  },
 ] as const;
 
 function parseColumn(token: string): Column {

@@ -26,8 +26,8 @@ func TestGenerationIsDeterministicAndCommitted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 18 {
-		t.Errorf("%d files generated, want 18", len(entries))
+	if len(entries) != 20 {
+		t.Errorf("%d files generated, want 20", len(entries))
 	}
 	var total int
 	for _, e := range entries {
@@ -40,8 +40,8 @@ func TestGenerationIsDeterministicAndCommitted(t *testing.T) {
 			t.Errorf("%s: spec/vectors is stale; run go run ./internal/cmd/vectorgen", e.Name())
 		}
 	}
-	if total > 3<<20 {
-		t.Errorf("the vectors are %d bytes, over 3 MiB", total)
+	if total > 4<<20 {
+		t.Errorf("the vectors are %d bytes, over 4 MiB", total)
 	}
 	// Files that must not be in the output: reports-v1.json is written by hand.
 	if _, err := os.Stat(filepath.Join(first, "reports-v1.json")); err == nil {

@@ -1,6 +1,6 @@
-# Mirror content, schema 1.0, 1.1, 1.2, 1.3 and 1.4
+# Mirror content, schema 1.0, 1.1, 1.2, 1.3, 1.4 and 1.5
 
-> **Status: frozen.** Mirror content schema 1.0 through 1.4.
+> **Status: frozen.** Mirror content schema 1.0 through 1.5.
 
 The mirror is the JSON that sits inside an envelope ([`envelope.md`](envelope.md)). It is a
 versioned projection of the phone's ledger. It is not the backup snapshot, which changes with every
@@ -47,14 +47,19 @@ Schema 1.4 adds one table, `transaction_reporting_dates`, to the tables of 1.3 a
 member (section 11). The members are those of 1.3, and `tables` also holds
 `transaction_reporting_dates`.
 
+Schema 1.5 adds three tables, `products`, `product_texts` and `receipt_line_quantities`, to the tables
+of 1.4 and adds no top-level member (section 12). The members are those of 1.4, and `tables` also
+holds the three.
+
 - `base_currency` is three uppercase ASCII letters.
 - `interface_language` is one of `en`, `fr`, `de`, `pt` and `ro`. It is the app's resolved
   interface language (D9): `system` becomes the language the app actually shows.
 - The envelope header's `mirror_schema_major` is `1`, and `mirror_schema_minor` is `0`, `1`, `2`,
-  `3` or `4`. Content of minor 0 has the 1.0 members. Content of minor 1 has the 1.1 members.
+  `3`, `4` or `5`. Content of minor 0 has the 1.0 members. Content of minor 1 has the 1.1 members.
   Content of minor 2 has the 1.2 members: the 1.1 members and `inbox`. Content of minor 3 has the
   1.3 members: the 1.2 members, with `transaction_review_reasons` among the tables. Content of minor
-  4 has the 1.4 members: the 1.3 members, with `transaction_reporting_dates` among the tables.
+  4 has the 1.4 members: the 1.3 members, with `transaction_reporting_dates` among the tables. Content
+  of minor 5 has the 1.5 members: the 1.4 members, with the three product tables among the tables.
 
 ## 2. Rows
 
@@ -92,6 +97,9 @@ MUST NOT check the order and MUST NOT depend on it.
 
 `transaction_reporting_dates` ships one row for every shipped transaction that has a non-null
 `reporting_date`, ordered by `transaction_id` (UTF-8 bytes).
+
+`products`, `product_texts` and `receipt_line_quantities` ship only what a shipped receipt line leads to
+(section 12).
 
 The foreign keys in the DDL hold within the shipped rows. A reader loads the rows with foreign keys
 enforced and reports a violation as `mirror.constraint`.
@@ -228,6 +236,14 @@ table is the DDL order.
 | `transaction_review_reasons` | 1.3 | `updated_at` | TEXT | no |
 | `transaction_reporting_dates` | 1.4 | `transaction_id` | TEXT | no |
 | `transaction_reporting_dates` | 1.4 | `reporting_date` | TEXT | no |
+| `products` | 1.5 | `id` | TEXT | no |
+| `products` | 1.5 | `name` | TEXT | no |
+| `products` | 1.5 | `common_name` | TEXT | yes |
+| `product_texts` | 1.5 | `normalized_key` | TEXT | no |
+| `product_texts` | 1.5 | `product_id` | TEXT | no |
+| `receipt_line_quantities` | 1.5 | `receipt_line_id` | TEXT | no |
+| `receipt_line_quantities` | 1.5 | `amount` | INTEGER | no |
+| `receipt_line_quantities` | 1.5 | `unit` | TEXT | no |
 
 ## 5. Reference DDL
 
@@ -239,6 +255,9 @@ are part of the contract: a row that breaks one is `mirror.constraint`. Receipt 
 `transaction_review_reasons` (1.3) is the one place where this DDL deliberately differs from the
 Swift DDL: the Swift table lists the reasons the app has today in a CHECK, and this one does not
 (section 10). A reason the app adds later therefore cannot fail a browser's load.
+
+The product tables (1.5) are not the app's tables: the phone builds their rows for the mirror
+(section 12).
 
 ```sql
 CREATE TABLE user_accounts (
@@ -562,6 +581,23 @@ CREATE TABLE transaction_reporting_dates (
     transaction_id TEXT PRIMARY KEY NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
     reporting_date TEXT NOT NULL CHECK (reporting_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
 ) STRICT;
+
+CREATE TABLE products (
+    id TEXT PRIMARY KEY NOT NULL CHECK (length(id) > 0),
+    name TEXT NOT NULL CHECK (length(name) > 0),
+    common_name TEXT CHECK (common_name IS NULL OR length(common_name) > 0)
+) STRICT;
+
+CREATE TABLE product_texts (
+    normalized_key TEXT PRIMARY KEY NOT NULL CHECK (length(normalized_key) > 0),
+    product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE receipt_line_quantities (
+    receipt_line_id TEXT PRIMARY KEY NOT NULL REFERENCES receipt_lines(id) ON DELETE CASCADE,
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    unit TEXT NOT NULL CHECK (unit IN ('ml', 'g', 'piece'))
+) STRICT;
 ```
 
 ## 6. Anchors
@@ -699,6 +735,41 @@ member, no anchor, no column of any existing table.
   `transaction_reporting_dates` under the minor rule (section 3). A reader that supports minor 4
   and gets minor 0–3 content treats the table as empty.
 
+## 12. The product tables (schema 1.5)
+
+Schema 1.5 adds `products`, `product_texts` and `receipt_line_quantities` to `tables` and changes
+nothing else: no top-level member, no anchor, no column of any existing table.
+
+They say which product a receipt line bought, and how much of it. The phone works out both. A reader
+only joins the tables to `receipt_lines` and never derives a product or a quantity itself.
+
+- **`products`.** One row for each product that a shipped `product_texts` row leads to. `name` is the
+  finished name, as the phone shows it (*Rosport Blue*). `common_name` says what the product is in
+  general (*Water*), or is null when the phone does not know. It can equal `name`. Both are text in
+  `interface_language`, to be shown as they are. Two products can have the same `name`: only `id`
+  tells them apart.
+- **`product_texts`.** One row for each distinct, non-empty `normalized_key` of the shipped
+  `receipt_lines` that the phone counts for a product. Every spelling has a row of its own, so a
+  reader finds a line's product by an equal `normalized_key`, byte for byte, and MUST NOT match
+  similar text. A line without a row has no product: the phone has no name for it, or it is not
+  goods (a deposit, a fee, a service).
+- **`receipt_line_quantities`.** One row for each shipped line whose quantity the phone knows, with or
+  without a product. `amount` is what the whole line bought, in `unit`: `ml` (millilitres), `g`
+  (grams) or `piece`. Six bottles of 1.5 litres are 9,000 `ml`. The price of a unit is the line's
+  `net_minor` divided by `amount`. A line without a row has an unknown quantity, which is not zero
+  and not one. Fuel and what is not goods have no row. The units are a closed set, and none can be
+  converted into another.
+- **Rows.** Writers order rows by the primary key (UTF-8 bytes): `id`, `normalized_key` and
+  `receipt_line_id`. They leave out a quantity above 2^53 - 1. A reader does not check the order, and
+  does not check that a `product_texts` row belongs to a shipped line.
+- **Foreign keys and checks.** `product_id` references a shipped product and `receipt_line_id` a
+  shipped receipt line. A row that breaks one, a duplicate key, an empty text, an `amount` below 1
+  or an unknown `unit` is `mirror.constraint`. A missing or extra column, or a wrongly typed member,
+  is `mirror.malformed`.
+- **Older readers.** A reader that supports minor 4 and gets minor 5 content ignores the three tables
+  under the minor rule (section 3). A reader that supports minor 5 and gets minor 0 to 4 content
+  treats them as empty, and shows products by their printed text.
+
 ## Constants
 
 | Name | Value or meaning |
@@ -708,6 +779,7 @@ member, no anchor, no column of any existing table.
 | Top-level members, 1.2 | the four of 1.1 and `inbox`; `tables` is unchanged from 1.1 |
 | Top-level members, 1.3 | the five of 1.2; `tables` also holds `transaction_review_reasons` |
 | Top-level members, 1.4 | the five of 1.3; `tables` also holds `transaction_reporting_dates` |
+| Top-level members, 1.5 | the five of 1.4; `tables` also holds `products`, `product_texts`, `receipt_line_quantities` |
 | `inbox` members | `accepts`, `outcomes` |
 | `outcomes` row members | `browser_device_id`, `decided_at_ms`, `item_id`, `outcome`, `reason`, `transaction_id` |
 | `outcome` | `applied`, `declined`, `invalid`, `conflicted` |
@@ -721,9 +793,14 @@ member, no anchor, no column of any existing table.
 | Tables, 1.2 | the same as 1.1 |
 | Tables, 1.3 | the 1.2 tables plus `transaction_review_reasons` |
 | Tables, 1.4 | the 1.3 tables plus `transaction_reporting_dates` |
+| Tables, 1.5 | the 1.4 tables plus `products`, `product_texts`, `receipt_line_quantities` |
 | `transaction_review_reasons` members | `transaction_id`, `reason`, `status`, `created_at`, `updated_at` |
 | `transaction_reporting_dates` members | `transaction_id`, `reporting_date` |
+| `products` members | `id`, `name`, `common_name` |
+| `product_texts` members | `normalized_key`, `product_id` |
+| `receipt_line_quantities` members | `receipt_line_id`, `amount`, `unit` |
 | `status` | `active`, `dismissed` |
+| `unit` | `ml`, `g`, `piece` |
 | Review reasons the app has | `uncategorized`, `suggested_new_category`, `missing_payee`, `low_confidence_date`, `possible_duplicate`, `possible_reconciled_transfer_collision` (the set is open: 1 to 64 characters) |
 | Error codes | `mirror.malformed`, `mirror.constraint` |
 | Limits | content at most 64 MiB inflated; months exactly 4; `accepts` 0 to 16; `outcomes` 0 to 1,000, decided in the last 90 days; a review `reason` 1 to 64 characters |

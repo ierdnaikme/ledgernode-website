@@ -78,6 +78,14 @@ func generate(dir string) error {
 	if err != nil {
 		return err
 	}
+	m.v15, err = buildMirror15(m)
+	if err != nil {
+		return err
+	}
+	rej15, err := buildMirrorRejections15()
+	if err != nil {
+		return err
+	}
 	changes, err := buildChangeProposals()
 	if err != nil {
 		return err
@@ -113,6 +121,8 @@ func generate(dir string) error {
 		{"mirror-1.3.json", m.v13, 4},
 		{"mirror-rejections-1.3.json", rej13, 3},
 		{"file-v1.json", fileVectors, 3},
+		{"mirror-1.5.json", m.v15, 4},
+		{"mirror-rejections-1.5.json", rej15, 3},
 	}
 	for _, f := range files {
 		raw, err := marshal(f.value)

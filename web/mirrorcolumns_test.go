@@ -12,7 +12,7 @@ import (
 // tableSource matches one entry of the table list in web/src/spec/mirror.ts:
 //
 //	name: "x", since: 0, columns: `id name? count:int`
-var tableSource = regexp.MustCompile("(?s)name:\\s*\"([a-z_]+)\",\\s*since:\\s*([0-4]),\\s*columns:\\s*`([^`]*)`")
+var tableSource = regexp.MustCompile("(?s)name:\\s*\"([a-z_]+)\",\\s*since:\\s*([0-5]),\\s*columns:\\s*`([^`]*)`")
 
 // TestMirrorColumnsMatchTheSpec keeps the one TypeScript copy of the frozen columns equal to the
 // table in spec/mirror.md section 4: same tables in the same order, same columns in the same order,

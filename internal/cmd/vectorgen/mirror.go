@@ -44,8 +44,8 @@ type mirrorFile struct {
 }
 
 type mirrors struct {
-	v10, v11, v12, v13 *mirrorFile
-	small              *mirrorFile
+	v10, v11, v12, v13, v15 *mirrorFile
+	small                   *mirrorFile
 }
 
 // sortBy orders rows by the UTF-8 bytes of a key, which is Go's string order.
