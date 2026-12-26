@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/netip"
 	"strings"
+	"sync"
 )
 
 // ValidateLoopbackAddress accepts only host:port addresses whose host is exactly 127.0.0.1, ::1 or
@@ -58,21 +59,27 @@ func RequireLoopbackHost(next http.Handler) http.Handler { return RequireHost(""
 // does not keep the data views off the tailnet: `tailscale serve` proxies tailnet requests to a
 // loopback port, keeping the tailnet Host, and a DNS-rebinding page reaches loopback under its own
 // Host. The rules (spec/api.md "Host"):
-//   - a loopback Host (127.0.0.1, ::1, localhost) is accepted only without Tailscale-User-Login;
+//   - without publicHost, a loopback Host (127.0.0.1, ::1, localhost) is accepted without
+//     Tailscale-User-Login;
 //   - with a non-empty publicHost (validated by ValidatePublicHost), publicHost and publicHost:443
-//     are accepted, compared case-insensitively, except for /healthz, which answers on a
-//     loopback Host only;
+//     are accepted (case-insensitively) on every path except /healthz, and responses carry HSTS;
+//     loopback Hosts are accepted ONLY on /healthz without Tailscale-User-Login;
 //   - everything else, including any other port, a trailing dot and any other name, is refused.
 //
 // The probe does not use this, because the iPad has to reach it through `tailscale serve`. The
 // answer is the API's constant 421 misdirected body on every path.
 func RequireHost(publicHost string, next http.Handler) http.Handler {
+	normalized := strings.ToLower(publicHost)
+
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		if !hostAllowed(publicHost, request) {
+		if !hostAllowed(normalized, request) {
 			setSecurityHeaders(writer.Header(), ContentSecurityPolicy)
 			WriteError(writer, NewError(CodeMisdirected))
 
 			return
+		}
+		if normalized != "" && IsPublicHost(normalized, request.Host) {
+			writer.Header().Set("Strict-Transport-Security", "max-age=31536000")
 		}
 		next.ServeHTTP(writer, request)
 	})
@@ -80,6 +87,10 @@ func RequireHost(publicHost string, next http.Handler) http.Handler {
 
 func hostAllowed(publicHost string, request *http.Request) bool {
 	if isLoopbackHost(request.Host) {
+		if publicHost != "" && request.URL.Path != "/healthz" {
+			return false
+		}
+
 		return request.Header.Get("Tailscale-User-Login") == ""
 	}
 
@@ -92,21 +103,19 @@ func IsPublicHost(publicHost, hostHeader string) bool {
 	if publicHost == "" {
 		return false
 	}
+	public := strings.ToLower(publicHost)
 	host := strings.ToLower(hostHeader)
 
-	return host == publicHost || host == publicHost+":443"
+	return host == public || host == public+":443"
 }
 
-// PublicOrigin is the Origin rule for a server with a public host: a request whose Host is the
-// public host must carry exactly https://<publicHost>; a request on a loopback Host keeps
-// SameLoopbackOrigin; anything else is refused.
+// PublicOrigin is the Origin rule for a server with a public host: a request must carry exactly
+// https://<publicHost> (lower-cased) on the public host; anything else is refused.
 func PublicOrigin(publicHost string) func(*http.Request, string) bool {
-	return func(request *http.Request, origin string) bool {
-		if IsPublicHost(publicHost, request.Host) {
-			return origin == "https://"+publicHost
-		}
+	normalized := strings.ToLower(publicHost)
 
-		return SameLoopbackOrigin(request, origin)
+	return func(request *http.Request, origin string) bool {
+		return IsPublicHost(normalized, request.Host) && origin == "https://"+normalized
 	}
 }
 
@@ -162,3 +171,69 @@ func isLoopbackHost(hostHeader string) bool {
 // IsLoopbackHost reports whether a Host header value (with or without a port) names 127.0.0.1,
 // ::1 or localhost.
 func IsLoopbackHost(hostHeader string) bool { return isLoopbackHost(hostHeader) }
+
+// LimitListener returns a Listener that accepts at most maxConns simultaneous connections from the
+// provided Listener. Closing the listener unblocks any Accept waiting for a slot.
+func LimitListener(listener net.Listener, maxConns int) net.Listener {
+	if maxConns <= 0 {
+		return listener
+	}
+
+	return &limitListener{
+		Listener: listener,
+		sem:      make(chan struct{}, maxConns),
+		done:     make(chan struct{}),
+	}
+}
+
+type limitListener struct {
+	net.Listener
+	sem       chan struct{}
+	closeOnce sync.Once
+	done      chan struct{}
+}
+
+func (l *limitListener) acquire() bool {
+	select {
+	case <-l.done:
+		return false
+	case l.sem <- struct{}{}:
+		return true
+	}
+}
+
+func (l *limitListener) release() { <-l.sem }
+
+func (l *limitListener) Accept() (net.Conn, error) {
+	if !l.acquire() {
+		return nil, net.ErrClosed
+	}
+	conn, err := l.Listener.Accept()
+	if err != nil {
+		l.release()
+
+		return nil, err
+	}
+
+	return &limitListenerConn{Conn: conn, release: l.release}, nil
+}
+
+func (l *limitListener) Close() error {
+	err := l.Listener.Close()
+	l.closeOnce.Do(func() { close(l.done) })
+
+	return err
+}
+
+type limitListenerConn struct {
+	net.Conn
+	releaseOnce sync.Once
+	release     func()
+}
+
+func (c *limitListenerConn) Close() error {
+	err := c.Conn.Close()
+	c.releaseOnce.Do(c.release)
+
+	return err
+}

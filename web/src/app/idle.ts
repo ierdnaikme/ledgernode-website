@@ -53,11 +53,19 @@ export class IdleController {
     }
   }
 
-  /** Records user input. */
+  /** Records user input, locking immediately if the idle window already elapsed (e.g. after sleep). */
   input(): void {
-    if (this.#running) {
-      this.#lastInput = this.#clock.now();
+    if (!this.#running) {
+      return;
     }
+    const now = this.#clock.now();
+    if (now - this.#lastInput >= this.#timeoutMs) {
+      this.stop();
+      this.#onIdle();
+
+      return;
+    }
+    this.#lastInput = now;
   }
 
   /** Locks now if the idle time is up; otherwise waits for the rest of it. */
@@ -89,8 +97,8 @@ export class IdleController {
 const inputEvents = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
 
 /**
- * Feeds a document's input and visibility events to the controller. Returns a function that removes
- * the listeners.
+ * Feeds a document's input, visibility, focus and pageshow events to the controller. Returns a
+ * function that removes the listeners.
  */
 export function watchInput(controller: IdleController, target: Document): () => void {
   const onInput = () => {
@@ -101,15 +109,23 @@ export function watchInput(controller: IdleController, target: Document): () => 
       controller.check();
     }
   };
+  const onWake = () => {
+    controller.check();
+  };
   for (const name of inputEvents) {
     target.addEventListener(name, onInput, { passive: true, capture: true });
   }
   target.addEventListener("visibilitychange", onVisibility);
+  const win = target.defaultView;
+  win?.addEventListener("focus", onWake);
+  win?.addEventListener("pageshow", onWake);
 
   return () => {
     for (const name of inputEvents) {
       target.removeEventListener(name, onInput, { capture: true });
     }
     target.removeEventListener("visibilitychange", onVisibility);
+    win?.removeEventListener("focus", onWake);
+    win?.removeEventListener("pageshow", onWake);
   };
 }

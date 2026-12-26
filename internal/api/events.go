@@ -56,6 +56,23 @@ func stream(deps Deps) http.HandlerFunc {
 		}
 		defer deps.Hub.Unsubscribe(subscription)
 
+		// Re-check device status after subscribing to close the race where revocation or wipe
+		// finished between request authentication and Hub.Subscribe.
+		if deps.StoreAuth != nil {
+			if _, err := deps.StoreAuth.Authenticate(request.Context(), hash); err != nil {
+				switch {
+				case errors.Is(err, httpx.ErrDeviceRevoked):
+					httpx.WriteError(writer, httpx.NewError(httpx.CodeDeviceRevoked))
+				case errors.Is(err, httpx.ErrUnknownToken):
+					httpx.WriteError(writer, httpx.NewError(httpx.CodeUnknownDevice))
+				default:
+					httpx.WriteError(writer, httpx.NewError(httpx.CodeInternal))
+				}
+
+				return
+			}
+		}
+
 		controller := http.NewResponseController(writer)
 		// A server-wide ReadTimeout and WriteTimeout would end a long stream; clear the read side
 		// and set the write side before every write.

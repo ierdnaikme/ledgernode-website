@@ -41,11 +41,19 @@ describe("applying the results of a snapshot", () => {
     expect(store.records.get(id(2))).toEqual({ ...record(2, "invalid"), updatedAtMs: 9, reason: "category_unavailable" });
   });
 
-  it("applies a result to a withdrawn record too (the phone fetched it first)", async () => {
+  it("applies a result to a withdrawn record too and flags late application (and tombstones)", async () => {
     const store = await storeWith(record(1, "withdrawn"), record(2, "withdrawn"));
-    await applyOutcomes(store, inbox([result(1, "applied"), result(2, "declined")]), deviceId, 9);
+    const tombstones = new Set([id(3)]);
+    const report = await applyOutcomes(
+      store,
+      inbox([result(1, "applied"), result(2, "declined"), result(3, "applied")]),
+      deviceId,
+      9,
+      tombstones,
+    );
     expect(store.records.has(id(1))).toBe(false);
     expect(store.records.get(id(2))!.state).toBe("declined");
+    expect(report.lateApplied).toEqual([id(1), id(3)]);
   });
 
   it("ignores a result for an unknown item and for another browser", async () => {

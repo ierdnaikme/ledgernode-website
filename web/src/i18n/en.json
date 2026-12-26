@@ -891,6 +891,8 @@
   "toast.replaced": "Sent to your iPhone. It replaces the earlier one.",
   "toast.undone": "Withdrawn.",
   "toast.undoTooLate": "Too late to undo: your iPhone already took it.",
+  "toast.lateApplied.one": "An entry you withdrew was already taken by your iPhone and added to your ledger.",
+  "toast.lateApplied.other": "{count} entries you withdrew were already taken by your iPhone and added to your ledger.",
   "quick.removeTag": "Remove {tag}",
   "quick.context.edit": "Editing {title} · {date}",
   "quick.was": "was {value}",

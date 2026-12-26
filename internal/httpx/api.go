@@ -116,6 +116,7 @@ type apiHandler struct {
 	methods       []string
 	auth          Authenticator
 	limiters      map[Class]*ratelimit.Limiter
+	authLimiters  map[Class]*ratelimit.Limiter
 	logger        *slog.Logger
 	originAllowed func(*http.Request, string) bool
 }
@@ -139,6 +140,11 @@ func New(config Config) (http.Handler, error) {
 		logger:        config.Logger,
 		originAllowed: config.OriginAllowed,
 		limiters: map[Class]*ratelimit.Limiter{
+			ClassStrict:  ratelimit.New(config.Now, StrictPerMinute, time.Minute, limiterEntries),
+			ClassDefault: ratelimit.New(config.Now, DefaultPerMinute, time.Minute, limiterEntries),
+			ClassInbox:   ratelimit.New(config.Now, InboxPerMinute, time.Minute, limiterEntries),
+		},
+		authLimiters: map[Class]*ratelimit.Limiter{
 			ClassStrict:  ratelimit.New(config.Now, StrictPerMinute, time.Minute, limiterEntries),
 			ClassDefault: ratelimit.New(config.Now, DefaultPerMinute, time.Minute, limiterEntries),
 			ClassInbox:   ratelimit.New(config.Now, InboxPerMinute, time.Minute, limiterEntries),
@@ -323,10 +329,11 @@ func validID(kind IDKind, value string) bool {
 	}
 }
 
-// run applies, in this order: the ID rule, Origin, the rate limit, duplicate headers,
-// authentication, the route's precondition, the body rules, and then the handler. Origin comes
-// before the rate limit so that a hostile page cannot spend a user's budget with requests the
-// server refuses anyway.
+// run applies, in this order: the ID rule, Origin, duplicate headers (and authentication for
+// authenticated routes so forged unauthenticated headers cannot exhaust the authenticated
+// rate-limiter table), the rate limit, the route's precondition, the body rules, and then the
+// handler. Origin comes before the rate limit so that a hostile page cannot spend a user's budget
+// with requests the server refuses anyway.
 func (h *apiHandler) run(route *Route, writer http.ResponseWriter, request *http.Request) {
 	if !validID(route.ID, request.PathValue("id")) {
 		WriteError(writer, NewError(CodeNotFound))
@@ -338,20 +345,38 @@ func (h *apiHandler) run(route *Route, writer http.ResponseWriter, request *http
 
 		return
 	}
-	if limiter := h.limiters[route.Class]; limiter != nil && !limiter.AllowKey(ratelimit.SourceKey(request)) {
-		WriteError(writer, NewError(CodeRateLimited))
+	sourceKey := ratelimit.SourceKey(request)
+	if route.Auth == 0 {
+		if !h.allowUnauth(route.Class, sourceKey) {
+			WriteError(writer, NewError(CodeRateLimited))
 
-		return
-	}
-	if len(request.Header.Values("Authorization")) > 1 || len(request.Header.Values("Content-Type")) > 1 {
-		WriteError(writer, NewError(CodeBadRequest))
+			return
+		}
+		if len(request.Header.Values("Authorization")) > 1 || len(request.Header.Values("Content-Type")) > 1 {
+			WriteError(writer, NewError(CodeBadRequest))
 
-		return
-	}
-	if route.Auth != 0 {
+			return
+		}
+	} else {
+		if len(request.Header.Values("Authorization")) > 1 || len(request.Header.Values("Content-Type")) > 1 {
+			WriteError(writer, NewError(CodeBadRequest))
+
+			return
+		}
 		authenticated, apiErr := authenticate(request, h.auth, route.Auth)
 		if apiErr != nil {
+			// Failed auth charges the unauthenticated limiter, never the authenticated table.
+			if !h.allowUnauth(route.Class, sourceKey) {
+				WriteError(writer, NewError(CodeRateLimited))
+
+				return
+			}
 			WriteError(writer, apiErr)
+
+			return
+		}
+		if limiter := h.authLimiters[route.Class]; limiter != nil && !limiter.AllowKey(sourceKey) {
+			WriteError(writer, NewError(CodeRateLimited))
 
 			return
 		}
@@ -370,6 +395,12 @@ func (h *apiHandler) run(route *Route, writer http.ResponseWriter, request *http
 		return
 	}
 	route.Handler(writer, request)
+}
+
+func (h *apiHandler) allowUnauth(class Class, sourceKey string) bool {
+	limiter := h.limiters[class]
+
+	return limiter == nil || limiter.AllowKey(sourceKey)
 }
 
 func (h *apiHandler) checkOrigin(request *http.Request) *Error {

@@ -110,6 +110,8 @@ for a second purpose, and a new string needs a new row.
 | `LNWEB-INBOX-SIG-v1` | inbox | Prefix of the signed bytes of an inbox item. |
 | `LNWEB-OUTBOX-v1` | web-pair, browser outbox | HPKE `info` for the browser's own copy of a proposal. |
 | `LNWEB-OUTBOX-AAD-v1` | web-pair, browser outbox | Prefix of the HPKE AAD for that copy. |
+| `LNWEB-TOKEN-v1` | web-pair, browser keystore | HPKE `info` for the browser's stored bearer token. |
+| `LNWEB-TOKEN-AAD-v1` | web-pair, browser keystore | Prefix of the HPKE AAD for that token. |
 | `LNWEBFV1` | inbox | The 8-byte magic that opens a file body. |
 | `LNWEB-FILE-AAD-v1` | inbox | Prefix of the AES-GCM AAD for a file body. |
 

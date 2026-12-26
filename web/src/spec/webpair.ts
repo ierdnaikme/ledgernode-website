@@ -101,8 +101,18 @@ function validPort(port: string): boolean {
 export function validOrigin(text: string, allowLoopback: boolean): boolean {
   if (text.startsWith("https://")) {
     const host = text.slice("https://".length);
-    // The host has at least one dot, and no port, path, query or userinfo (those characters fail the label pattern).
-    return host.length >= 3 && host.length <= 253 && host.includes(".") && host.split(".").every((l) => dnsLabelPattern.test(l));
+    const labels = host.split(".");
+    const tld = labels[labels.length - 1] ?? "";
+
+    // The host has at least one dot, valid DNS labels, no port/path/query/userinfo, and a
+    // non-digit-leading top-level label (rejecting IPv4 literals).
+    return (
+      host.length >= 3 &&
+      host.length <= 253 &&
+      labels.length >= 2 &&
+      labels.every((l) => dnsLabelPattern.test(l)) &&
+      !/^[0-9]/.test(tld)
+    );
   }
   if (!allowLoopback) {
     return false;

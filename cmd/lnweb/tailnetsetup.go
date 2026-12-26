@@ -88,14 +88,20 @@ func runTailnetSetup(
 		return err
 	}
 	if inspection.WildcardAllowAll {
-		if _, err := fmt.Fprintln(stdout, "Warning: the policy has an allow-all rule, so every tailnet "+
-			"member can reach ln-web until you replace it. This tool leaves it unchanged."); err != nil {
+		if _, err := fmt.Fprintln(stdout, "Warning: the policy has a permissive/allow-all rule covering "+
+			"ln-web, so other tailnet members or ports can reach ln-web until you tighten it. This tool leaves it unchanged."); err != nil {
 			return fmt.Errorf("print wildcard warning: %w", err)
 		}
 	}
 
+	publicHost, err := publicHostFor(selected, *hostname)
+	if err != nil {
+		return err
+	}
+	otherDevice := firstUnselectedPeer(devices, selected, publicHost)
+
 	patch, err := tailnet.BuildPolicyPatch(policy.HuJSON, tailnet.PatchOptions{
-		Devices: selected, Wildcard: inspection.WildcardAllowAll,
+		Devices: selected, Wildcard: inspection.WildcardAllowAll, OtherDevice: otherDevice,
 	})
 	if err != nil {
 		return err
@@ -109,15 +115,30 @@ func runTailnetSetup(
 		return err
 	}
 
-	publicHost, err := publicHostFor(selected, *hostname)
-	if err != nil {
-		return err
-	}
-
 	return finishTailnetSetup(ctx, client, prompter, stdout, devices, publicHost, policyChanged)
 }
 
+// firstUnselectedPeer returns the first tailnet device that is neither a selected role nor the
+// ln-web host itself, for use in a negative policy test.
+func firstUnselectedPeer(devices []tailnet.Device, selected map[string]tailnet.Device, publicHost string) *tailnet.Device {
+	taken := selectedIndexes(devices, selected)
+	for index := range devices {
+		if taken[index] {
+			continue
+		}
+		if strings.EqualFold(strings.TrimSuffix(devices[index].Name, "."), publicHost) {
+			continue
+		}
+		device := devices[index]
+
+		return &device
+	}
+
+	return nil
+}
+
 // selectRoleDevices reuses the device an existing alias pair points at and asks for the others.
+// Optional roles (such as the iPad) may be skipped.
 func selectRoleDevices(
 	prompter *setupPrompter,
 	output io.Writer,
@@ -139,16 +160,30 @@ func selectRoleDevices(
 			selected[role.Alias] = device
 			continue
 		}
+		excluded := selectedIndexes(devices, selected)
+		if role.Optional && len(devices) <= len(excluded) {
+			if _, err := fmt.Fprintf(output, "No remaining device for optional %s (%s); skipping.\n",
+				role.Label, role.Alias); err != nil {
+				return nil, fmt.Errorf("print selection: %w", err)
+			}
+			continue
+		}
 		if !listed {
 			if err := printDevices(output, devices); err != nil {
 				return nil, err
 			}
 			listed = true
 		}
-		index, err := prompter.pickDevice(fmt.Sprintf("Select %s (%s)", role.Label, role.Alias), devices,
-			selectedIndexes(devices, selected))
+		prompt := fmt.Sprintf("Select %s (%s)", role.Label, role.Alias)
+		if role.Optional {
+			prompt += ", or press Enter to skip"
+		}
+		index, skipped, err := prompter.pickDevice(prompt, devices, excluded, role.Optional)
 		if err != nil {
 			return nil, err
+		}
+		if skipped {
+			continue
 		}
 		selected[role.Alias] = devices[index]
 	}
@@ -437,21 +472,24 @@ func (p *setupPrompter) confirm(prompt string) (bool, error) {
 	return response == "yes", err
 }
 
-func (p *setupPrompter) pickDevice(prompt string, devices []tailnet.Device, excluded map[int]bool) (int, error) {
+func (p *setupPrompter) pickDevice(prompt string, devices []tailnet.Device, excluded map[int]bool, optional bool) (int, bool, error) {
 	if len(devices) <= len(excluded) {
-		return 0, errors.New("no unselected Tailscale device is available")
+		return 0, false, errors.New("no unselected Tailscale device is available")
 	}
 	for {
 		response, err := p.line(prompt)
 		if err != nil {
-			return 0, err
+			return 0, false, err
+		}
+		if optional && (response == "" || strings.EqualFold(response, "skip")) {
+			return 0, true, nil
 		}
 		selection, err := strconv.Atoi(response)
 		if err == nil && selection >= 1 && selection <= len(devices) && !excluded[selection-1] {
-			return selection - 1, nil
+			return selection - 1, false, nil
 		}
 		if _, err := fmt.Fprintln(p.output, "Enter a listed device number that has not already been selected."); err != nil {
-			return 0, fmt.Errorf("print selection guidance: %w", err)
+			return 0, false, fmt.Errorf("print selection guidance: %w", err)
 		}
 	}
 }

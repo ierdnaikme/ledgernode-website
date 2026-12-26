@@ -11,10 +11,12 @@ import (
 )
 
 // The file body limits of spec/api.md (PUT /v1/inbox/{id}/file): the stored bodies of one browser
-// and of all browsers, in bytes, and how long a body without a waiting item is kept.
+// and of all browsers, in bytes and in row count, and how long a body without a waiting item is kept.
 const (
 	MaxFileBytesPerBrowser = 64 << 20
 	MaxFileBytesTotal      = 128 << 20
+	MaxFilesPerBrowser     = 256
+	MaxFilesTotal          = 256
 	FileOrphanAge          = 24 * time.Hour
 )
 
@@ -33,11 +35,19 @@ type NewFile struct {
 	Body            []byte
 }
 
-// fileCaps are the byte caps PutFile applies. They are the constants above; a test in this package
-// lowers them so that it does not have to write 128 MiB.
-type fileCaps struct{ perBrowser, total int64 }
+// fileCaps are the byte and row-count caps PutFile applies. They default to the constants above; a
+// test in this package lowers them so that it does not have to write 128 MiB or 256 bodies.
+type fileCaps struct {
+	perBrowser, total       int64
+	maxPerBrowser, maxTotal int
+}
 
-var defaultFileCaps = fileCaps{perBrowser: MaxFileBytesPerBrowser, total: MaxFileBytesTotal}
+var defaultFileCaps = fileCaps{
+	perBrowser:    MaxFileBytesPerBrowser,
+	total:         MaxFileBytesTotal,
+	maxPerBrowser: MaxFilesPerBrowser,
+	maxTotal:      MaxFilesTotal,
+}
 
 // PutFile stores a file body in one write transaction, following spec/api.md for the parts the
 // store owns, in this order:
@@ -93,13 +103,18 @@ func (s *Store) PutFile(ctx context.Context, file NewFile) (receivedAtMS int64, 
 			return ErrItemConflict
 		}
 		var mine, total int64
+		var mineCount, totalCount int
 		if err := conn.QueryRowContext(ctx, `SELECT
 			(SELECT COALESCE(SUM(length(body)), 0) FROM inbox_files WHERE browser_device_id = ?),
-			(SELECT COALESCE(SUM(length(body)), 0) FROM inbox_files)`, file.BrowserDeviceID).Scan(&mine, &total); err != nil {
+			(SELECT COALESCE(SUM(length(body)), 0) FROM inbox_files),
+			(SELECT COUNT(*) FROM inbox_files WHERE browser_device_id = ?),
+			(SELECT COUNT(*) FROM inbox_files)`, file.BrowserDeviceID, file.BrowserDeviceID).
+			Scan(&mine, &total, &mineCount, &totalCount); err != nil {
 			return fmt.Errorf("sum files: %w", err)
 		}
 		size := int64(len(file.Body))
-		if mine+size > caps.perBrowser || total+size > caps.total {
+		if mine+size > caps.perBrowser || total+size > caps.total ||
+			mineCount >= caps.maxPerBrowser || totalCount >= caps.maxTotal {
 			return ErrInboxFull
 		}
 		receivedAtMS = s.nowMS()
@@ -122,7 +137,7 @@ func (s *Store) PutFile(ctx context.Context, file NewFile) (receivedAtMS int64, 
 // no such item, no body, or a body from another browser.
 func (s *Store) File(ctx context.Context, itemID string) ([]byte, error) {
 	var body []byte
-	err := s.db.QueryRowContext(ctx, `SELECT f.body FROM inbox_files f
+	err := s.readDB.QueryRowContext(ctx, `SELECT f.body FROM inbox_files f
 		JOIN inbox_items i ON i.item_id = f.item_id AND i.browser_device_id = f.browser_device_id
 		WHERE f.item_id = ?`, itemID).Scan(&body)
 	switch {

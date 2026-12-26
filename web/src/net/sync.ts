@@ -53,6 +53,8 @@ export interface SyncOptions {
   api: ApiClient;
   client: MirrorClient;
   device: PairedDevice;
+  /** Unsealed bearer token held in memory while unlocked (falls back to legacy device.token in tests). */
+  token?: string;
   onState: (state: SyncState) => void;
   /** An erase trigger arrived on the event stream. */
   onErase: () => void;
@@ -64,6 +66,7 @@ export class Sync {
   readonly #api: ApiClient;
   readonly #client: MirrorClient;
   readonly #device: PairedDevice;
+  readonly #token: string;
   readonly #onState: (state: SyncState) => void;
   readonly #onErase: () => void;
   readonly #inbox: InboxClient | undefined;
@@ -81,6 +84,11 @@ export class Sync {
     this.#api = options.api;
     this.#client = options.client;
     this.#device = options.device;
+    const token = options.token ?? options.device.token;
+    if (token === undefined) {
+      throw new Error("missing bearer token for sync");
+    }
+    this.#token = token;
     this.#onState = options.onState;
     this.#onErase = options.onErase;
     this.#inbox = options.inbox;
@@ -118,7 +126,7 @@ export class Sync {
     if (this.#stopped) {
       return;
     }
-    this.#events = openEvents(this.#api, this.#device.token, {
+    this.#events = openEvents(this.#api, this.#token, {
       onOpen: () => {
         this.refresh();
       },
@@ -176,7 +184,7 @@ export class Sync {
   async #fetchOnce(): Promise<Inbox | null> {
     let envelope: Uint8Array<ArrayBuffer> | undefined;
     try {
-      envelope = await this.#api.snapshot(this.#device.token, this.#state.loaded?.version);
+      envelope = await this.#api.snapshot(this.#token, this.#state.loaded?.version);
     } catch (error) {
       if (error instanceof ApiError && error.code === "no_snapshot") {
         this.#set({ offline: false });

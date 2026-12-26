@@ -110,7 +110,13 @@ func validProviderText(value string, maximum int, allowEmpty bool) bool {
 		return false
 	}
 	for _, character := range value {
-		if character < 0x20 || character == 0x7f {
+		if character < 0x20 || character == 0x7f || (character >= 0x80 && character <= 0x9f) {
+			return false
+		}
+		// Reject Unicode bidirectional and isolate formatting controls that can spoof terminal output.
+		if character == 0x061c || character == 0x200e || character == 0x200f ||
+			(character >= 0x202a && character <= 0x202e) ||
+			(character >= 0x2066 && character <= 0x2069) {
 			return false
 		}
 	}

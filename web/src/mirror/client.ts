@@ -2,7 +2,8 @@
 import type { Bytes } from "../crypto/bytes";
 import { DbClient, DbError } from "../db/client";
 import type { SpecCode } from "../spec/errors";
-import type { EnrollInput, KeyInfo, KeyInfoResponse, KeystoreDoneResponse } from "../keystore/keystore";
+import type { EnrollInput, KeyInfo, KeyInfoResponse, KeystoreDoneResponse, SealedTokenResponse } from "../keystore/keystore";
+import type { SealedToken } from "../keystore/idb";
 import type { IngestResponse, IngestResult, IngestState, InstallSessionResponse, Session } from "./open";
 
 /** A rejected envelope or mirror. `code` is the spec's stable error code. */
@@ -77,9 +78,16 @@ export class MirrorClient extends DbClient {
     return (await this.send<KeyInfoResponse>({ type: "keystore.enroll", input })).info;
   }
 
-  /** Unwraps the stored keys with the posted wrapping key. A wrong passkey rejects. */
-  async unlockKeys(wrappingKey: CryptoKey): Promise<KeyInfo> {
-    return (await this.send<KeyInfoResponse>({ type: "keystore.unlock", wrappingKey })).info;
+  /** Unwraps the stored keys with the posted wrapping key and opens any sealed bearer token. A wrong passkey rejects. */
+  async unlockKeys(wrappingKey: CryptoKey): Promise<{ info: KeyInfo; token?: string }> {
+    const response = await this.send<KeyInfoResponse>({ type: "keystore.unlock", wrappingKey });
+
+    return response.token === undefined ? { info: response.info } : { info: response.info, token: response.token };
+  }
+
+  /** Seals the bearer token under the unlocked browser's recipient key and holds it in worker memory. */
+  async sealToken(token: string, deviceId: string, installationId: string): Promise<SealedToken> {
+    return (await this.send<SealedTokenResponse>({ type: "keystore.sealToken", token, deviceId, installationId })).sealedToken;
   }
 
   async keyInfo(): Promise<KeyInfo> {

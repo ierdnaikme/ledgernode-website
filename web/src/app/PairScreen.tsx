@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { base64urlDecode, base64urlEncode } from "../crypto/bytes";
 import { t } from "../i18n/i18n";
-import type { DeviceRecord, PairedDevice } from "../keystore/idb";
+import type { DeviceRecord, PairedDevice, SealedToken } from "../keystore/idb";
 import { readDevice, writeDevice } from "../keystore/idb";
 import { ApiError, type ApiClient } from "../net/api";
 import { SpecError } from "../spec/errors";
@@ -13,6 +13,8 @@ import { SafariHint } from "./WaitingScreen";
 
 /** How often the browser asks whether the phone has completed the pairing (web-pair.md part 2). */
 export const pairPollMs = 1000;
+/** Local monotonic lifetime matching the server's 10-minute pairing window. */
+const pairLifetimeMs = 10 * 60 * 1000;
 
 type Phase =
   | { readonly kind: "ready"; readonly error?: string }
@@ -23,8 +25,10 @@ interface Props {
   readonly api: ApiClient;
   /** Unlocks this browser's keys, enrolling a passkey first if there is none. */
   readonly ensureKeys: () => Promise<void>;
+  /** Seals the bearer token under this browser's recipient key in the worker. */
+  readonly sealToken: (token: string, deviceId: string, installationId: string) => Promise<SealedToken>;
   /** The pairing is confirmed and stored; persisted is navigator.storage.persist()'s answer. */
-  readonly onPaired: (record: PairedDevice, persisted: boolean | undefined) => void;
+  readonly onPaired: (record: PairedDevice, token: string, persisted: boolean | undefined) => void;
   /** The confirmation failed: erase everything, so the next attempt starts with new keys. */
   readonly onRefused: () => Promise<void>;
 }
@@ -33,8 +37,13 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Writes the pins and the token over the enrolled record: exactly the paired members of part 3. */
-function pairedRecord(enrolled: DeviceRecord, qr: PairingQr, token: string, phone: { installation_id: string; phone_device_id: string; phone_signing_public_key: string; phone_inbox_public_key: string }): PairedDevice {
+/** Writes the pins and the sealed token over the enrolled record: no plaintext bearer token in IDB. */
+function pairedRecord(
+  enrolled: DeviceRecord,
+  qr: PairingQr,
+  sealedToken: SealedToken,
+  phone: { installation_id: string; phone_device_id: string; phone_signing_public_key: string; phone_inbox_public_key: string },
+): PairedDevice {
   return {
     stage: "paired",
     credentialId: enrolled.credentialId,
@@ -47,7 +56,7 @@ function pairedRecord(enrolled: DeviceRecord, qr: PairingQr, token: string, phon
     origin: qr.origin,
     installationId: phone.installation_id,
     deviceId: qr.browser_device_id,
-    token,
+    sealedToken,
     phoneDeviceId: phone.phone_device_id,
     phoneSigningPublicKey: base64urlDecode(phone.phone_signing_public_key, 65),
     phoneInboxPublicKey: base64urlDecode(phone.phone_inbox_public_key, 65),
@@ -60,7 +69,7 @@ function pairedRecord(enrolled: DeviceRecord, qr: PairingQr, token: string, phon
  * pairing secret that never leaves the page, poll until the phone completes, then verify the
  * phone's MAC before pinning anything. A pairing in progress lives in memory only.
  */
-export function PairScreen({ api, ensureKeys, onPaired, onRefused }: Props) {
+export function PairScreen({ api, ensureKeys, sealToken, onPaired, onRefused }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: "ready" });
   const [label, setLabel] = useState<string | undefined>(undefined);
   // The session to cancel if the page leaves the screen while the phone has not answered.
@@ -105,6 +114,7 @@ export function PairScreen({ api, ensureKeys, onPaired, onRefused }: Props) {
       const recipient = base64urlEncode(enrolled.recipientPublicKey);
       const signing = base64urlEncode(enrolled.signingPublicKey);
       const session = await api.pairStart({ browser_label: enrolled.label, browser_recipient_public_key: recipient, browser_signing_public_key: signing });
+      const expiresAtMono = performance.now() + pairLifetimeMs;
       pending.current = { pairingId: session.pairingId, token: session.token };
       const qr: PairingQr = {
         browser_device_id: session.browserDeviceId,
@@ -122,7 +132,7 @@ export function PairScreen({ api, ensureKeys, onPaired, onRefused }: Props) {
         if (!alive.current) {
           return;
         }
-        if (Date.now() > session.expiresAtMs) {
+        if (performance.now() > expiresAtMono) {
           fail(t("pair.expired"));
 
           return;
@@ -161,10 +171,11 @@ export function PairScreen({ api, ensureKeys, onPaired, onRefused }: Props) {
 
           return;
         }
-        const record = pairedRecord(enrolled, qr, session.token, answer.phone);
+        const sealedToken = await sealToken(session.token, qr.browser_device_id, answer.phone.installation_id);
+        const record = pairedRecord(enrolled, qr, sealedToken, answer.phone);
         await writeDevice(record);
         const persisted = await navigator.storage?.persist?.().catch(() => false);
-        onPaired(record, persisted);
+        onPaired(record, session.token, persisted);
 
         return;
       }
@@ -185,7 +196,7 @@ export function PairScreen({ api, ensureKeys, onPaired, onRefused }: Props) {
             <QrCode text={phase.text} label={t("pair.qrLabel")} id="pairing-qr" />
             <div class="pair-side">
               <p class="hint">{t("pair.textHint")}</p>
-              <textarea id="pairing-qr-text" readOnly rows={6} value={phase.text} />
+              <textarea id="pairing-qr-text" readOnly rows={6} value={phase.text} spellcheck={false} autocomplete="off" />
             </div>
           </div>
           <p class="waiting-line" id="pair-waiting">

@@ -60,19 +60,22 @@ func TestHostAndOriginAllowlist(t *testing.T) {
 		{name: "flag, prefixed name", public: publicName, host: "evil." + tailnet, want: 421},
 		{name: "flag, rebinding host", public: publicName, host: "attacker.example", want: 421},
 		{name: "flag, empty host", public: publicName, host: "", want: 421},
-		{name: "flag, loopback", public: publicName, host: "127.0.0.1:8080", want: 200},
-		{name: "flag, loopback localhost", public: publicName, host: "localhost:8080", want: 200},
+		{name: "flag, loopback on API refused", public: publicName, host: "127.0.0.1:8080", want: 421},
+		{name: "flag, loopback localhost on API refused", public: publicName, host: "localhost:8080", want: 421},
+		{name: "flag, loopback on page refused", public: publicName, host: "127.0.0.1:8080", path: "/", want: 421},
 		{name: "flag, tailscale header on loopback", public: publicName, host: "127.0.0.1:8080", tailscale: true, want: 421},
+		{name: "flag, tailscale header on loopback healthz", public: publicName, host: "127.0.0.1:8080", path: "/healthz", tailscale: true, want: 421},
 		{name: "flag, tailscale header on localhost", public: publicName, host: "localhost:8080", tailscale: true, want: 421},
 		{name: "flag, public origin on public host", public: publicName, host: tailnet, origin: "https://" + tailnet, want: 200},
 		{name: "flag, public origin with :443 host", public: publicName, host: tailnet + ":443", origin: "https://" + tailnet, want: 200},
+		{name: "flag, mixed case public arg", public: "Mac.Example.TS.net", host: tailnet, origin: "https://" + tailnet, want: 200},
 		{name: "flag, http origin on public host", public: publicName, host: tailnet, origin: "http://" + tailnet, want: 403},
 		{name: "flag, origin with port", public: publicName, host: tailnet, origin: "https://" + tailnet + ":443", want: 403},
 		{name: "flag, upper case origin", public: publicName, host: tailnet, origin: "https://MAC.example.ts.net", want: 403},
 		{name: "flag, foreign origin on public host", public: publicName, host: tailnet, origin: "https://attacker.example", want: 403},
 		{name: "flag, loopback origin on public host", public: publicName, host: tailnet, origin: "http://localhost:8080", want: 403},
-		{name: "flag, public origin on loopback host", public: publicName, host: "localhost:8080", origin: "https://" + tailnet, want: 403},
-		{name: "flag, loopback origin on loopback host", public: publicName, host: "localhost:8080", origin: "http://localhost:8080", want: 200},
+		{name: "flag, public origin on loopback host", public: publicName, host: "localhost:8080", origin: "https://" + tailnet, want: 421},
+		{name: "flag, loopback origin on loopback host", public: publicName, host: "localhost:8080", origin: "http://localhost:8080", want: 421},
 		{name: "no flag, foreign origin", host: "localhost:8080", origin: "https://attacker.example", want: 403},
 		{name: "no flag, tailnet origin", host: "localhost:8080", origin: "https://" + tailnet, want: 403},
 		{name: "flag, healthz on public host", public: publicName, host: tailnet, path: "/healthz", want: 421},
@@ -99,6 +102,10 @@ func TestHostAndOriginAllowlist(t *testing.T) {
 			}
 			if got := recorder.Header().Get("Content-Security-Policy"); got != httpx.ContentSecurityPolicy {
 				t.Errorf("CSP %q", got)
+			}
+			wantHSTS := test.public != "" && test.want != 421 && httpx.IsPublicHost(test.public, test.host)
+			if got := recorder.Header().Get("Strict-Transport-Security"); (got != "") != wantHSTS {
+				t.Errorf("HSTS = %q, want present=%v", got, wantHSTS)
 			}
 		})
 	}

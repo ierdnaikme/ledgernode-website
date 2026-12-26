@@ -2,8 +2,8 @@ import { h, render } from "preact";
 import { SyncLine, staleDays, staleThresholdMs, syncedAt } from "../app/SyncLine";
 import type { Loaded } from "./sync";
 import { describe, expect, it } from "../test/runner";
-import { ApiClient } from "./api";
-import { FrameParser, openEvents } from "./events";
+import { ApiClient, NetworkError } from "./api";
+import { FrameParser, maxFrameBytes, openEvents } from "./events";
 
 describe("net/events", () => {
   it("parses the spec's frames across arbitrary chunk boundaries and skips pings", () => {
@@ -23,6 +23,23 @@ describe("net/events", () => {
 
   it("accepts CRLF line endings", () => {
     expect(new FrameParser().push('event: installation.wiped\r\ndata: {}\r\n\r\n')).toEqual([{ event: "installation.wiped", data: "{}" }]);
+  });
+
+  it("rejects oversized SSE lines and multi-line data frames", () => {
+    const parser = new FrameParser();
+    expect(() => parser.push("x".repeat(maxFrameBytes + 1))).toThrow("exceeded size limit");
+    const multi = new FrameParser();
+    const chunk = `data: ${"a".repeat(20 * 1024)}\n`;
+    multi.push(chunk);
+    multi.push(chunk);
+    multi.push(chunk);
+    let caught: unknown;
+    try {
+      multi.push(chunk);
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught instanceof NetworkError).toBe(true);
   });
 
   it("reconnects with the spec's delays, calls onOpen each time, and stops on an erase event", async () => {

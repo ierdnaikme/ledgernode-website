@@ -107,6 +107,7 @@ func TestUUIDOriginLabel(t *testing.T) {
 	for _, bad := range []string{
 		"https://localhost", "https://Example.com", "https://example.com/", "https://example.com:443", "https://example.com.",
 		"https://user@example.com", "http://example.com", "https://example.com/x", "https://-a.example.com", "https://a..com",
+		"https://1.2.3.4", "https://100.101.102.103", "https://a.1b",
 		"http://localhost:0", "http://localhost:08", "http://localhost:99999", "",
 	} {
 		if ValidOrigin(bad, true) {

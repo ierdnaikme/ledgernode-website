@@ -2,7 +2,7 @@ import { render } from "preact";
 import { DbError } from "../db/client";
 import { type Entry, InboxClient, type Transport } from "../inbox/client";
 import { cleanup, describe, expect, it } from "../test/runner";
-import { FileDropZone, FileImportButton, fileSend, formatFileSize, sendFiles } from "./DropZone";
+import { FileDropZone, FileImportButton, cancelFileSends, fileSend, formatFileSize, sendFiles } from "./DropZone";
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -190,5 +190,32 @@ describe("the file drop", () => {
     } finally {
       view.done();
     }
+  });
+
+  it("cancelFileSends aborts remaining files and never repopulates fileSend after lock", async () => {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const dropped: string[] = [];
+    const transport = (async (request: { type: string; [key: string]: unknown }) => {
+      if (request.type === "inbox.dropFile") {
+        dropped.push(String(request["name"]));
+        await held;
+        throw new Error("worker terminated");
+      }
+
+      return { type: request.type, entries: [], pending: [] };
+    }) as Transport;
+    const inbox = new InboxClient(transport, { onErase: () => undefined });
+    const sent = sendFiles(inbox, [new File(["%PDF-"], "secret.pdf"), new File(["x"], "second.csv")]);
+    await settle();
+    expect(fileSend.value?.name).toBe("secret.pdf");
+    cancelFileSends();
+    expect(fileSend.value).toBe(null);
+    release();
+    await sent;
+    expect(dropped).toEqual(["secret.pdf"]);
+    expect(fileSend.value).toBe(null);
   });
 });

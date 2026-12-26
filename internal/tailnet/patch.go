@@ -9,12 +9,15 @@ import (
 	"github.com/tailscale/hujson"
 )
 
-// PatchOptions maps each role's alias (PhoneHostAlias, AdminHostAlias, IPadHostAlias) to the
-// device it admits.
+// PatchOptions maps each selected role's alias (PhoneHostAlias, AdminHostAlias, and optionally
+// IPadHostAlias) to the device it admits.
 type PatchOptions struct {
 	Devices map[string]Device
-	// Wildcard reports that an allow-all rule remains, so a deny test would fail validation.
+	// Wildcard reports that a broad/allow-all rule remains, so deny tests would fail validation.
 	Wildcard bool
+	// OtherDevice, when non-nil and Wildcard is false, adds a negative policy test verifying that
+	// an unselected tailnet device cannot reach tag:ln-web on 443, 8080, or 9002.
+	OtherDevice *Device
 }
 
 type PatchOperation struct {
@@ -45,7 +48,7 @@ func BuildPolicyPatch(policy []byte, options PatchOptions) (PolicyPatch, error) 
 	if err != nil {
 		return PolicyPatch{}, err
 	}
-	hosts, err := requestedHosts(options.Devices)
+	hosts, selectedRoles, err := requestedHosts(options.Devices)
 	if err != nil {
 		return PolicyPatch{}, err
 	}
@@ -68,13 +71,13 @@ func BuildPolicyPatch(policy []byte, options PatchOptions) (PolicyPatch, error) 
 		hostsPresent = true
 	}
 
-	sources := grantSources()
+	sources := grantSources(selectedRoles)
 	if !grantAllows(document.Grants, sources) {
 		grant := policyGrant{Src: sources, Dst: []string{WebTag}, IP: []string{"tcp:443"}}
 		operations = appendArrayValue(operations, document.Grants != nil, "grants", grant)
 	}
 	testsPresent := document.Tests != nil
-	for _, test := range missingTests(document.Tests, !options.Wildcard) {
+	for _, test := range missingTests(document.Tests, selectedRoles, !options.Wildcard, options.OtherDevice) {
 		operations = appendArrayValue(operations, testsPresent, "tests", test)
 		testsPresent = true
 	}
@@ -111,37 +114,47 @@ func applyPolicyOperations(policy *hujson.Value, operations []PatchOperation) er
 	return nil
 }
 
-func requestedHosts(devices map[string]Device) (map[string]string, error) {
+func requestedHosts(devices map[string]Device) (map[string]string, []Role, error) {
 	hosts := make(map[string]string, 2*len(Roles))
 	selected := make([]Device, 0, len(Roles))
+	selectedRoles := make([]Role, 0, len(Roles))
+	known := make(map[string]bool, len(Roles))
 	for _, role := range Roles {
+		known[role.Alias] = true
 		device, ok := devices[role.Alias]
 		if !ok {
-			return nil, ErrInvalidSelection
+			if role.Optional {
+				continue
+			}
+
+			return nil, nil, ErrInvalidSelection
 		}
 		for _, other := range selected {
 			if sameDevice(device, other) {
-				return nil, ErrInvalidSelection
+				return nil, nil, ErrInvalidSelection
 			}
 		}
 		selected = append(selected, device)
+		selectedRoles = append(selectedRoles, role)
 		ipv4, ipv6, err := device.tailnetAddresses()
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		hosts[role.Alias] = ipv4
 		hosts[role.Alias+"-v6"] = ipv6
 	}
-	if len(devices) != len(Roles) {
-		return nil, ErrInvalidSelection
+	for alias := range devices {
+		if !known[alias] {
+			return nil, nil, ErrInvalidSelection
+		}
 	}
 
-	return hosts, nil
+	return hosts, selectedRoles, nil
 }
 
-func grantSources() []string {
-	sources := make([]string, 0, 2*len(Roles))
-	for _, role := range Roles {
+func grantSources(roles []Role) []string {
+	sources := make([]string, 0, 2*len(roles))
+	for _, role := range roles {
 		sources = append(sources, role.Alias, role.Alias+"-v6")
 	}
 
@@ -159,30 +172,67 @@ func grantAllows(grants []policyGrant, sources []string) bool {
 	return false
 }
 
-// missingTests returns one new test per role whose acceptance (and, without a wildcard rule, whose
-// denial of SSH) is not yet asserted by some existing test. Existing tests are never edited.
-func missingTests(tests []policyTest, includeDeny bool) []policyTest {
+// missingTests returns one new test per selected role whose acceptance of 443 (and, without a
+// wildcard rule, whose denial of SSH and internal loopback ports 8080 and 9002) is not yet
+// asserted by some existing test. When includeDeny and otherDevice are set, it also adds a
+// negative test verifying that an unselected tailnet device is denied access to tag:ln-web.
+// Existing tests are never edited.
+func missingTests(tests []policyTest, roles []Role, includeDeny bool, otherDevice *Device) []policyTest {
 	const accept = WebTag + ":443"
-	const deny = WebTag + ":22"
-	missing := make([]policyTest, 0, len(Roles))
-	for _, role := range Roles {
-		accepted, denied := false, false
+	roleDenies := []string{WebTag + ":22", WebTag + ":8080", WebTag + ":9002"}
+	missing := make([]policyTest, 0, len(roles)+1)
+	for _, role := range roles {
+		accepted := false
+		denied := make(map[string]bool, len(roleDenies))
 		for _, test := range tests {
 			if test.Src != role.Alias {
 				continue
 			}
 			accepted = accepted || slices.Contains(test.Accept, accept)
-			denied = denied || slices.Contains(test.Deny, deny)
+			for _, target := range roleDenies {
+				if slices.Contains(test.Deny, target) {
+					denied[target] = true
+				}
+			}
 		}
 		test := policyTest{Src: role.Alias}
 		if !accepted {
 			test.Accept = []string{accept}
 		}
-		if includeDeny && !denied {
-			test.Deny = []string{deny}
+		if includeDeny {
+			for _, target := range roleDenies {
+				if !denied[target] {
+					test.Deny = append(test.Deny, target)
+				}
+			}
 		}
 		if test.Accept != nil || test.Deny != nil {
 			missing = append(missing, test)
+		}
+	}
+	if includeDeny && otherDevice != nil {
+		if otherIPv4, _, err := otherDevice.tailnetAddresses(); err == nil {
+			otherDenies := []string{WebTag + ":443", WebTag + ":8080", WebTag + ":9002"}
+			denied := make(map[string]bool, len(otherDenies))
+			for _, test := range tests {
+				if test.Src != otherIPv4 {
+					continue
+				}
+				for _, target := range otherDenies {
+					if slices.Contains(test.Deny, target) {
+						denied[target] = true
+					}
+				}
+			}
+			test := policyTest{Src: otherIPv4}
+			for _, target := range otherDenies {
+				if !denied[target] {
+					test.Deny = append(test.Deny, target)
+				}
+			}
+			if test.Deny != nil {
+				missing = append(missing, test)
+			}
 		}
 	}
 

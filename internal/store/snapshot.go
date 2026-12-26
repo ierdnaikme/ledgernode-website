@@ -28,7 +28,7 @@ type Snapshot struct {
 // LatestVersion returns the version in the latest slot, or 0 when there is none. It reads no blob.
 func (s *Store) LatestVersion(ctx context.Context) (int64, error) {
 	var version int64
-	err := s.db.QueryRowContext(ctx, `SELECT version FROM snapshots WHERE slot = 'latest'`).Scan(&version)
+	err := s.readDB.QueryRowContext(ctx, `SELECT version FROM snapshots WHERE slot = 'latest'`).Scan(&version)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, nil
 	}
@@ -42,7 +42,7 @@ func (s *Store) LatestVersion(ctx context.Context) (int64, error) {
 // Latest returns the latest slot, or ErrNoSnapshot. The connection is held only for the read.
 func (s *Store) Latest(ctx context.Context) (Snapshot, error) {
 	var snapshot Snapshot
-	err := s.db.QueryRowContext(ctx, `SELECT version, envelope FROM snapshots WHERE slot = 'latest'`).
+	err := s.readDB.QueryRowContext(ctx, `SELECT version, envelope FROM snapshots WHERE slot = 'latest'`).
 		Scan(&snapshot.Version, &snapshot.Envelope)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Snapshot{}, ErrNoSnapshot

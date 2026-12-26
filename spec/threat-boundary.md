@@ -39,9 +39,9 @@ The server stores and relays ciphertext. It sees:
 - the setup token's hash, and every token's hash.
 
 The setup address is logged once, by the server itself, at start. It is operator material and gets
-the same handling as a password until the installation is claimed. It carries the one-time setup
-token. The server never logs any other token, a request body, an envelope or an `Authorization`
-header.
+the same handling as a password until the installation is claimed or the one-time setup token it
+carries expires, one hour after it was made. The server never logs any other token, a request body,
+an envelope or an `Authorization` header.
 
 It does not see any amount, account, payee, note, category or date of the ledger, or of an inbox
 item, and it does not see what the phone decided. It holds no key that opens a snapshot or an item
@@ -95,9 +95,9 @@ item, and it does not see what the phone decided. It holds no key that opens a s
 
 ## 4. What a browser protects
 
-- **A copied browser profile or a Time Machine backup** holds only wrapped keys, ciphertext and a
-  token. The secret that unwraps the keys stays with the passkey provider, and a browser without
-  PRF is never paired (D2).
+- **A copied browser profile or a Time Machine backup** holds only wrapped keys, ciphertext, a token
+  sealed to the browser's own key, and the random IDs and times of withdrawn items. The secret that
+  unwraps the keys stays with the passkey provider, and a browser without PRF is never paired (D2).
 - **Private keys cannot be exported** from the page: they are non-extractable once unwrapped.
 - **The plaintext ledger** exists only in worker memory while the tab is unlocked. Closing the tab
   locks, and the page locks after 15 idle minutes.

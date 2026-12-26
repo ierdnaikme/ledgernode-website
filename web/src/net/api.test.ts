@@ -56,6 +56,8 @@ describe("net/api", () => {
     for (const [status, code, erase] of [
       [401, "unknown_device", true],
       [401, "device_revoked", true],
+      [500, "unknown_device", false],
+      [400, "device_revoked", false],
       [401, "unauthorized", false],
       [404, "pairing_expired", false],
       [429, "rate_limited", false],

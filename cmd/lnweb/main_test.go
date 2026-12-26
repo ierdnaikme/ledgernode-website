@@ -102,6 +102,10 @@ func TestServeAndHealthcheck(t *testing.T) {
 	if code := run(ctx, []string{"healthcheck", "--url", "http://127.0.0.1:1/healthz", "--timeout", "1s"}, &out, &errOut); code != 1 {
 		t.Fatalf("unreachable healthcheck = %d", code)
 	}
+	errOut.Reset()
+	if code := run(ctx, []string{"healthcheck", "--url", "https://example.com/healthz"}, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "loopback") {
+		t.Fatalf("non-loopback healthcheck = %d, %s", code, errOut.String())
+	}
 
 	cancel()
 	select {
@@ -215,6 +219,7 @@ func TestServeAssetsDirRefusals(t *testing.T) {
 		{"missing", []string{"--assets-dir", filepath.Join(dir, "nope")}, "no such file"},
 		{"not a directory", []string{"--assets-dir", file}, "not a directory"},
 		{"non-loopback", []string{"--listen", "0.0.0.0:0", "--assets-dir", dir}, "--assets-dir is accepted only with a loopback"},
+		{"with public-host", []string{"--public-host", "mac.example.ts.net", "--assets-dir", dir}, "--assets-dir cannot be used with --public-host"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -331,6 +336,7 @@ func TestServeTestAssetsDirRefusals(t *testing.T) {
 		{"non-loopback", []string{"--listen", "0.0.0.0:0", "--test-assets-dir", dir}, "--test-assets-dir is accepted only with a loopback"},
 		{"tailnet address", []string{"--listen", "100.64.0.1:0", "--test-assets-dir", dir}, "--test-assets-dir is accepted only with a loopback"},
 		{"empty host", []string{"--listen", ":0", "--test-assets-dir", dir}, "--test-assets-dir is accepted only with a loopback"},
+		{"with public-host", []string{"--public-host", "mac.example.ts.net", "--test-assets-dir", dir}, "--test-assets-dir cannot be used with --public-host"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

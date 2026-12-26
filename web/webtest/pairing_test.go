@@ -147,11 +147,11 @@ var enrolledMembers = []string{
 	"wrappedRecipientKey", "wrappedSigningKey",
 }
 
-// pairedMembers adds the pins and the token.
+// pairedMembers adds the pins and the HPKE-sealed bearer token.
 var pairedMembers = func() []string {
 	members := append(slices.Clone(enrolledMembers),
 		"deviceId", "installationId", "origin", "pairedAtMs", "phoneDeviceId", "phoneInboxPublicKey",
-		"phoneSigningPublicKey", "token")
+		"phoneSigningPublicKey", "sealedToken")
 	slices.Sort(members)
 
 	return members

@@ -173,7 +173,8 @@ func validDNSName(h string) bool {
 	if len(h) < 3 || len(h) > 253 || !strings.Contains(h, ".") {
 		return false
 	}
-	for _, label := range strings.Split(h, ".") {
+	labels := strings.Split(h, ".")
+	for _, label := range labels {
 		if len(label) < 1 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
 			return false
 		}
@@ -183,6 +184,9 @@ func validDNSName(h string) bool {
 				return false
 			}
 		}
+	}
+	if last := labels[len(labels)-1]; last[0] >= '0' && last[0] <= '9' {
+		return false
 	}
 
 	return true

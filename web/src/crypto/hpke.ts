@@ -53,6 +53,9 @@ async function labeledExtract(suite: Bytes, salt: Bytes, label: string, ikm: Byt
 
 /** RFC 9180 section 4: LabeledExpand(prk, label, info, L), then HKDF-Expand (RFC 5869 section 2.3). */
 async function labeledExpand(suite: Bytes, prk: Bytes, label: string, info: Bytes, length: number): Promise<Bytes> {
+  if (!Number.isInteger(length) || length < 0 || length > 255 * hashLength) {
+    throw new HpkeError(`invalid expand length ${length}`);
+  }
   const labeledInfo = concat(i2osp2(length), versionLabel, suite, utf8(label), info);
   const out = new Uint8Array(length);
   let previous: Bytes = new Uint8Array(0);
@@ -68,8 +71,11 @@ async function labeledExpand(suite: Bytes, prk: Bytes, label: string, info: Byte
 /** RFC 9180 section 4.1: ExtractAndExpand(dh, kem_context). */
 async function extractAndExpand(dh: Bytes, kemContext: Bytes): Promise<Bytes> {
   const prk = await labeledExtract(kemSuiteId, new Uint8Array(0), "eae_prk", dh);
-
-  return labeledExpand(kemSuiteId, prk, "shared_secret", kemContext, nSecret);
+  try {
+    return await labeledExpand(kemSuiteId, prk, "shared_secret", kemContext, nSecret);
+  } finally {
+    prk.fill(0);
+  }
 }
 
 function checkPublicKey(publicKey: Bytes, what: string): void {
@@ -167,11 +173,14 @@ export async function keySchedule(sharedSecret: Bytes, info: Bytes): Promise<{ k
   const infoHash = await labeledExtract(hpkeSuiteId, empty, "info_hash", info);
   const context = concat(Uint8Array.of(modeBase), pskIdHash, infoHash);
   const secret = await labeledExtract(hpkeSuiteId, sharedSecret, "secret", empty);
-
-  return {
-    key: await labeledExpand(hpkeSuiteId, secret, "key", context, nK),
-    baseNonce: await labeledExpand(hpkeSuiteId, secret, "base_nonce", context, nN),
-  };
+  try {
+    return {
+      key: await labeledExpand(hpkeSuiteId, secret, "key", context, nK),
+      baseNonce: await labeledExpand(hpkeSuiteId, secret, "base_nonce", context, nN),
+    };
+  } finally {
+    secret.fill(0);
+  }
 }
 
 function aesKey(key: Bytes, usage: "encrypt" | "decrypt"): Promise<CryptoKey> {
@@ -199,18 +208,35 @@ export interface Sender {
  */
 export async function sender(recipientPublicKey: Bytes, info: Bytes, ephemeral?: Ephemeral): Promise<Sender> {
   const encapsulation = await encap(recipientPublicKey, ephemeral);
-  const { key, baseNonce } = await keySchedule(encapsulation.sharedSecret, info);
+  let key: Bytes;
+  let baseNonce: Bytes;
+  try {
+    ({ key, baseNonce } = await keySchedule(encapsulation.sharedSecret, info));
+  } finally {
+    encapsulation.dh.fill(0);
+    encapsulation.sharedSecret.fill(0);
+  }
+  let used = false;
 
   return {
     enc: encapsulation.enc,
     async seal(aad, plaintext) {
-      const ciphertext = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: baseNonce, additionalData: aad, tagLength: tagBits },
-        await aesKey(key, "encrypt"),
-        plaintext,
-      );
+      if (used) {
+        throw new HpkeError("HPKE sender context is single-use");
+      }
+      used = true;
+      try {
+        const ciphertext = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: baseNonce, additionalData: aad, tagLength: tagBits },
+          await aesKey(key, "encrypt"),
+          plaintext,
+        );
 
-      return new Uint8Array(ciphertext);
+        return new Uint8Array(ciphertext);
+      } finally {
+        key.fill(0);
+        baseNonce.fill(0);
+      }
     },
   };
 }
@@ -243,9 +269,13 @@ export async function open(
   aad: Bytes,
   ciphertext: Bytes,
 ): Promise<Bytes> {
+  let dhBytes: Bytes | undefined;
+  let sharedSecret: Bytes | undefined;
+  let key: Bytes | undefined;
+  let baseNonce: Bytes | undefined;
   try {
-    const { sharedSecret } = await decap(recipientPrivateKey, recipientPublicKey, enc);
-    const { key, baseNonce } = await keySchedule(sharedSecret, info);
+    ({ dh: dhBytes, sharedSecret } = await decap(recipientPrivateKey, recipientPublicKey, enc));
+    ({ key, baseNonce } = await keySchedule(sharedSecret, info));
     const plaintext = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: baseNonce, additionalData: aad, tagLength: tagBits },
       await aesKey(key, "decrypt"),
@@ -255,5 +285,10 @@ export async function open(
     return new Uint8Array(plaintext);
   } catch (error) {
     throw new HpkeError("HPKE open failed", { cause: error });
+  } finally {
+    dhBytes?.fill(0);
+    sharedSecret?.fill(0);
+    key?.fill(0);
+    baseNonce?.fill(0);
   }
 }

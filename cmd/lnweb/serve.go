@@ -23,8 +23,9 @@ import (
 )
 
 const (
-	defaultListenAddress = "127.0.0.1:8080"
-	shutdownGrace        = 5 * time.Second
+	defaultListenAddress     = "127.0.0.1:8080"
+	shutdownGrace            = 5 * time.Second
+	maxConcurrentConnections = 256
 )
 
 // chooseAssets returns the embedded build, or the --assets-dir directory. The flag is accepted
@@ -86,6 +87,12 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 		if public, err = httpx.ValidatePublicHost(*publicFlag); err != nil {
 			return err
 		}
+	}
+	if public != "" && *assetsDir != "" {
+		return errors.New("--assets-dir cannot be used with --public-host")
+	}
+	if public != "" && *testAssetsDir != "" {
+		return errors.New("--test-assets-dir cannot be used with --public-host")
 	}
 	if *sidecarURL != "" {
 		if err := checkSidecarURL(*sidecarURL); err != nil {
@@ -173,8 +180,14 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 	if *sidecarURL != "" {
 		ticker := time.NewTicker(sidecarProbeInterval)
 		defer ticker.Stop()
+		probeClient := &http.Client{
+			Timeout: sidecarProbeTimeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		}
 		go func() {
-			err := watchSidecar(ctx, ticker.C, probeSidecar(&http.Client{Timeout: sidecarProbeTimeout}, *sidecarURL),
+			err := watchSidecar(ctx, ticker.C, probeSidecar(probeClient, *sidecarURL),
 				sidecarMaxFailures, slog.New(slog.NewTextHandler(stderr, nil)))
 			watchdogResult <- err
 			if err != nil {
@@ -189,7 +202,7 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 
 		return err
 	}
-	serveErr := server.Serve(listener)
+	serveErr := server.Serve(httpx.LimitListener(listener, maxConcurrentConnections))
 	close(serving)
 	<-shutdownComplete
 	select {

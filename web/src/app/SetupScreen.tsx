@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n/i18n";
 import type { ApiClient } from "../net/api";
 import { encodeClaimQr } from "../spec/webpair";
@@ -23,6 +23,16 @@ interface Props {
 export function SetupScreen({ api, setupToken, onClaimed }: Props) {
   const text = encodeClaimQr({ origin: location.origin, setup_token: setupToken });
   const [copied, setCopied] = useState(false);
+  const copiedRef = useRef(false);
+
+  const clearCopiedClipboard = () => {
+    if (!copiedRef.current) {
+      return;
+    }
+    copiedRef.current = false;
+    // Best-effort clear so a copied setup QR payload does not linger in the system clipboard.
+    void navigator.clipboard?.writeText?.("").catch(() => undefined);
+  };
 
   useEffect(() => {
     let stopped = false;
@@ -30,6 +40,7 @@ export function SetupScreen({ api, setupToken, onClaimed }: Props) {
       while (!stopped) {
         try {
           if ((await api.status()) === "claimed") {
+            clearCopiedClipboard();
             onClaimed();
 
             return;
@@ -44,11 +55,13 @@ export function SetupScreen({ api, setupToken, onClaimed }: Props) {
 
     return () => {
       stopped = true;
+      clearCopiedClipboard();
     };
   }, [api, onClaimed]);
 
   const copy = () => {
     void navigator.clipboard.writeText(text).then(() => {
+      copiedRef.current = true;
       setCopied(true);
     });
   };
@@ -63,7 +76,7 @@ export function SetupScreen({ api, setupToken, onClaimed }: Props) {
         <QrCode text={text} label={t("setup.qrLabel")} id="claim-qr" />
         <div class="pair-side">
           <p class="hint">{t("setup.textHint")}</p>
-          <textarea id="claim-qr-text" readOnly rows={3} value={text} />
+          <textarea id="claim-qr-text" readOnly rows={3} value={text} spellcheck={false} autocomplete="off" />
           <button type="button" id="copy-claim" class="secondary" onClick={copy}>
             <Icon name={copied ? "check" : "copy"} size={18} />
             <span>{copied ? t("setup.copied") : t("setup.copy")}</span>

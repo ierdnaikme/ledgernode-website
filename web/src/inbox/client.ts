@@ -30,6 +30,8 @@ export type Transport = <R extends { readonly type: string }>(
 export interface InboxClientOptions {
   /** The browser is no longer paired (the worker saw unknown_device or device_revoked): erase. */
   onErase: (code: string) => void;
+  /** One or more previously withdrawn entries were fetched before withdrawal and applied on the phone. */
+  onLateApplied?: (count: number) => void;
   /** Resolves after ms. Replaces setTimeout in a test. */
   sleep?: (ms: number) => Promise<void>;
 }
@@ -42,6 +44,7 @@ type Listed = { entries: Entry[]; pending?: PendingChange[]; imported?: Imported
 export class InboxClient {
   readonly #send: Transport;
   readonly #onErase: (code: string) => void;
+  readonly #onLateApplied: ((count: number) => void) | undefined;
   readonly #sleep: (ms: number) => Promise<void>;
   #attempt = 0;
   #timer: { cancelled: boolean } | undefined;
@@ -59,6 +62,7 @@ export class InboxClient {
   constructor(transport: Transport | MirrorClient, options: InboxClientOptions) {
     this.#send = typeof transport === "function" ? transport : (request, onNotice) => transport.request(request, onNotice);
     this.#onErase = options.onErase;
+    this.#onLateApplied = options.onLateApplied;
     this.#sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }
 
@@ -182,7 +186,10 @@ export class InboxClient {
       return;
     }
     if (inbox !== null) {
-      await this.#call("inbox.outcomes", { inbox });
+      const { lateApplied } = await this.#call<{ lateApplied?: string[] }>("inbox.outcomes", { inbox });
+      if (lateApplied !== undefined && lateApplied.length > 0) {
+        this.#onLateApplied?.(lateApplied.length);
+      }
     }
     await this.reconcile("ingest");
     this.#scheduleRetry(this.status.value);

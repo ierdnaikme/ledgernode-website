@@ -123,7 +123,7 @@ describe("webpair field rules", () => {
     for (const origin of ["https://ln-web.example.ts.net", "https://a.b"]) {
       expect(validOrigin(origin, false)).toBe(true);
     }
-    for (const origin of ["https://localhost", "https://a.b/", "https://a.b:8443", "https://A.b", "http://a.b", "https://a.b.", "https://-a.b", "https://u@a.b", "https://a..b"]) {
+    for (const origin of ["https://localhost", "https://a.b/", "https://a.b:8443", "https://A.b", "http://a.b", "https://a.b.", "https://-a.b", "https://u@a.b", "https://a..b", "https://1.2.3.4", "https://100.101.102.103", "https://a.1b"]) {
       expect(validOrigin(origin, false)).toBe(false);
     }
     expect(validOrigin("http://localhost:8080", false)).toBe(false);

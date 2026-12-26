@@ -17,7 +17,9 @@ An installation starts unclaimed. The first phone to present the setup token cla
 1. **Setup token.** The server makes 32 random bytes and stores only their SHA-256. It logs the
    setup address `https://<public-host>/#setup=<setup_token>` once (or
    `http://localhost:<port>/#setup=<setup_token>` when `--public-host` is not set). Every start of an unclaimed
-   installation makes a fresh token and replaces the old hash. Wipe and reset do the same.
+   installation makes a fresh token and replaces the old hash. Wipe and reset do the same. A token
+   expires one hour after it was made. An expired token is a wrong one (`401 bad_setup_token`), and
+   a restart makes the next.
 2. **Claim QR code.** A page opened with `#setup=` MUST first remove the fragment with
    `history.replaceState`. It then shows a QR code and the same text with a copy button. The text
    is this object, with members in this order and no whitespace:
@@ -176,14 +178,24 @@ and keeping the other two stores as they are. The database holds no plaintext le
 | `credentialId`, `prfSalt`, `label` | the passkey credential ID; 32 random bytes used as the PRF `eval.first` input; the browser label |
 | `recipientPublicKey`, `signingPublicKey` | 65 bytes each |
 | `wrappedRecipientKey`, `wrappedSigningKey` | each `{iv, bytes}`: the private key as `pkcs8`, wrapped with AES-256-GCM, additional data `ASCII("LNWEB-KEYWRAP-v1/recipient")` or `ASCII("LNWEB-KEYWRAP-v1/signing")` |
-| once paired: `origin`, `installationId`, `deviceId`, `token`, `phoneDeviceId`, `phoneSigningPublicKey`, `phoneInboxPublicKey`, `pairedAtMs` | the pins and the bearer token |
+| once paired: `origin`, `installationId`, `deviceId`, `sealedToken`, `phoneDeviceId`, `phoneSigningPublicKey`, `phoneInboxPublicKey`, `pairedAtMs` | the pins, and the bearer token as `{enc, ciphertext}` |
+
+The bearer token's 43 characters are sealed with HPKE to the browser's own recipient key (base mode,
+the suite of the envelope, one message), with `info = ASCII("LNWEB-TOKEN-v1")` and
+`aad = ASCII("LNWEB-TOKEN-AAD-v1") || 0x00 || deviceId || 0x00 || installationId`, both IDs as 36
+ASCII bytes. `enc` is 65 bytes and `ciphertext` 59. The worker opens it at unlock, and the token in
+clear exists only in the page's memory while the browser is unlocked. Earlier builds stored `token`
+in clear instead. A browser that finds one at unlock replaces it with `sealedToken`.
 
 A pairing in progress lives in memory only. Reloading the page starts again, and the old session
 expires.
 
-**`mirror`**, one record under the key `"latest"`: `highestVersion`, `envelope` (the ciphertext),
+**`mirror`**, two records. Under the key `"latest"`: `highestVersion`, `envelope` (the ciphertext),
 `envelopeVersion`, `createdAtMs` and `interfaceLanguage`. The language is not secret, and it lets
-the lock screen use the phone's language.
+the lock screen use the phone's language. Under the key `"withdrawn"`: a list of
+`{itemId, withdrawnAtMs}`, the last 1,000 items the browser withdrew or replaced. Withdrawal is best
+effort ([`inbox.md`](inbox.md)), so when a snapshot reports a listed item as `applied`, the browser
+tells the user and drops it from the list.
 
 **`outbox`** (version 2), one record per item the browser has proposed, keyed by `itemId`. It
 lets the browser show its entries again after a reload or a relock, and it holds no plaintext: the
@@ -251,9 +263,9 @@ MAC check. It MUST NOT erase on a network error or a `5xx`.
 | Phone payload members | `installation_id`, `phone_device_id`, `phone_inbox_public_key`, `phone_signing_public_key`, `protocol`, `v` |
 | Complete request members | `confirmation_mac`, `phone` |
 | Status answer members | `state` (`waiting`, `completed`, `cancelled`); with `completed`: `confirmation_mac`, `phone` |
-| Domain strings | `LNWEB-PAIR-CONFIRM-v1`, `LNWEB-UNLOCK-v1`, `LNWEB-KEYWRAP-v1/recipient`, `LNWEB-KEYWRAP-v1/signing`, `LNWEB-OUTBOX-v1`, `LNWEB-OUTBOX-AAD-v1` |
-| IndexedDB | database `ln-web` version 2 (version 1 had the first two stores); stores `device` (key `self`), `mirror` (key `latest`) and `outbox` (key `itemId`) |
+| Domain strings | `LNWEB-PAIR-CONFIRM-v1`, `LNWEB-UNLOCK-v1`, `LNWEB-KEYWRAP-v1/recipient`, `LNWEB-KEYWRAP-v1/signing`, `LNWEB-OUTBOX-v1`, `LNWEB-OUTBOX-AAD-v1`, `LNWEB-TOKEN-v1`, `LNWEB-TOKEN-AAD-v1` |
+| IndexedDB | database `ln-web` version 2 (version 1 had the first two stores); stores `device` (key `self`), `mirror` (keys `latest` and `withdrawn`) and `outbox` (key `itemId`) |
 | Outbox record members | `itemId`, `createdAtMs`, `updatedAtMs`, `state`, `reason`, `item`, `local` (`enc`, `ciphertext`) |
 | Outbox states | `queued`, `sent`, `processed`, `withdrawn`, `declined`, `invalid`, `failed`, `conflicted` |
-| Lifetimes and limits | session 10 minutes; completed or cancelled session readable 120 s; 8 waiting sessions; 16 browsers; idle lock 15 minutes; poll every 1 s |
+| Lifetimes and limits | setup token 1 hour; session 10 minutes; completed or cancelled session readable 120 s; 8 waiting sessions; 16 browsers; idle lock 15 minutes; poll every 1 s |
 | Payload error codes | `payload.malformed`, `payload.unsupported`, `payload.bad_origin`, `payload.bad_key`, `payload.bad_label`, `payload.bad_id`, `payload.bad_secret`, `payload.bad_token`, `payload.bad_mac`, `pair.origin_mismatch`, `pair.mac_mismatch` |

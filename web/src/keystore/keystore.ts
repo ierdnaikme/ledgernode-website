@@ -4,11 +4,12 @@
 // non-extractable keys and lets the extractable copies go. Unlock unwraps the stored keys again.
 // The unwrapped keys live in this worker's memory until it is terminated. No window, no document.
 
-import { type Bytes, bytesToHex, utf8 } from "../crypto/bytes";
+import { type Bytes, bytesToHex, concat, utf8 } from "../crypto/bytes";
+import { open as hpkeOpen, seal as hpkeSeal } from "../crypto/hpke";
 import type { Response } from "../db/protocol";
 import { unknownId } from "../db/protocol";
-import { type DeviceRecord, type EnrolledDevice, type WrappedKey, eraseAll, readDevice, writeDevice } from "./idb";
-import { recipientWrapData, signingWrapData } from "./wrap";
+import { type DeviceRecord, type EnrolledDevice, type SealedToken, type WrappedKey, eraseAll, readDevice, writeDevice } from "./idb";
+import { recipientWrapData, signingWrapData, tokenSealAadPrefix, tokenSealInfo } from "./wrap";
 
 const ecdh = { name: "ECDH", namedCurve: "P-256" } as const;
 const ecdsa = { name: "ECDSA", namedCurve: "P-256" } as const;
@@ -44,11 +45,44 @@ export interface EnrollInput {
 export type KeystoreRequest =
   | { readonly id: number; readonly type: "keystore.enroll"; readonly input: EnrollInput }
   | { readonly id: number; readonly type: "keystore.unlock"; readonly wrappingKey: CryptoKey }
+  | { readonly id: number; readonly type: "keystore.sealToken"; readonly token: string; readonly deviceId: string; readonly installationId: string }
   | { readonly id: number; readonly type: "keystore.info" }
   | { readonly id: number; readonly type: "keystore.erase" };
 
-export type KeyInfoResponse = { readonly id: number; readonly ok: true; readonly type: "keystore.info"; readonly info: KeyInfo };
+export type KeyInfoResponse = { readonly id: number; readonly ok: true; readonly type: "keystore.info"; readonly info: KeyInfo; readonly token?: string };
+export type SealedTokenResponse = { readonly id: number; readonly ok: true; readonly type: "keystore.sealToken"; readonly sealedToken: SealedToken };
 export type KeystoreDoneResponse = { readonly id: number; readonly ok: true; readonly type: "keystore.erase" };
+
+const bearerTokenPattern = /^[A-Za-z0-9_-]{43}$/;
+
+function tokenAad(deviceId: string, installationId: string): Bytes {
+  return concat(utf8(tokenSealAadPrefix), utf8("\0"), utf8(deviceId), utf8("\0"), utf8(installationId));
+}
+
+/** Seals the bearer token to this browser's own recipient public key so it is never stored in plaintext. */
+export async function sealBearerToken(recipientPublicKey: Bytes, token: string, deviceId: string, installationId: string): Promise<SealedToken> {
+  if (!bearerTokenPattern.test(token)) {
+    throw new Error("malformed bearer token");
+  }
+  const sealed = await hpkeSeal(recipientPublicKey, utf8(tokenSealInfo), tokenAad(deviceId, installationId), utf8(token));
+
+  return { enc: sealed.enc, ciphertext: sealed.ciphertext };
+}
+
+/** Opens a sealed bearer token with the browser's unwrapped non-extractable recipient key. */
+export async function openBearerToken(keys: BrowserKeys, sealed: SealedToken, deviceId: string, installationId: string): Promise<string> {
+  const plain = await hpkeOpen(keys.recipientKey, keys.recipientPublicKey, sealed.enc, utf8(tokenSealInfo), tokenAad(deviceId, installationId), sealed.ciphertext);
+  try {
+    const token = new TextDecoder("utf-8", { fatal: true }).decode(plain);
+    if (!bearerTokenPattern.test(token)) {
+      throw new Error("unsealed bearer token is malformed");
+    }
+
+    return token;
+  } finally {
+    plain.fill(0);
+  }
+}
 
 // ---- The key operations ----
 
@@ -147,13 +181,16 @@ export async function describe(keys: BrowserKeys, record: DeviceRecord): Promise
 
 export interface KeystoreHandler {
   /** Handles a keystore.* message; undefined for any other message. */
-  handle(message: unknown): Promise<Response | KeyInfoResponse | KeystoreDoneResponse> | undefined;
+  handle(message: unknown): Promise<Response | KeyInfoResponse | SealedTokenResponse | KeystoreDoneResponse> | undefined;
   /** The keys unwrapped by the last enroll or unlock, for the mirror session (M20 onwards). */
   keys(): BrowserKeys | undefined;
+  /** The unsealed bearer token held in worker memory while unlocked, for the outbox. */
+  token(): string | undefined;
 }
 
 export function createKeystoreHandler(): KeystoreHandler {
   let held: BrowserKeys | undefined;
+  let heldToken: string | undefined;
 
   async function info(id: number): Promise<KeyInfoResponse> {
     const record = await readDevice();
@@ -161,16 +198,31 @@ export function createKeystoreHandler(): KeystoreHandler {
       throw new Error("locked: enroll or unlock first");
     }
 
-    return { id, ok: true, type: "keystore.info", info: await describe(held, record) };
+    return {
+      id,
+      ok: true,
+      type: "keystore.info",
+      info: await describe(held, record),
+      ...(heldToken === undefined ? {} : { token: heldToken }),
+    };
   }
 
   return {
     keys: () => held,
+    token: () => heldToken,
     handle(message) {
       if (typeof message !== "object" || message === null) {
         return undefined;
       }
-      const request = message as { id?: unknown; type?: unknown; input?: Partial<EnrollInput>; wrappingKey?: unknown };
+      const request = message as {
+        id?: unknown;
+        type?: unknown;
+        input?: Partial<EnrollInput>;
+        wrappingKey?: unknown;
+        token?: unknown;
+        deviceId?: unknown;
+        installationId?: unknown;
+      };
       if (typeof request.type !== "string" || !request.type.startsWith("keystore.")) {
         return undefined;
       }
@@ -193,17 +245,48 @@ export function createKeystoreHandler(): KeystoreHandler {
                 throw new Error("malformed keystore.enroll");
               }
               held = await enroll(input as EnrollInput);
+              heldToken = undefined;
 
               return await info(id);
             }
-            case "keystore.unlock":
+            case "keystore.unlock": {
               held = await unlock(request.wrappingKey as CryptoKey);
+              heldToken = undefined;
+              const record = await readDevice();
+              if (record?.stage === "paired") {
+                if (record.sealedToken !== undefined) {
+                  heldToken = await openBearerToken(held, record.sealedToken, record.deviceId, record.installationId);
+                } else if (typeof record.token === "string") {
+                  heldToken = record.token;
+                  const sealedToken = await sealBearerToken(held.recipientPublicKey, record.token, record.deviceId, record.installationId);
+                  const { token: _legacy, ...rest } = record;
+                  await writeDevice({ ...rest, sealedToken });
+                }
+              }
 
               return await info(id);
+            }
+            case "keystore.sealToken": {
+              if (held === undefined) {
+                throw new Error("locked: enroll or unlock first");
+              }
+              if (
+                typeof request.token !== "string" ||
+                typeof request.deviceId !== "string" ||
+                typeof request.installationId !== "string"
+              ) {
+                throw new Error("malformed keystore.sealToken");
+              }
+              const sealedToken = await sealBearerToken(held.recipientPublicKey, request.token, request.deviceId, request.installationId);
+              heldToken = request.token;
+
+              return { id, ok: true, type: "keystore.sealToken", sealedToken } as const;
+            }
             case "keystore.info":
               return await info(id);
             case "keystore.erase":
               held = undefined;
+              heldToken = undefined;
               await eraseAll();
 
               return { id, ok: true, type: "keystore.erase" } as const;

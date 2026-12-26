@@ -121,7 +121,7 @@ export class ApiClient {
     if (code === undefined) {
       throw new NetworkError(`HTTP ${response.status} without an API error body`);
     }
-    if (eraseCodes.has(code)) {
+    if (response.status === 401 && eraseCodes.has(code)) {
       this.#onErase?.(code);
     }
     throw new ApiError(response.status, code);

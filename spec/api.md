@@ -74,14 +74,14 @@ The server stores only the SHA-256 of a token. Failures answer, in this order:
 
 **`Origin`.** A request that carries an `Origin` header MUST carry the server's own origin, or
 `403 forbidden_origin` follows. In production the server's origin is
-`https://<public-host>`. For loopback hosts, loopback origins are accepted too. The phone sends no
-`Origin`.
+`https://<public-host>`. Without `--public-host`, loopback origins are accepted on loopback hosts
+instead. The phone sends no `Origin`.
 
 **`Host`.** Without `--public-host`, the server accepts only the loopback
 hosts `127.0.0.1`, `::1` and `localhost`, and answers `421 misdirected` to any other, and to any
 request that carries `Tailscale-User-Login` with a loopback host. With the option, the server
-accepts `<public-host>` and `<public-host>:443`, and a loopback host only without
-`Tailscale-User-Login`. `GET /healthz` answers only on a loopback host.
+accepts only `<public-host>` and `<public-host>:443`. `GET /healthz` is the exception: with or
+without the option, it answers only on a loopback host and only without `Tailscale-User-Login`.
 
 **Rate limits.** The classes are "strict", 6 requests a minute, "default", 120, and
 "inbox", 600, per key and per class. The `inbox` class covers `POST /v1/inbox`,
@@ -93,6 +93,14 @@ production every request arrives from loopback through `tailscale serve`, so the
 put everyone in one bucket. Over the limit: `429 rate_limited`. The limiter is bounded in memory.
 The `inbox` class also covers `PUT /v1/inbox/{id}/file`, so a file costs the browser
 two requests of that class: its body and its item.
+
+**Large transfers.** `PUT /v1/snapshot`, `GET /v1/snapshot`, `PUT /v1/inbox/{id}/file` and
+`GET /v1/inbox/{id}/file` can each hold up to 16 MiB in memory, for minutes on a slow path. So the
+server also limits how many are open at once: 3 per device, and 6 for all browsers together. The
+phone has only its own limit, so browsers can never hold it up. A transfer over a limit waits up to
+5 seconds for another to end, and then answers `429 rate_limited` with `Retry-After: 5`. The wait
+comes after the checks of the token, the media type and the declared size, and before the server
+reads the body. A `GET /v1/snapshot` that answers `304` or `404 no_snapshot` does not count.
 
 **Every response,** errors included, carries `Cache-Control: no-store`, `Referrer-Policy:
 no-referrer`, `X-Content-Type-Options: nosniff`, and a Content-Security-Policy that is exactly:
@@ -268,8 +276,8 @@ order:
    body from another browser, or another browser's waiting item with that ID answers
    `409 item_conflict`;
 5. the caps: with the new body, the bodies this browser has stored add up to at most 64 MiB
-   (67,108,864 bytes), and all stored bodies to at most 128 MiB (134,217,728 bytes)
-   (`409 inbox_full`).
+   (67,108,864 bytes), and all stored bodies to at most 128 MiB (134,217,728 bytes). There are also
+   at most 256 stored bodies for this browser and 256 in total (`409 inbox_full`).
 
 On success the answer is `200` with `{"item_id","received_at_ms"}`. `received_at_ms` is the time the
 server first stored the body. A body that was stored and then deleted is not remembered, so uploading
@@ -333,9 +341,10 @@ data: {}
 |---|---|
 | Routes | `GET /healthz`, `GET /v1/status`, `POST /v1/claim`, `POST /v1/pair/start`, `GET /v1/pair/{id}/status`, `POST /v1/pair/{id}/complete`, `DELETE /v1/pair/{id}`, `PUT /v1/snapshot`, `GET /v1/snapshot`, `GET /v1/events`, `GET /v1/devices`, `DELETE /v1/devices/{id}`, `DELETE /v1/devices/self`, `POST /v1/wipe`, `POST /v1/inbox`, `GET /v1/inbox/mine`, `DELETE /v1/inbox/{id}`, `GET /v1/inbox`, `POST /v1/inbox/{id}/ack`, `PUT /v1/inbox/{id}/file`, `GET /v1/inbox/{id}/file` |
 | Rate classes | strict 6 per minute; default 120 per minute; inbox 600 per minute (`POST /v1/inbox`, `DELETE /v1/inbox/{id}`, `POST /v1/inbox/{id}/ack`, `PUT /v1/inbox/{id}/file`) |
+| Large transfers open at once | 3 per device; 6 for all browsers together; wait at most 5 s, then `429 rate_limited` with `Retry-After: 5` |
 | Body caps | 4 KiB (claim, pair start, pair complete); 16 MiB + 32 KiB (snapshot); 16 KiB (inbox item); 16 MiB + 24 bytes (file body) |
 | Inbox limits | 256 waiting items per browser; 256 in total; item at most 10,336 bytes |
-| File body limits | 25 bytes to 16 MiB + 24 bytes, starting with `LNWEBFV1`; stored bodies at most 64 MiB per browser and 128 MiB in total; a body without a waiting item deleted 24 hours after it was stored; upload and download deadlines five minutes |
+| File body limits | 25 bytes to 16 MiB + 24 bytes, starting with `LNWEBFV1`; stored bodies at most 64 MiB per browser and 128 MiB in total, and at most 256 bodies per browser and 256 in total; a body without a waiting item deleted 24 hours after it was stored; upload and download deadlines five minutes |
 | Error members | `error`; with `version_conflict`: `current_version`; with `invalid_envelope` and `invalid_item`: `reason` |
 | Error codes | `bad_request`, `unauthorized`, `unknown_device`, `device_revoked`, `bad_setup_token`, `forbidden`, `forbidden_origin`, `not_found`, `pairing_expired`, `no_snapshot`, `method_not_allowed`, `already_claimed`, `not_claimed`, `too_many_devices`, `pairing_state`, `inbox_full`, `item_conflict`, `version_conflict`, `payload_too_large`, `unsupported_media_type`, `misdirected`, `invalid_payload`, `invalid_envelope`, `invalid_item`, `precondition_required`, `rate_limited`, `internal` |
 | Inbox answer members | `item_id`, `received_at_ms`; the phone's list adds `item`; the file upload answers with `item_id`, `received_at_ms` |
@@ -345,4 +354,4 @@ data: {}
 | Device list members | `device_id`, `label`, `recipient_public_key`, `signing_public_key`, `created_at_ms`, `last_seen_at_ms`, `revoked_at_ms` |
 | Events | `snapshot.published` (`version`), `device.revoked`, `installation.wiped` |
 | Event timing | ping every 20 s; 4 streams per device; reconnect 1, 2, 5, 10, 30 s |
-| Headers | `Authorization`, `Origin`, `Host`, `Tailscale-User-Login`, `If-Match`, `If-None-Match`, `ETag`, `Cache-Control`, `Allow` |
+| Headers | `Authorization`, `Origin`, `Host`, `Tailscale-User-Login`, `If-Match`, `If-None-Match`, `ETag`, `Cache-Control`, `Allow`, `Retry-After` |

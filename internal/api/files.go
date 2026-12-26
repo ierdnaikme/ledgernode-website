@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"time"
@@ -25,38 +26,95 @@ const (
 	fileTransferTimeout = 5 * time.Minute
 )
 
-func fileRoutes(backend Backend) []httpx.Route {
+func fileRoutes(backend Backend, transfers *transferSlots) []httpx.Route {
 	return []httpx.Route{
 		{
 			Pattern: "PUT /v1/inbox/{id}/file", Class: httpx.ClassInbox, ID: httpx.IDItem, Auth: httpx.KindBrowser,
-			Body: httpx.BodyOctet, MaxBody: httpx.MaxFileBody, Handler: putFile(backend),
+			Body: httpx.BodyOctet, MaxBody: httpx.MaxFileBody, Handler: putFile(backend, transfers),
 		},
 		{
 			Pattern: "GET /v1/inbox/{id}/file", Class: httpx.ClassDefault, ID: httpx.IDItem, Auth: httpx.KindPhone,
-			Handler: getFile(backend),
+			Handler: getFile(backend, transfers),
 		},
 	}
+}
+
+// readFileBody reads a PUT /v1/inbox/{id}/file body while checking the minimum length and 8-byte
+// magic before allocating up to 16 MiB when Content-Length is known.
+func readFileBody(request *http.Request) ([]byte, *httpx.Error) {
+	if request.ContentLength < 0 {
+		body, apiErr := httpx.ReadBody(request)
+		if apiErr != nil {
+			return nil, apiErr
+		}
+		if len(body) < minFileBodySize || !bytes.HasPrefix(body, []byte(fileMagic)) {
+			return nil, httpx.NewError(httpx.CodeInvalidPayload)
+		}
+
+		return body, nil
+	}
+	if request.ContentLength < int64(minFileBodySize) {
+		return nil, httpx.NewError(httpx.CodeInvalidPayload)
+	}
+	var prefix [len(fileMagic)]byte
+	if _, err := io.ReadFull(request.Body, prefix[:]); err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			return nil, httpx.NewError(httpx.CodePayloadTooLarge)
+		}
+
+		return nil, httpx.NewError(httpx.CodeBadRequest)
+	}
+	if string(prefix[:]) != fileMagic {
+		return nil, httpx.NewError(httpx.CodeInvalidPayload)
+	}
+	body := make([]byte, request.ContentLength)
+	copy(body, prefix[:])
+	if _, err := io.ReadFull(request.Body, body[len(fileMagic):]); err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			return nil, httpx.NewError(httpx.CodePayloadTooLarge)
+		}
+
+		return nil, httpx.NewError(httpx.CodeBadRequest)
+	}
+	var extra [1]byte
+	n, err := request.Body.Read(extra[:])
+	if n > 0 {
+		return nil, httpx.NewError(httpx.CodePayloadTooLarge)
+	}
+	if err != nil && !errors.Is(err, io.EOF) {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			return nil, httpx.NewError(httpx.CodePayloadTooLarge)
+		}
+
+		return nil, httpx.NewError(httpx.CodeBadRequest)
+	}
+
+	return body, nil
 }
 
 // putFile implements PUT /v1/inbox/{id}/file. The router has checked the token, the media type and
 // the declared size. This sets the upload's own deadlines, reads the body (413 over the cap),
 // checks its framing (422 invalid_payload), then stores it (409 item_conflict, 409 inbox_full). The
 // server reads nothing else inside the body and logs nothing about it.
-func putFile(backend Backend) http.HandlerFunc {
+func putFile(backend Backend, transfers *transferSlots) http.HandlerFunc {
 	return func(writer http.ResponseWriter, request *http.Request) {
+		release, ok := transfers.begin(writer, request)
+		if !ok {
+			return
+		}
+		defer release()
+
 		// An httptest recorder does not support deadlines; a real connection always does.
 		controller := http.NewResponseController(writer)
 		deadline := time.Now().Add(fileTransferTimeout)
 		_ = controller.SetReadDeadline(deadline)
 		_ = controller.SetWriteDeadline(deadline)
-		body, apiErr := httpx.ReadBody(request)
+		body, apiErr := readFileBody(request)
 		if apiErr != nil {
 			httpx.WriteError(writer, apiErr)
-
-			return
-		}
-		if len(body) < minFileBodySize || !bytes.HasPrefix(body, []byte(fileMagic)) {
-			httpx.WriteError(writer, httpx.NewError(httpx.CodeInvalidPayload))
 
 			return
 		}
@@ -88,8 +146,14 @@ func putFile(backend Backend) http.HandlerFunc {
 // getFile implements GET /v1/inbox/{id}/file: the body, when an item with that ID is waiting and
 // the item's own browser stored it; otherwise 404 not_found. The download sets its own write
 // deadline before it writes.
-func getFile(backend Backend) http.HandlerFunc {
+func getFile(backend Backend, transfers *transferSlots) http.HandlerFunc {
 	return func(writer http.ResponseWriter, request *http.Request) {
+		release, ok := transfers.begin(writer, request)
+		if !ok {
+			return
+		}
+		defer release()
+
 		body, err := backend.File(request.Context(), request.PathValue("id"))
 		switch {
 		case errors.Is(err, store.ErrNoFile):

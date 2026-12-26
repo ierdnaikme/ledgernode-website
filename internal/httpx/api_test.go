@@ -956,3 +956,39 @@ func TestInboxRateClassIsSeparate(t *testing.T) {
 	}
 	assertError(t, server.do(t, del), 429, "rate_limited")
 }
+
+func TestStrictLimitIsPerSourceAndAuthLimiterIsolation(t *testing.T) {
+	fresh := newTestServer(t)
+	// One source far over its own strict limit must not stop another source from setting up or pairing.
+	start := func(remote string) *httptest.ResponseRecorder {
+		return fresh.do(t, call{method: "POST", path: "/v1/pair/start", remote: remote, headers: jsonType, body: "{}"})
+	}
+	for i := range 10 * httpx.StrictPerMinute {
+		want := 400
+		if i >= httpx.StrictPerMinute {
+			want = 429
+		}
+		if rec := start("10.0.0.1:1234"); rec.Code != want {
+			t.Fatalf("strict request %d = %d, want %d", i+1, rec.Code, want)
+		}
+	}
+	if rec := start("10.0.0.2:1234"); rec.Code != 400 {
+		t.Fatalf("another source = %d, want 400", rec.Code)
+	}
+
+	// Flooding 4,100 distinct unauthenticated keys on GET /v1/status (exceeding the 4,096-entry
+	// unauthenticated table) must never block an authenticated device on GET /v1/devices or
+	// GET /v1/snapshot.
+	for i := range 4100 {
+		ip := "10." + itoa((i>>16)&0xff) + "." + itoa((i>>8)&0xff) + "." + itoa(i&0xff) + ":1"
+		fresh.do(t, call{method: "GET", path: "/v1/status", remote: ip})
+	}
+	assertError(t, fresh.do(t, call{method: "GET", path: "/v1/status", remote: "192.0.2.99:1"}), 429, "rate_limited")
+	// Authenticated phone and browser remain unaffected.
+	if rec := fresh.do(t, call{method: "GET", path: "/v1/devices", bearer: fresh.phone, remote: "192.0.2.99:1"}); rec.Code != 200 {
+		t.Fatalf("authenticated phone blocked by unauth flood: %d %s", rec.Code, rec.Body)
+	}
+	if rec := fresh.do(t, call{method: "GET", path: "/v1/snapshot", bearer: fresh.browser, remote: "192.0.2.99:1"}); rec.Code != 200 {
+		t.Fatalf("authenticated browser blocked by unauth flood: %d %s", rec.Code, rec.Body)
+	}
+}

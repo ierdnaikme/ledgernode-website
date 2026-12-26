@@ -13,6 +13,8 @@ import { type OutboxRecord, type OutboxStore, OutboxTransitionError, applyTransi
 export interface OutcomeReport {
   deleted: string[];
   updated: string[];
+  /** Withdrawn or replaced items that the phone nevertheless fetched first and applied. */
+  lateApplied: string[];
   /** Results that changed nothing: an unknown item, another browser's, or a record that already has a result. */
   ignored: string[];
 }
@@ -20,20 +22,37 @@ export interface OutcomeReport {
 /**
  * Applies the inbox's results to the records. deviceId is this browser's: results for other
  * browsers are ignored. A null inbox (a 1.0 or 1.1 snapshot) changes nothing.
+ * withdrawnTombstones lists previously withdrawn/dismissed item IDs so late application by the
+ * phone is surfaced instead of silently ignored.
  */
-export async function applyOutcomes(store: OutboxStore, inbox: Inbox | null, deviceId: string, nowMs: number): Promise<OutcomeReport> {
-  const report: OutcomeReport = { deleted: [], updated: [], ignored: [] };
+export async function applyOutcomes(
+  store: OutboxStore,
+  inbox: Inbox | null,
+  deviceId: string,
+  nowMs: number,
+  withdrawnTombstones?: ReadonlySet<string>,
+): Promise<OutcomeReport> {
+  const report: OutcomeReport = { deleted: [], updated: [], lateApplied: [], ignored: [] };
   if (inbox === null || inbox.outcomes.length === 0) {
     return report;
   }
   const records = new Map<string, OutboxRecord>((await store.list()).map((r) => [r.itemId, r]));
   for (const result of inbox.outcomes) {
-    const record = records.get(result.item_id);
-    if (result.browser_device_id !== deviceId || record === undefined) {
+    if (result.browser_device_id !== deviceId) {
       report.ignored.push(result.item_id);
       continue;
     }
+    const record = records.get(result.item_id);
+    if (record === undefined) {
+      if (result.outcome === "applied" && withdrawnTombstones?.has(result.item_id)) {
+        report.lateApplied.push(result.item_id);
+      } else {
+        report.ignored.push(result.item_id);
+      }
+      continue;
+    }
     try {
+      const wasWithdrawn = record.state === "withdrawn";
       const change = transition(
         record,
         { type: "result", outcome: result.outcome, ...(result.reason === null ? {} : { reason: result.reason }) },
@@ -41,6 +60,9 @@ export async function applyOutcomes(store: OutboxStore, inbox: Inbox | null, dev
       );
       await applyTransition(store, record, change);
       (change.kind === "delete" ? report.deleted : report.updated).push(result.item_id);
+      if (wasWithdrawn && result.outcome === "applied") {
+        report.lateApplied.push(result.item_id);
+      }
     } catch (error) {
       if (!(error instanceof OutboxTransitionError)) {
         throw error;

@@ -12,6 +12,22 @@ const mirrorStore = "mirror";
 const outboxStore = "outbox";
 const deviceKey = "self";
 const mirrorKey = "latest";
+const withdrawnKey = "withdrawn";
+
+/** Maximum number of withdrawn-item tombstones retained in IndexedDB. */
+export const maxWithdrawnTombstones = 1000;
+
+/** An HPKE-sealed bearer token stored in IndexedDB instead of plaintext. */
+export interface SealedToken {
+  enc: Uint8Array<ArrayBuffer>;
+  ciphertext: Uint8Array<ArrayBuffer>;
+}
+
+/** Tombstone for a transmitted item that was later withdrawn or replaced, to detect late phone application. */
+export interface WithdrawnTombstone {
+  itemId: string;
+  withdrawnAtMs: number;
+}
 
 /** A private key as pkcs8, wrapped with AES-256-GCM under the passkey-derived wrapping key. */
 export interface WrappedKey {
@@ -33,13 +49,16 @@ export interface EnrolledDevice {
   wrappedSigningKey: WrappedKey;
 }
 
-/** A paired browser adds the pins and its bearer token. */
+/** A paired browser adds the pins and its HPKE-sealed bearer token. */
 export interface PairedDevice extends Omit<EnrolledDevice, "stage"> {
   stage: "paired";
   origin: string;
   installationId: string;
   deviceId: string;
-  token: string;
+  /** Bearer token sealed under this browser's non-extractable recipient key. */
+  sealedToken?: SealedToken;
+  /** Legacy plaintext token from earlier builds; migrated in-place to sealedToken on unlock. */
+  token?: string;
   phoneDeviceId: string;
   phoneSigningPublicKey: Uint8Array<ArrayBuffer>;
   phoneInboxPublicKey: Uint8Array<ArrayBuffer>;
@@ -174,7 +193,8 @@ export async function writeMirror(record: MirrorRecord): Promise<MirrorRecord> {
           next = record;
         } else {
           const highestVersion = Math.max(stored.highestVersion, record.highestVersion);
-          const replaceEnvelope = record.envelope.byteLength > 0 && record.envelopeVersion >= stored.envelopeVersion;
+          const replaceEnvelope =
+            record.envelope.byteLength > 0 && (stored.envelope.byteLength === 0 || record.envelopeVersion > stored.envelopeVersion);
           next = replaceEnvelope ? { ...record, highestVersion } : { ...stored, highestVersion };
         }
         const putReq = store.put(next, mirrorKey);
@@ -214,6 +234,69 @@ export async function listOutbox(): Promise<OutboxRecord[]> {
   const all = (await withStore<unknown[]>(outboxStore, "readonly", (s) => s.getAll())) as OutboxRecord[];
 
   return all.sort((a, b) => a.createdAtMs - b.createdAtMs || (a.itemId < b.itemId ? -1 : 1));
+}
+
+/** Reads the bounded list of withdrawn/replaced item tombstones (stored under mirror["withdrawn"]). */
+export async function readWithdrawnTombstones(): Promise<WithdrawnTombstone[]> {
+  const stored = (await withStore<unknown>(mirrorStore, "readonly", (s) => s.get(withdrawnKey))) as WithdrawnTombstone[] | undefined;
+
+  return Array.isArray(stored) ? stored : [];
+}
+
+/** Records a withdrawn/replaced item ID tombstone, keeping at most maxWithdrawnTombstones entries. */
+export async function recordWithdrawnTombstone(itemId: string, withdrawnAtMs: number): Promise<void> {
+  const db = await openDatabase();
+  try {
+    const transaction = db.transaction(mirrorStore, "readwrite");
+    const store = transaction.objectStore(mirrorStore);
+    await new Promise<void>((resolve, reject) => {
+      const getReq = store.get(withdrawnKey);
+      getReq.onsuccess = () => {
+        const current = Array.isArray(getReq.result) ? (getReq.result as WithdrawnTombstone[]) : [];
+        const filtered = current.filter((entry) => entry.itemId !== itemId);
+        filtered.push({ itemId, withdrawnAtMs });
+        const bounded = filtered.length > maxWithdrawnTombstones ? filtered.slice(filtered.length - maxWithdrawnTombstones) : filtered;
+        const putReq = store.put(bounded, withdrawnKey);
+        putReq.onsuccess = () => resolve();
+        putReq.onerror = () => reject(putReq.error ?? new Error("IndexedDB put failed"));
+      };
+      getReq.onerror = () => reject(getReq.error ?? new Error("IndexedDB get failed"));
+    });
+    await done(transaction);
+  } finally {
+    db.close();
+  }
+}
+
+/** Removes tombstones that have been observed and surfaced to the user. */
+export async function removeWithdrawnTombstones(itemIds: ReadonlySet<string>): Promise<void> {
+  if (itemIds.size === 0) {
+    return;
+  }
+  const db = await openDatabase();
+  try {
+    const transaction = db.transaction(mirrorStore, "readwrite");
+    const store = transaction.objectStore(mirrorStore);
+    await new Promise<void>((resolve, reject) => {
+      const getReq = store.get(withdrawnKey);
+      getReq.onsuccess = () => {
+        const current = Array.isArray(getReq.result) ? (getReq.result as WithdrawnTombstone[]) : [];
+        const remaining = current.filter((entry) => !itemIds.has(entry.itemId));
+        if (remaining.length === current.length) {
+          resolve();
+
+          return;
+        }
+        const writeReq = remaining.length === 0 ? store.delete(withdrawnKey) : store.put(remaining, withdrawnKey);
+        writeReq.onsuccess = () => resolve();
+        writeReq.onerror = () => reject(writeReq.error ?? new Error("IndexedDB write failed"));
+      };
+      getReq.onerror = () => reject(getReq.error ?? new Error("IndexedDB get failed"));
+    });
+    await done(transaction);
+  } finally {
+    db.close();
+  }
 }
 
 /**

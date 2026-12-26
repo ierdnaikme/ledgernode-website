@@ -101,7 +101,8 @@ func assertComposeContract(t testing.TB, compose string) {
 		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - 127.0.0.1:8080\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
 		"      - --sidecar-health-url\n      - http://127.0.0.1:9002/healthz\n",
 		"      test:\n        - CMD\n        - /usr/local/bin/lnweb\n        - healthcheck\n",
-		"/tmp:size=16m,mode=1777",
+		"/tmp:size=16m,mode=1777,noexec,nosuid,nodev",
+		"/var/run/tailscale:size=16m,mode=0755,nosuid,nodev",
 		"soft: 0",
 		"hard: 0",
 	} {
@@ -109,7 +110,7 @@ func assertComposeContract(t testing.TB, compose string) {
 			t.Fatalf("Compose deployment is missing %q", required)
 		}
 	}
-	// Both services: read-only root, no capabilities, no privilege gain, a process limit.
+	// Both services: read-only root, no capabilities, no privilege gain, process/memory/core limits.
 	if got := strings.Count(compose, "    read_only: true\n"); got != 2 {
 		t.Fatalf("read_only: true appears %d times, want 2 (both services)", got)
 	}
@@ -122,10 +123,21 @@ func assertComposeContract(t testing.TB, compose string) {
 	if got := strings.Count(compose, "    pids_limit: 256\n"); got != 2 {
 		t.Fatalf("pids_limit appears %d times, want 2", got)
 	}
-	memory := regexp.MustCompile(`(?m)^\s*mem_limit:\s*(\S+)\s*$`).FindStringSubmatch(compose)
-	swap := regexp.MustCompile(`(?m)^\s*memswap_limit:\s*(\S+)\s*$`).FindStringSubmatch(compose)
-	if memory == nil || swap == nil || memory[1] != swap[1] {
-		t.Fatal("Compose deployment must set equal mem_limit and memswap_limit")
+	if got := strings.Count(compose, "      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev\n"); got != 2 {
+		t.Fatalf("hardened /tmp tmpfs appears %d times, want 2", got)
+	}
+	if got := strings.Count(compose, "        soft: 0\n        hard: 0\n"); got != 2 {
+		t.Fatalf("core ulimit 0:0 appears %d times, want 2", got)
+	}
+	memories := regexp.MustCompile(`(?m)^\s*mem_limit:\s*(\S+)\s*$`).FindAllStringSubmatch(compose, -1)
+	swaps := regexp.MustCompile(`(?m)^\s*memswap_limit:\s*(\S+)\s*$`).FindAllStringSubmatch(compose, -1)
+	if len(memories) != 2 || len(swaps) != 2 {
+		t.Fatalf("Compose deployment must set mem_limit and memswap_limit on both services (got %d and %d)", len(memories), len(swaps))
+	}
+	for index := range memories {
+		if memories[index][1] != swaps[index][1] {
+			t.Fatalf("service %d mem_limit %s != memswap_limit %s", index, memories[index][1], swaps[index][1])
+		}
 	}
 	for _, line := range strings.Split(compose, "\n") {
 		if strings.TrimSpace(line) == "ports:" {
@@ -185,7 +197,7 @@ func assertReleaseComposeContract(t testing.TB, compose string) {
 		"LN_TAILSCALE_SERVE_CONFIG: *serve-config",
 		"printf '%s\\n' \"$${LN_TAILSCALE_SERVE_CONFIG}\" > \"$${TS_SERVE_CONFIG}\"",
 		"exec /usr/local/bin/containerboot",
-		"/config:size=1m,mode=0700",
+		"/config:size=1m,mode=0700,noexec,nosuid,nodev",
 		"pull_policy: missing",
 	} {
 		if !strings.Contains(compose, required) {
@@ -295,6 +307,11 @@ func TestUnraidTemplatesPreserveTheSidecarBoundary(t *testing.T) {
 	}
 	if !strings.Contains(web.ExtraParams, "--ulimit core=0:0") || strings.Contains(web.ExtraParams, "--health-cmd") {
 		t.Fatalf("ln-web template must disable core dumps and keep the image health probe: %q", web.ExtraParams)
+	}
+	for _, required := range []string{"--ulimit core=0:0", "--memory=256m", "--memory-swap=256m"} {
+		if !strings.Contains(tailscale.ExtraParams, required) {
+			t.Fatalf("tailscale template is missing %s: %q", required, tailscale.ExtraParams)
+		}
 	}
 	// The sidecar joins untagged by default; tag:ln-web is the optional hardening that
 	// lnweb tailnet-setup prepares (the tailnet refuses a tag the policy does not own).

@@ -17,7 +17,6 @@ import { language } from "../i18n/current";
 import { formatCount } from "../i18n/format";
 import { type MessageKey, parts, t } from "../i18n/i18n";
 import type { InboxClient } from "../inbox/client";
-import { dataRevision } from "../net/sync";
 import type { ReportClient } from "../reports/run";
 import { Dialog } from "../ui/Dialog";
 import { type Option, OptionList, moveActive, optionId } from "../ui/OptionList";
@@ -68,10 +67,10 @@ const sentenceSlots: Readonly<Record<BulkAction, readonly string[]>> = {
 
 export function BulkMode(props: Props) {
   const { client, ids } = props;
-  const revision = dataRevision.value;
-  // The rows load once per data revision (T7), never per keystroke; the last ones stay while a newer load runs.
+  // Pin the loaded rows to the snapshot that was on screen when the bulk dialog opened so a
+  // background snapshot never silently advances base_semantic_revision beneath the user's preview.
   const data = useKeepReady(
-    useAsync(async () => ({ choices: await readChoices(client), rows: await loadBulkRows(queryOf(client), ids.slice(0, maxSelection)) }), [client, revision]),
+    useAsync(async () => ({ choices: await readChoices(client), rows: await loadBulkRows(queryOf(client), ids.slice(0, maxSelection)) }), [client]),
   );
   const cancel = useRef<() => boolean | undefined>(() => undefined);
 

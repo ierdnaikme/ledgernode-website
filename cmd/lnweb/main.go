@@ -11,7 +11,7 @@ import (
 )
 
 const usage = `Usage:
-  lnweb serve --data-dir DIR [--listen ADDRESS] [--assets-dir DIR] [--sidecar-health-url URL]
+  lnweb serve --data-dir DIR [--listen ADDRESS] [--public-host HOST] [--assets-dir DIR] [--sidecar-health-url URL]
   lnweb reset --data-dir DIR [--yes]
   lnweb healthcheck [--url URL] [--timeout DURATION]
   lnweb tailnet-setup [--hostname NAME]

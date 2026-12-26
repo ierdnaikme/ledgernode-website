@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"slices"
+	"strings"
 
 	"github.com/tailscale/hujson"
 )
@@ -22,15 +23,16 @@ const (
 
 // Role is one device the ln-web grant admits, under a pair of host aliases (alias and alias-v6).
 type Role struct {
-	Alias string
-	Label string
+	Alias    string
+	Label    string
+	Optional bool
 }
 
-// Roles lists the devices that reach ln-web: the phone publishes, the Mac and the iPad browse.
+// Roles lists the devices that reach ln-web: the phone publishes, the Mac and optional iPad browse.
 var Roles = []Role{
 	{Alias: PhoneHostAlias, Label: "the LedgerNode iPhone"},
 	{Alias: AdminHostAlias, Label: "the Mac you browse from"},
-	{Alias: IPadHostAlias, Label: "the iPad you browse from"},
+	{Alias: IPadHostAlias, Label: "the iPad you browse from", Optional: true},
 }
 
 // PolicyInspection is the policy state needed by the interactive setup flow.
@@ -107,14 +109,64 @@ func ExistingRoleDevice(hosts map[string]string, alias string, devices []Device)
 	return *match, true, nil
 }
 
+func isBroadSource(src string) bool {
+	if src == "*" {
+		return true
+	}
+
+	return strings.HasPrefix(src, "autogroup:") && src != "autogroup:self"
+}
+
+func hasBroadSource(sources []string) bool {
+	for _, src := range sources {
+		if isBroadSource(src) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func aclTargetsWeb(dst string) bool {
+	if dst == "*:*" || strings.HasPrefix(dst, WebTag+":") {
+		return true
+	}
+	if port, ok := strings.CutPrefix(dst, "*:"); ok {
+		return port == "*" || port == "443" || port == "22" || port == "8080" || port == "9002"
+	}
+
+	return false
+}
+
 func hasWildcardAllowAll(document policyDocument) bool {
 	for _, grant := range document.Grants {
-		if containsAll(grant.Src, "*") && containsAll(grant.Dst, "*") && containsAll(grant.IP, "*") {
+		targetsWeb := slices.Contains(grant.Dst, "*") || slices.Contains(grant.Dst, WebTag)
+		if !targetsWeb {
+			continue
+		}
+		if hasBroadSource(grant.Src) {
+			return true
+		}
+		// Any grant to tag:ln-web that permits all ports breaks port-isolation tests.
+		if slices.Contains(grant.Dst, WebTag) && slices.Contains(grant.IP, "*") {
 			return true
 		}
 	}
 	for _, acl := range document.ACLs {
-		if acl.Action == "accept" && containsAll(acl.Src, "*") && containsAll(acl.Dst, "*:*") {
+		if acl.Action != "accept" {
+			continue
+		}
+		targetsWeb := false
+		for _, dst := range acl.Dst {
+			if aclTargetsWeb(dst) {
+				targetsWeb = true
+				break
+			}
+		}
+		if !targetsWeb {
+			continue
+		}
+		if hasBroadSource(acl.Src) || slices.Contains(acl.Dst, WebTag+":*") || slices.Contains(acl.Dst, "*:*") {
 			return true
 		}
 	}

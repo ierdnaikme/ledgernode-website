@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write
 
 concurrency:
   group: release-${{ github.workflow }}-${{ github.ref }}
@@ -19,9 +17,62 @@ env:
   IMAGE: ghcr.io/ierdnaikme/ledgernode-website
 
 jobs:
+  verify:
+    name: Verify tests, types, and vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for files and text that must not be published
+        run: scripts/check-public-tree.sh
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build the web bundle
+        run: go run ./cmd/webbuild
+
+      - name: Type-check web code
+        run: scripts/typecheck.sh
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with race detector
+        run: go test -race ./...
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.6.0
+
+      - name: Scan source for known vulnerabilities
+        run: govulncheck ./...
+
+      - name: Build production binary and verify dependency boundary
+        shell: bash
+        run: |
+          go build -trimpath -o "${{ runner.temp }}/lnweb" ./cmd/lnweb
+          if go version -m "${{ runner.temp }}/lnweb" | grep -q 'evanw/esbuild'; then
+            echo "esbuild is linked into lnweb"
+            exit 1
+          fi
+          if go list -deps ./cmd/lnweb | grep -E 'phonesim|vectorgen|fixedseal'; then
+            echo "a development package is linked into lnweb"
+            exit 1
+          fi
+          govulncheck -mode binary "${{ runner.temp }}/lnweb"
+
   release:
     name: Build, attest, and sign image
+    needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     # Both architectures cross-compile on the runner; nothing runs under emulation.
     timeout-minutes: 30
     steps:

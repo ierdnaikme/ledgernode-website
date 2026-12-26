@@ -11,6 +11,9 @@ export const unlockInfo = "LNWEB-UNLOCK-v1";
 export const recipientWrapData = "LNWEB-KEYWRAP-v1/recipient";
 /** AES-GCM additional data of the wrapped signing key. */
 export const signingWrapData = "LNWEB-KEYWRAP-v1/signing";
+/** HPKE info and AAD prefix used to seal the browser bearer token at rest in IndexedDB. */
+export const tokenSealInfo = "LNWEB-TOKEN-v1";
+export const tokenSealAadPrefix = "LNWEB-TOKEN-AAD-v1";
 
 /** Length of the PRF output that D2 requires. */
 export const prfLength = 32;

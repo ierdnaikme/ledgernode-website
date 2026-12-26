@@ -4,12 +4,17 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/ierdnaikme/ledgernode-website/internal/httpx"
 	"github.com/ierdnaikme/ledgernode-website/internal/inboxenv"
 	"github.com/ierdnaikme/ledgernode-website/internal/specenc"
 	"github.com/ierdnaikme/ledgernode-website/internal/store"
 )
+
+// inboxListTimeout is GET /v1/inbox's own write deadline: a full 256-item inbox encodes to ~3.5 MB
+// of JSON and over a relayed tailnet path can exceed the server-wide 30 s WriteTimeout.
+const inboxListTimeout = 2 * time.Minute
 
 func inboxRoutes(backend Backend) []httpx.Route {
 	const phone, browser = httpx.KindPhone, httpx.KindBrowser
@@ -80,6 +85,9 @@ func postItem(backend Backend) http.HandlerFunc {
 			// Revoked after the token was checked (a revocation in another process). The browser
 			// erases itself on device_revoked, as it does on every other route.
 			httpx.WriteError(writer, httpx.NewError(httpx.CodeDeviceRevoked))
+		case errors.Is(err, store.ErrUnknownBrowser):
+			// A reset removed the device row since the token was checked.
+			httpx.WriteError(writer, httpx.NewError(httpx.CodeUnknownDevice))
 		case err != nil:
 			httpx.WriteError(writer, httpx.NewError(httpx.CodeInternal))
 		default:
@@ -150,6 +158,7 @@ func listAll(backend Backend) http.HandlerFunc {
 			body = append(body, `{"item":"`+specenc.EncodeB64(item.Item)+`","item_id":"`+item.ItemID+
 				`","received_at_ms":`+strconv.FormatInt(item.ReceivedAtMS, 10)+`}`...)
 		}
+		_ = http.NewResponseController(writer).SetWriteDeadline(time.Now().Add(inboxListTimeout))
 		httpx.WriteJSON(writer, http.StatusOK, append(body, `]}`...))
 	}
 }

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
+	"net/url"
 	"time"
 
 	"github.com/ierdnaikme/ledgernode-website/internal/httpx"
@@ -31,8 +31,12 @@ func runHealthcheck(ctx context.Context, arguments []string, stdout, stderr io.W
 	if flags.NArg() != 0 {
 		return errors.New("healthcheck accepts no positional arguments")
 	}
-	if !strings.HasPrefix(*endpoint, "http://") && !strings.HasPrefix(*endpoint, "https://") {
+	parsed, err := url.Parse(*endpoint)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
 		return errors.New("health endpoint must be an HTTP URL")
+	}
+	if !httpx.IsLoopbackHost(parsed.Host) {
+		return errors.New("health endpoint must name a loopback host")
 	}
 	probeContext, cancel := context.WithTimeout(ctx, *timeout)
 	defer cancel()
@@ -40,7 +44,12 @@ func runHealthcheck(ctx context.Context, arguments []string, stdout, stderr io.W
 	if err != nil {
 		return fmt.Errorf("build health request: %w", err)
 	}
-	client := &http.Client{Timeout: *timeout}
+	client := &http.Client{
+		Timeout: *timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	response, err := client.Do(request)
 	if err != nil {
 		return fmt.Errorf("probe health endpoint: %w", err)

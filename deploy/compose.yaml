@@ -24,13 +24,19 @@ services:
       - ./tailscale:/config:ro
     read_only: true
     tmpfs:
-      - /tmp:size=16m,mode=1777
-      - /var/run/tailscale:size=16m,mode=0755
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+      - /var/run/tailscale:size=16m,mode=0755,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     pids_limit: 256
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+    mem_limit: 256m
+    memswap_limit: 256m
     healthcheck:
       test:
         - CMD-SHELL
@@ -76,7 +82,7 @@ services:
       - lnweb-data:/data
     read_only: true
     tmpfs:
-      - /tmp:size=16m,mode=1777
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:

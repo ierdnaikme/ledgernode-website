@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { setLanguage } from "../i18n/current";
+import { language, setLanguage } from "../i18n/current";
+import { formatCount } from "../i18n/format";
 import { InboxClient } from "../inbox/client";
 import { acceptedKind } from "../views/TransactionsView";
 import { waitingCount } from "../views/WaitingSection";
 import { t } from "../i18n/i18n";
-import { type DeviceRecord, eraseAll, readDevice, readMirror } from "../keystore/idb";
+import { type DeviceRecord, type SealedToken, eraseAll, readDevice, readMirror } from "../keystore/idb";
 import type { KeyInfo } from "../keystore/keystore";
 import { PasskeyUnsupported, enrollPasskey, evaluatePrf, webAuthnAvailable } from "../keystore/passkey";
 import { deriveWrappingKey } from "../keystore/wrap";
@@ -12,7 +13,7 @@ import { MirrorClient } from "../mirror/client";
 import { ApiClient } from "../net/api";
 import { dataRevision, type Loaded, Sync, type SyncState } from "../net/sync";
 import { runReport } from "../reports/run";
-import { fileSend } from "../files/DropZone";
+import { cancelFileSends } from "../files/DropZone";
 import { AccountsView } from "../views/AccountsView";
 import { CategoriesView } from "../views/CategoriesView";
 import { DashboardView } from "../views/DashboardView";
@@ -46,15 +47,16 @@ import { defaultView, isViewId, openRoute, route, routeTo } from "./route";
 import { registerChordShortcut, registerShortcut } from "./shortcuts";
 import { type Screen, bootScreen } from "./state";
 import { SyncLine } from "./SyncLine";
-import { dismissToast } from "./Toast";
+import { dismissToast, showToast } from "./Toast";
 import { UnsupportedScreen } from "./UnsupportedScreen";
 import { type ViewTab, type ViewTabGroup, ViewTabs } from "./ViewTabs";
 import { WaitingScreen } from "./WaitingScreen";
 
-/** An unlocked browser: the worker holding its unwrapped keys, and what "This browser" shows. */
+/** An unlocked browser: the worker holding its unwrapped keys, what "This browser" shows, and its in-memory bearer token. */
 interface Unlocked {
   readonly client: MirrorClient;
   readonly keys: KeyInfo;
+  readonly token: string | undefined;
 }
 
 interface Props {
@@ -69,7 +71,7 @@ export function clearSessionState(): void {
   viewPeriodChoice.value = null;
   selectedCurrency.value = "";
   waitingOpen.value = false;
-  fileSend.value = null;
+  cancelFileSends();
   dismissToast();
 }
 
@@ -105,11 +107,11 @@ export function App({ setupToken }: Props) {
     clearSessionState();
   }, []);
 
-  /** Erases the whole local state (web-pair.md part 3, "Erasing"). */
+  /** Erases the whole local state (web-pair.md part 3, "Erasing"). Terminate the worker first so no in-flight ingest repopulates IndexedDB. */
   const eraseLocal = useCallback(async () => {
-    await eraseAll().catch(() => undefined);
-    record.current = undefined;
     dropKeys();
+    record.current = undefined;
+    await eraseAll().catch(() => undefined);
   }, [dropKeys]);
 
   const api = useMemo(
@@ -156,11 +158,18 @@ export function App({ setupToken }: Props) {
   const startSync = useCallback(
     (open: Unlocked) => {
       const device = record.current;
-      if (device?.stage !== "paired" || sync.current !== undefined) {
+      if (device?.stage !== "paired" || sync.current !== undefined || open.token === undefined) {
         return;
       }
-      const outbox = new InboxClient(open.client, { onErase: erased });
-      const follower = new Sync({ api, client: open.client, device, onState: setSyncState, onErase: erased, inbox: outbox });
+      const outbox = new InboxClient(open.client, {
+        onErase: erased,
+        onLateApplied: (count) => {
+          showToast({
+            message: count === 1 ? t("toast.lateApplied.one") : t("toast.lateApplied.other", { count: formatCount(count, language) }),
+          });
+        },
+      });
+      const follower = new Sync({ api, client: open.client, device, token: open.token, onState: setSyncState, onErase: erased, inbox: outbox });
       sync.current = follower;
       inbox.current = outbox;
       setSyncState(follower.state);
@@ -216,6 +225,7 @@ export function App({ setupToken }: Props) {
     try {
       const enrolled = record.current;
       let keys: KeyInfo;
+      let token: string | undefined;
       if (enrolled === undefined) {
         const enrollment = await enrollPasskey(t("passkey.userName"));
         const wrappingKey = await deriveWrappingKey(enrollment.prfOutput, "enroll");
@@ -231,9 +241,12 @@ export function App({ setupToken }: Props) {
         const prfOutput = await evaluatePrf(enrolled.credentialId, enrolled.prfSalt);
         const wrappingKey = await deriveWrappingKey(prfOutput, "unlock");
         client = new MirrorClient();
-        keys = await client.unlockKeys(wrappingKey);
+        const result = await client.unlockKeys(wrappingKey);
+        keys = result.info;
+        token = result.token;
+        record.current = await readDevice();
       }
-      const next = { client, keys };
+      const next: Unlocked = { client, keys, token };
       current.current = next;
       setUnlocked(next);
     } catch (error) {
@@ -301,11 +314,21 @@ export function App({ setupToken }: Props) {
         <PairScreen
           api={api}
           ensureKeys={ensureKeys}
-          onPaired={(paired, persistedNow) => {
+          sealToken={async (token: string, deviceId: string, installationId: string): Promise<SealedToken> => {
+            if (current.current === undefined) {
+              throw new Error("keys are not unlocked");
+            }
+
+            return current.current.client.sealToken(token, deviceId, installationId);
+          }}
+          onPaired={(paired, token, persistedNow) => {
             record.current = paired;
             setPersisted(persistedNow);
             if (current.current !== undefined) {
-              startSync(current.current);
+              const withToken: Unlocked = { ...current.current, token };
+              current.current = withToken;
+              setUnlocked(withToken);
+              startSync(withToken);
             }
             setScreen({ kind: "waiting" });
           }}

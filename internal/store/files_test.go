@@ -106,6 +106,29 @@ func TestFileCapsPerBrowserAndInTotal(t *testing.T) {
 	}
 }
 
+func TestFileRowCountCapsPerBrowserAndInTotal(t *testing.T) {
+	s, _, _ := inboxStore(t, 2)
+	s.SetFileCountCaps(2, 3)
+	for _, n := range []int{1, 2} {
+		if _, err := putFile(t, s, "b0", n, []byte("a")); err != nil {
+			t.Fatalf("b0 file %d: %v", n, err)
+		}
+	}
+	if _, err := putFile(t, s, "b0", 3, []byte("a")); !errors.Is(err, store.ErrInboxFull) {
+		t.Fatalf("b0 3rd file = %v, want ErrInboxFull", err)
+	}
+	if _, err := putFile(t, s, "b1", 4, []byte("a")); err != nil {
+		t.Fatalf("b1 1st file = %v", err)
+	}
+	if _, err := putFile(t, s, "b1", 5, []byte("a")); !errors.Is(err, store.ErrInboxFull) {
+		t.Fatalf("total 4th file = %v, want ErrInboxFull", err)
+	}
+	// Idempotent re-upload still works at the count cap.
+	if _, err := putFile(t, s, "b0", 1, []byte("a")); err != nil {
+		t.Fatalf("idempotent re-upload at count cap = %v", err)
+	}
+}
+
 func TestFileCapHoldsAcrossConcurrentUploads(t *testing.T) {
 	s, _, _ := inboxStore(t, 1)
 	s.SetFileCaps(100, 1000)

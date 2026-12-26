@@ -1,7 +1,7 @@
 import hpkeVectors from "../../../spec/vectors/hpke-v1.json";
 import { describe, expect, it } from "../test/runner";
 import { type Bytes, bytesToHex, hexToBytes } from "./bytes";
-import { HpkeError, decap, encap, importP256PrivateKey, keySchedule, open, seal } from "./hpke";
+import { HpkeError, decap, encap, importP256PrivateKey, keySchedule, open, seal, sender } from "./hpke";
 import keys from "../../../spec/vectors/keys.json";
 import { base64urlDecode } from "./bytes";
 import { ecdsaVerify } from "./ecdsa";
@@ -134,6 +134,20 @@ describe("hpke known answers", () => {
     expect(bytesToHex(first.enc) === bytesToHex(second.enc)).toBe(false);
     const key = await recipient(c);
     expect(bytesToHex(await open(key, pkR, first.enc, info, aad, first.ciphertext))).toBe(c.plaintext_hex);
+  });
+
+  it("refuses a second seal call on a single-use sender context", async () => {
+    const c = find("key-wrap-browser-a");
+    const pkR = hexToBytes(c.pkR_hex);
+    const ctx = await sender(pkR, hexToBytes(c.info_hex));
+    await ctx.seal(hexToBytes(c.aad_hex), hexToBytes(c.plaintext_hex));
+    let threw = false;
+    try {
+      await ctx.seal(hexToBytes(c.aad_hex), hexToBytes(c.plaintext_hex));
+    } catch (error) {
+      threw = error instanceof HpkeError;
+    }
+    expect(threw).toBe(true);
   });
 });
 

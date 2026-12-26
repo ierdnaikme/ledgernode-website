@@ -35,8 +35,8 @@ type NewItem struct {
 // PutItem stores an item in one write transaction, so two concurrent posts cannot both pass a cap.
 // It follows spec/api.md for the parts the store owns, in this order:
 //
-//  1. The sender must still be an active browser (ErrNotActiveBrowser): a revocation in another
-//     process may have happened since the token was checked, and a revoked browser keeps its row.
+//  1. The sender must still be a known browser (ErrUnknownBrowser: a reset) and active
+//     (ErrNotActiveBrowser: a revocation in another process).
 //  2. The same item ID already stored: identical bytes succeed and return the original
 //     received_at_ms, different bytes are ErrItemConflict. The comparison is by SHA-256 and then by
 //     the bytes themselves.
@@ -46,16 +46,19 @@ type NewItem struct {
 func (s *Store) PutItem(ctx context.Context, item NewItem) (receivedAtMS int64, err error) {
 	hash := sha256.Sum256(item.Item)
 	err = s.immediate(ctx, func(conn *sql.Conn) error {
-		var active int
-		if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM devices
-			WHERE device_id = ? AND kind = 'browser' AND revoked_at_ms IS NULL`, item.BrowserDeviceID).Scan(&active); err != nil {
+		var revoked sql.NullInt64
+		err := conn.QueryRowContext(ctx, `SELECT revoked_at_ms FROM devices WHERE device_id = ? AND kind = 'browser'`,
+			item.BrowserDeviceID).Scan(&revoked)
+		switch {
+		case errors.Is(err, sql.ErrNoRows):
+			return ErrUnknownBrowser
+		case err != nil:
 			return fmt.Errorf("read sender: %w", err)
-		}
-		if active == 0 {
+		case revoked.Valid:
 			return ErrNotActiveBrowser
 		}
 		var storedHash, stored []byte
-		err := conn.QueryRowContext(ctx, `SELECT item_sha256, item, received_at_ms FROM inbox_items WHERE item_id = ?`,
+		err = conn.QueryRowContext(ctx, `SELECT item_sha256, item, received_at_ms FROM inbox_items WHERE item_id = ?`,
 			item.ItemID).Scan(&storedHash, &stored, &receivedAtMS)
 		switch {
 		case err == nil:
@@ -105,7 +108,7 @@ type StoredItem struct {
 
 // ItemsFor lists one browser's waiting items, oldest first (by seq). It reads no item bytes.
 func (s *Store) ItemsFor(ctx context.Context, browserDeviceID string) ([]ItemInfo, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT item_id, received_at_ms FROM inbox_items
+	rows, err := s.readDB.QueryContext(ctx, `SELECT item_id, received_at_ms FROM inbox_items
 		WHERE browser_device_id = ? ORDER BY seq`, browserDeviceID)
 	if err != nil {
 		return nil, fmt.Errorf("list items: %w", err)
@@ -129,7 +132,7 @@ func (s *Store) ItemsFor(ctx context.Context, browserDeviceID string) ([]ItemInf
 // AllItems lists every waiting item with its bytes, oldest first (by seq). At most
 // MaxItemsTotal items of at most 10,336 bytes each: about 2.6 MB.
 func (s *Store) AllItems(ctx context.Context) ([]StoredItem, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT item_id, received_at_ms, item FROM inbox_items ORDER BY seq`)
+	rows, err := s.readDB.QueryContext(ctx, `SELECT item_id, received_at_ms, item FROM inbox_items ORDER BY seq`)
 	if err != nil {
 		return nil, fmt.Errorf("list items: %w", err)
 	}

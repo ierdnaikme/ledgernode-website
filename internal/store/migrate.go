@@ -57,6 +57,11 @@ var migrations = []string{
 	  body_sha256 BLOB NOT NULL,
 	  received_at_ms INTEGER NOT NULL
 	) STRICT;`,
+	// Migration 4: setup-token expiry timestamp and indexes on inbox tables.
+	`ALTER TABLE installation ADD COLUMN setup_token_expires_at_ms INTEGER;
+	CREATE INDEX idx_inbox_files_browser ON inbox_files(browser_device_id);
+	CREATE INDEX idx_inbox_files_received ON inbox_files(received_at_ms);
+	CREATE INDEX idx_inbox_items_browser ON inbox_items(browser_device_id);`,
 }
 
 // migrate brings the file to the latest schema inside one write transaction, so two processes

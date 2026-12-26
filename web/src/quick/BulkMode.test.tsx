@@ -10,6 +10,7 @@ import type { Entry, ImportedFile } from "../inbox/client";
 import type { PendingChange } from "../inbox/pending";
 import { fixtureClient13 } from "../reports/fixture";
 import type { ReportClient } from "../reports/run";
+import { dataRevision } from "../net/sync";
 import { describe, expect, it } from "../test/runner";
 import { QuickEntry } from "./QuickEntry";
 
@@ -232,7 +233,7 @@ describe("quick entry, bulk mode", () => {
     }
   });
 
-  scenario("reads the rows once, not on every keystroke", async () => {
+  scenario("reads the rows once and keeps them pinned across background snapshot updates", async () => {
     const { ids } = await mixed();
     const bulk = await mount(ids, "editCategory");
     const before = bulk.rowQueries();
@@ -240,6 +241,10 @@ describe("quick entry, bulk mode", () => {
     await bulk.type("#qe-word-input", "gro");
     await bulk.type("#qe-word-input", "groc");
     await bulk.pickWord("category", groceries);
+    expect(bulk.rowQueries()).toBe(before);
+    // A background snapshot bump must not silently re-query rows and advance base_semantic_revision.
+    dataRevision.value++;
+    await settle();
     expect(bulk.rowQueries()).toBe(before);
   });
 

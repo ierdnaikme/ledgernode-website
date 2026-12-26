@@ -376,6 +376,32 @@ func TestTailnetSetupDocumentsScopedTokenAndPromptPreference(t *testing.T) {
 	}
 }
 
+func TestTailnetSetupSkipsOptionalIPadAndDeniesOtherPeer(t *testing.T) {
+	otherPeer := tailnet.Device{
+		Name: "nas.example.ts.net", OS: "linux", User: "owner@example.com",
+		Addresses: []string{"100.64.0.55", "fd7a:115c:a1e0::55"},
+	}
+	fake := &fakeTailnetClient{
+		policy:  tailnet.PolicyFile{HuJSON: []byte(connectorConfiguredPolicy), ETag: `"v1"`},
+		devices: append(setupDevices()[:2], otherPeer), // only mac, phone, and an unrelated NAS
+		key:     "tskey-auth-k-two-devices",
+	}
+	installFakeTailnetClient(t, fake)
+	var stdout, stderr bytes.Buffer
+	// Empty line skips the optional iPad; "yes" confirms the policy patch.
+	if err := runTailnetSetup(t.Context(), nil, strings.NewReader("\nyes\n"), &stdout, &stderr); err != nil {
+		t.Fatalf("error = %v, stderr = %s", err, stderr.String())
+	}
+	if bytes.Contains(fake.setPolicy, []byte(`ledgernode-ipad`)) {
+		t.Fatalf("skipped iPad still appeared in policy:\n%s", fake.setPolicy)
+	}
+	for _, want := range []string{`"tag:ln-web:8080"`, `"tag:ln-web:9002"`, `"src":"100.64.0.55"`} {
+		if !bytes.Contains(fake.setPolicy, []byte(want)) {
+			t.Errorf("policy missing %s:\n%s", want, fake.setPolicy)
+		}
+	}
+}
+
 type fakeTailnetClient struct {
 	policy              tailnet.PolicyFile
 	devices             []tailnet.Device

@@ -108,4 +108,20 @@ describe("idle controller", () => {
     idle.check();
     expect(locked).toBe(0);
   });
+
+  it("locks on the first input after sleep/wake if the idle window already elapsed", () => {
+    const clock = fakeClock();
+    let locked = 0;
+    // Simulate OS sleep where timers do not fire before the first pointermove on wake.
+    const throttled: IdleClock = { now: clock.now, setTimeout: () => 0, clearTimeout: () => undefined };
+    const idle = new IdleController(() => locked++, throttled);
+    idle.start();
+    clock.advance(20 * minute);
+    expect(locked).toBe(0);
+    idle.input();
+    expect(locked).toBe(1);
+    // Subsequent inputs do not fire onIdle again.
+    idle.input();
+    expect(locked).toBe(1);
+  });
 });

@@ -9,7 +9,7 @@
   <Project>https://github.com/ierdnaikme/ledgernode-website</Project>
   <Overview>Private Tailscale Serve sidecar for LedgerNode Web. Publishes no host or LAN port and requires the checked-in serve.json configuration. Exclude both ln-web-tailscale and ln-web from the Appdata Backup plugin.</Overview>
   <Category>Network:Other</Category>
-  <ExtraParams>--read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=256 --tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m --tmpfs=/var/run/tailscale:rw,nosuid,nodev,size=16m --health-cmd="wget -q -O /dev/null http://127.0.0.1:9002/healthz" --health-interval=5s --health-timeout=3s --health-retries=12 --health-start-period=15s</ExtraParams>
+  <ExtraParams>--read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=256 --ulimit core=0:0 --memory=256m --memory-swap=256m --tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m --tmpfs=/var/run/tailscale:rw,nosuid,nodev,size=16m --health-cmd="wget -q -O /dev/null http://127.0.0.1:9002/healthz" --health-interval=5s --health-timeout=3s --health-retries=12 --health-start-period=15s</ExtraParams>
   <PostArgs/>
   <CPUset/>
   <DateInstalled/>

@@ -355,8 +355,8 @@ func TestDomainStringsAreListedOnceInConventions(t *testing.T) {
 			listed[strings.Trim(strings.TrimSpace(cells[1]), "`")]++
 		}
 	}
-	if len(listed) != 17 {
-		t.Errorf("conventions lists %d domain strings, want 17", len(listed))
+	if len(listed) != 19 {
+		t.Errorf("conventions lists %d domain strings, want 19", len(listed))
 	}
 	for s, n := range listed {
 		if n != 1 {

@@ -213,7 +213,10 @@ func WriteError(writer http.ResponseWriter, apiErr *Error) {
 	case CodeMethodNotAllowed:
 		// The caller sets Allow before calling; nothing to add here.
 	case CodeRateLimited:
-		writer.Header().Set("Retry-After", "60")
+		// The rate limiter's window is a minute. A caller that knows better sets its own value first.
+		if writer.Header().Get("Retry-After") == "" {
+			writer.Header().Set("Retry-After", "60")
+		}
 	}
 	WriteJSON(writer, apiErr.Status(), apiErr.Body())
 }
@@ -237,9 +240,48 @@ func PayloadError(err error) *Error {
 	}
 }
 
-// ReadBody reads the request body that the router has already capped. A body over the cap is
-// 413 payload_too_large; any other read failure is 400 bad_request.
+// ReadBody reads the request body that the router has already capped. When ContentLength is
+// declared and positive (already verified <= MaxBody by checkBody), it pre-allocates the exact
+// slice instead of growing geometrically through io.ReadAll. A body over the cap is 413
+// payload_too_large; any other read failure (including a truncated body) is 400 bad_request.
 func ReadBody(request *http.Request) ([]byte, *Error) {
+	if request.ContentLength > 0 {
+		data := make([]byte, request.ContentLength)
+		if _, err := io.ReadFull(request.Body, data); err != nil {
+			var tooLarge *http.MaxBytesError
+			if errors.As(err, &tooLarge) {
+				return nil, NewError(CodePayloadTooLarge)
+			}
+
+			return nil, NewError(CodeBadRequest)
+		}
+		// Drain one byte to verify the sender did not send more than Content-Length.
+		var extra [1]byte
+		extraN, extraErr := request.Body.Read(extra[:])
+		if extraErr != nil && !errors.Is(extraErr, io.EOF) {
+			var tooLarge *http.MaxBytesError
+			if errors.As(extraErr, &tooLarge) {
+				return nil, NewError(CodePayloadTooLarge)
+			}
+
+			return nil, NewError(CodeBadRequest)
+		}
+		if extraN > 0 {
+			rest, restErr := io.ReadAll(request.Body)
+			if restErr != nil {
+				var tooLarge *http.MaxBytesError
+				if errors.As(restErr, &tooLarge) {
+					return nil, NewError(CodePayloadTooLarge)
+				}
+
+				return nil, NewError(CodeBadRequest)
+			}
+			data = append(data, extra[0])
+			data = append(data, rest...)
+		}
+
+		return data, nil
+	}
 	data, err := io.ReadAll(request.Body)
 	if err != nil {
 		var tooLarge *http.MaxBytesError

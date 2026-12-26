@@ -2,7 +2,10 @@
 // bearer token travels in the Authorization header and never in a cookie or a URL. The server sends
 // nothing on connect, so the caller fetches the snapshot after every (re)connect (onOpen).
 
-import { ApiError, type ApiClient } from "./api";
+import { ApiError, NetworkError, type ApiClient } from "./api";
+
+/** Maximum bytes buffered for a single SSE frame before dropping and reconnecting. */
+export const maxFrameBytes = 64 * 1024;
 
 /** Reconnect delays after a stream ends or fails: 1, 2, 5, 10, then 30 seconds. */
 export const reconnectDelaysMs: readonly number[] = [1000, 2000, 5000, 10000, 30000];
@@ -34,8 +37,16 @@ export class FrameParser {
   #buffer = "";
   #event = "";
   #data: string[] = [];
+  #dataLength = 0;
 
   push(text: string): Frame[] {
+    if (this.#buffer.length + text.length > maxFrameBytes) {
+      this.#buffer = "";
+      this.#event = "";
+      this.#data = [];
+      this.#dataLength = 0;
+      throw new NetworkError("SSE frame exceeded size limit");
+    }
     this.#buffer += text;
     const frames: Frame[] = [];
     for (;;) {
@@ -51,6 +62,7 @@ export class FrameParser {
         }
         this.#event = "";
         this.#data = [];
+        this.#dataLength = 0;
         continue;
       }
       if (line.startsWith(":")) {
@@ -62,6 +74,14 @@ export class FrameParser {
       if (field === "event") {
         this.#event = value;
       } else if (field === "data") {
+        this.#dataLength += value.length;
+        if (this.#dataLength > maxFrameBytes) {
+          this.#buffer = "";
+          this.#event = "";
+          this.#data = [];
+          this.#dataLength = 0;
+          throw new NetworkError("SSE frame exceeded size limit");
+        }
         this.#data.push(value);
       }
     }

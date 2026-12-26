@@ -80,14 +80,19 @@ func TestSetupClaimPairUnlock(t *testing.T) {
 		}
 	}
 	// pkcs8 of a P-256 private key with its public key is 138 bytes; AES-GCM adds a 16-byte tag.
+	// The bearer token (43 ASCII bytes) is HPKE-sealed (65-byte enc, 59-byte ciphertext) and never stored in plaintext.
 	for name, want := range map[string]int{
 		"prfSalt": 32, "recipientPublicKey": 65, "signingPublicKey": 65, "phoneSigningPublicKey": 65,
 		"phoneInboxPublicKey": 65, "wrappedRecipientKey.iv": 12, "wrappedRecipientKey.bytes": 154,
 		"wrappedSigningKey.iv": 12, "wrappedSigningKey.bytes": 154,
+		"sealedToken.enc": 65, "sealedToken.ciphertext": 59,
 	} {
 		if got := report.Lengths[name]; got != want {
 			t.Errorf("%s is %d bytes, want %d", name, got, want)
 		}
+	}
+	if _, hasPlain := report.Strings["token"]; hasPlain {
+		t.Error("paired record stored a plaintext bearer token in IndexedDB")
 	}
 	if report.Counts["mirror"] != 0 {
 		t.Errorf("the mirror store holds %d records before any snapshot", report.Counts["mirror"])

@@ -63,6 +63,39 @@ func TestFileFramingAgreesWithTheReference(t *testing.T) {
 	other := bytes.Clone(sealed.Body)
 	other[7] = '2' // LNWEBFV2
 	assertCode(t, r.putFile(t, "A", 3, other), 422, "invalid_payload")
+
+	// A declared 16 MiB body with bad magic is rejected after reading only the 8-byte header.
+	var readCount int
+	limited := io.Reader(&countingReader{data: []byte("BADMAGICrest"), onRead: func(n int) { readCount += n }})
+	req := httptest.NewRequestWithContext(t.Context(), "PUT", filePath(4), limited)
+	req.Host = "localhost:8080"
+	req.RemoteAddr = freshRemote()
+	req.ContentLength = httpx.MaxFileBody
+	req.Header.Set("Authorization", "Bearer "+r.tokens["A"])
+	req.Header.Set("Content-Type", "application/octet-stream")
+	rec := httptest.NewRecorder()
+	r.e.handler.ServeHTTP(rec, req)
+	assertCode(t, rec, 422, "invalid_payload")
+	if readCount != len(fileblob.Magic) {
+		t.Errorf("read %d bytes before rejecting bad magic, want %d", readCount, len(fileblob.Magic))
+	}
+}
+
+type countingReader struct {
+	data   []byte
+	pos    int
+	onRead func(int)
+}
+
+func (c *countingReader) Read(p []byte) (int, error) {
+	if c.pos >= len(c.data) {
+		return 0, io.EOF
+	}
+	n := copy(p, c.data[c.pos:])
+	c.pos += n
+	c.onRead(n)
+
+	return n, nil
 }
 
 func TestPutFileChecksInOrder(t *testing.T) {
@@ -303,6 +336,112 @@ func TestSlowFileTransfersOutliveTheServerTimeouts(t *testing.T) {
 	}
 	if !bytes.Equal(got.Bytes(), body) || time.Since(start) < time.Second {
 		t.Errorf("slow download: %d of %d bytes after %v", got.Len(), len(body), time.Since(start))
+	}
+}
+
+// A device that stalls transfers holds up only itself: another browser still uploads and the phone
+// still uploads and downloads at once. The stalling device's fourth transfer answers 429 after the
+// wait for a slot.
+func TestStalledTransfersHoldUpOnlyTheirOwnDevice(t *testing.T) {
+	t.Parallel()
+	const (
+		perDevice = 3
+		stalled   = perDevice + 1
+		// More than the client buffers is sent first, and more than net/http drains (256 KiB) before
+		// it sends an early answer is left.
+		sentFirst = 64 << 10
+		size      = 512 << 10
+	)
+	r := newInboxRig(t)
+	server := httptest.NewServer(r.e.handler)
+	t.Cleanup(server.Close)
+	// do returns the status, or 0 when the request failed.
+	do := func(method, path, token string, body io.Reader, length int64) int {
+		request, err := http.NewRequestWithContext(t.Context(), method, server.URL+path, body)
+		if err != nil {
+			t.Error(err)
+
+			return 0
+		}
+		request.ContentLength = length
+		request.Header.Set("Authorization", "Bearer "+token)
+		if body != nil {
+			request.Header.Set("Content-Type", "application/octet-stream")
+			request.Header.Set("If-None-Match", "*") // for PUT /v1/snapshot; the file route ignores it
+		}
+		response, err := server.Client().Do(request)
+		if err != nil {
+			t.Errorf("%s %s: %v", method, path, err)
+
+			return 0
+		}
+		defer func() { _ = response.Body.Close() }()
+		if got := response.Header.Get("Retry-After"); response.StatusCode == 429 && got != "5" {
+			t.Errorf("%s %s: 429 with Retry-After %q, want 5", method, path, got)
+		}
+
+		return response.StatusCode
+	}
+
+	// A waiting file from browser B, for the phone to download.
+	if got := r.putFile(t, "B", 50, framed(size, 'b')); got.Code != 200 {
+		t.Fatal(got.Body)
+	}
+	if got := r.post(t, "B", r.seal(t, "B", 50, `{"v":1}`)); got.Code != 200 {
+		t.Fatal(got.Body)
+	}
+
+	started, finish, done := make(chan struct{}, stalled), make(chan struct{}), make(chan int, stalled)
+	for n := range stalled {
+		reader, writer := io.Pipe()
+		go func() {
+			body := framed(size, 'a')
+			_, _ = writer.Write(body[:sentFirst]) // returns once the client has read it
+			started <- struct{}{}
+			<-finish
+			_, _ = writer.Write(body[sentFirst:])
+			_ = writer.Close()
+		}()
+		go func() { done <- do("PUT", filePath(n+1), r.tokens["A"], reader, size) }()
+	}
+	for range stalled {
+		<-started
+	}
+	time.Sleep(200 * time.Millisecond) // the server has the first bytes, and so the slots are taken
+
+	begin := time.Now()
+	if status := do("PUT", filePath(60), r.tokens["B"], bytes.NewReader(framed(size, 'b')), size); status != 200 {
+		t.Errorf("another browser's upload = %d", status)
+	}
+	if status := do("GET", filePath(50), r.tokens["phone"], nil, 0); status != 200 {
+		t.Errorf("the phone's download = %d", status)
+	}
+	if status := do("PUT", "/v1/snapshot", r.tokens["phone"], strings.NewReader("not an envelope"), 15); status != 422 { // it was read and refused
+		t.Errorf("the phone's upload = %d, want 422", status)
+	}
+	if waited := time.Since(begin); waited > 2*time.Second {
+		t.Errorf("the other devices waited %v", waited)
+	}
+
+	left := stalled
+	select {
+	case status := <-done:
+		left--
+		if status != 429 {
+			t.Errorf("the transfer over the device's limit = %d, want 429", status)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("the transfer over the device's limit was not refused")
+	}
+	close(finish)
+	for range left {
+		if status := <-done; status != 200 {
+			t.Errorf("a stalled upload ended with %d", status)
+		}
+	}
+	// The slots are free again.
+	if got := r.putFile(t, "A", 9, framed(size, 'a')); got.Code != 200 {
+		t.Errorf("after the stalled uploads ended: %d %s", got.Code, got.Body)
 	}
 }
 

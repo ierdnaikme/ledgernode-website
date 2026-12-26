@@ -41,22 +41,44 @@ export function formatFileSize(bytes: number, locale: string = language): string
 
 /** Sends files one after another. A drop while one is being sent waits for it. */
 let queue: Promise<void> = Promise.resolve();
+let sendGeneration = 0;
+
+/** Cancels queued file sends and prevents in-flight callbacks from repopulating fileSend after lock. */
+export function cancelFileSends(): void {
+  sendGeneration++;
+  sending.value = false;
+  fileSend.value = null;
+}
 
 export function sendFiles(inbox: InboxClient, files: readonly File[]): Promise<void> {
+  const gen = sendGeneration;
   queue = queue.then(async () => {
     for (const file of files) {
+      if (gen !== sendGeneration) {
+        return;
+      }
       sending.value = true;
       fileSend.value = { kind: "sending", name: file.name, loaded: 0, total: file.size };
       try {
         const entry = await inbox.dropFile(file, (loaded, total) => {
-          fileSend.value = { kind: "sending", name: file.name, loaded, total };
+          if (gen === sendGeneration) {
+            fileSend.value = { kind: "sending", name: file.name, loaded, total };
+          }
         });
+        if (gen !== sendGeneration) {
+          return;
+        }
         fileSend.value = { kind: "sent", name: file.name, itemId: entry.itemId };
       } catch (error) {
+        if (gen !== sendGeneration) {
+          return;
+        }
         const code = error instanceof DbError && error.code !== undefined ? error.code : "upload_failed";
         fileSend.value = { kind: "error", name: file.name, code };
       } finally {
-        sending.value = false;
+        if (gen === sendGeneration) {
+          sending.value = false;
+        }
       }
     }
   });

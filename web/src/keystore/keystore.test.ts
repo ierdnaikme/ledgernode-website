@@ -2,7 +2,7 @@
 // test in web/webtest/passkey_test.go runs the same chain with a real (virtual) passkey.
 import { describe, expect, it } from "../test/runner";
 import { type DeviceRecord, eraseAll, readDevice, readMirror, writeMirror } from "./idb";
-import { enroll, unlock } from "./keystore";
+import { enroll, openBearerToken, sealBearerToken, unlock } from "./keystore";
 import { deriveWrappingKey } from "./wrap";
 
 /** A P-256 private key as WebCrypto's pkcs8 (with the public key): 138 bytes, plus the GCM tag. */
@@ -184,6 +184,32 @@ describe("keystore", () => {
     const stored = await readMirror();
     expect(stored?.highestVersion).toBe(16);
     expect(stored?.envelopeVersion).toBe(15);
+    // Equal-version writes must not overwrite the already-validated envelope of that version.
+    const tampered = new Uint8Array([99, 99, 99, 99]);
+    const afterEqual = await writeMirror({
+      highestVersion: 15,
+      envelope: tampered,
+      envelopeVersion: 15,
+      createdAtMs: 1501,
+      interfaceLanguage: "fr",
+    });
+    expect(afterEqual.envelope).toEqual(env15);
+    expect(afterEqual.interfaceLanguage).toBe("de");
+    await eraseAll();
+  });
+
+  it("seals and opens the bearer token under the browser recipient key with bound AAD", async () => {
+    const { keys } = await enrolled(fakePrf());
+    const token = "A".repeat(42) + "E";
+    const devId = "11111111-2222-4333-8444-5555555555aa";
+    const instId = "22222222-3333-4444-8555-6666666666bb";
+    const sealed = await sealBearerToken(keys.recipientPublicKey, token, devId, instId);
+    expect(sealed.enc.length).toBe(65);
+    expect(sealed.ciphertext.length).toBe(43 + 16);
+    expect(await openBearerToken(keys, sealed, devId, instId)).toBe(token);
+    // Swapping either deviceId or installationId fails AEAD verification.
+    await expect(openBearerToken(keys, sealed, "99999999-2222-4333-8444-5555555555aa", instId)).rejects.toThrow();
+    await expect(openBearerToken(keys, sealed, devId, "99999999-3333-4444-8555-6666666666bb")).rejects.toThrow();
     await eraseAll();
   });
 });

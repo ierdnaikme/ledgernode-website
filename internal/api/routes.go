@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/ierdnaikme/ledgernode-website/internal/events"
@@ -54,9 +55,82 @@ type Deps struct {
 	SetupAddress func(token string)
 }
 
+// The limits on simultaneous large transfers (snapshots and file bodies, up to 16 MiB each), which
+// bound the memory they hold. A transfer can stall for minutes on a slow path, so no device may be
+// able to hold up another: one device has at most maxTransfersPerDevice, which leaves the other
+// browsers half of maxBrowserTransfers, and the phone never waits for the browsers.
+const (
+	maxTransfersPerDevice = 3
+	maxBrowserTransfers   = 6
+)
+
+// largeTransferWait is how long a large transfer waits for a slot before answering 429 rate_limited.
+const largeTransferWait = 5 * time.Second
+
+// transferSlots hands out the slots. byDevice keeps one small entry for each device that has made a
+// large transfer since the server started.
+type transferSlots struct {
+	browsers chan struct{}
+	mutex    sync.Mutex
+	byDevice map[string]chan struct{}
+}
+
+func newTransferSlots() *transferSlots {
+	return &transferSlots{browsers: make(chan struct{}, maxBrowserTransfers), byDevice: map[string]chan struct{}{}}
+}
+
+func (s *transferSlots) device(id string) chan struct{} {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	slots, ok := s.byDevice[id]
+	if !ok {
+		slots = make(chan struct{}, maxTransfersPerDevice)
+		s.byDevice[id] = slots
+	}
+
+	return slots
+}
+
+// begin takes a slot for the request's device, waiting up to largeTransferWait. Without one it
+// answers 429 rate_limited and returns false. The caller must call release when the transfer ends.
+func (s *transferSlots) begin(writer http.ResponseWriter, request *http.Request) (release func(), ok bool) {
+	principal, _ := httpx.PrincipalFrom(request.Context())
+	needed := []chan struct{}{s.device(principal.DeviceID)}
+	if principal.Kind != httpx.KindPhone {
+		needed = append(needed, s.browsers)
+	}
+	held := 0
+	release = func() {
+		for _, slots := range needed[:held] {
+			<-slots
+		}
+	}
+	timer := time.NewTimer(largeTransferWait)
+	defer timer.Stop()
+	for _, slots := range needed {
+		select {
+		case slots <- struct{}{}:
+			held++
+		case <-request.Context().Done():
+			release()
+
+			return nil, false
+		case <-timer.C:
+			release()
+			writer.Header().Set("Retry-After", "5")
+			httpx.WriteError(writer, httpx.NewError(httpx.CodeRateLimited))
+
+			return nil, false
+		}
+	}
+
+	return release, true
+}
+
 // Routes returns the route table. Later milestones add their routes here.
 func Routes(deps Deps) []httpx.Route {
 	backend := deps.Backend
+	transfers := newTransferSlots()
 	routes := []httpx.Route{
 		{Pattern: "GET /v1/status", Class: httpx.ClassDefault, AllowHead: true, Handler: status(backend)},
 		{
@@ -68,9 +142,9 @@ func Routes(deps Deps) []httpx.Route {
 	routes = append(routes, deviceRoutes(deps)...)
 	routes = append(routes, pairRoutes(backend, deps.Sessions)...)
 
-	routes = append(routes, snapshotRoutes(deps)...)
+	routes = append(routes, snapshotRoutes(deps, transfers)...)
 	routes = append(routes, inboxRoutes(backend)...)
-	routes = append(routes, fileRoutes(backend)...)
+	routes = append(routes, fileRoutes(backend, transfers)...)
 
 	return append(routes, eventRoutes(deps)...)
 }

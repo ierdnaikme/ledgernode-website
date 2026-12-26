@@ -10,8 +10,8 @@
 
 import type { Bytes } from "../crypto/bytes";
 import { type Response, unknownId } from "../db/protocol";
-import type { PairedDevice } from "../keystore/idb";
-import { readDevice } from "../keystore/idb";
+import type { PairedDevice, WithdrawnTombstone } from "../keystore/idb";
+import { readDevice, readWithdrawnTombstones, recordWithdrawnTombstone, removeWithdrawnTombstones } from "../keystore/idb";
 import type { BrowserKeys } from "../keystore/keystore";
 import { ApiClient, ApiError, NetworkError, eraseCodes } from "../net/api";
 import { SpecError } from "../spec/errors";
@@ -105,9 +105,22 @@ export interface ImportedFile {
 /** Why a reconcile runs: after an ingest, a reconnect or an unlock, or on the retry timer. */
 export type ReconcileReason = "ingest" | "retry";
 
+export interface TombstoneStore {
+  list(): Promise<WithdrawnTombstone[]>;
+  record(itemId: string, withdrawnAtMs: number): Promise<void>;
+  remove(itemIds: ReadonlySet<string>): Promise<void>;
+}
+
+const idbTombstones: TombstoneStore = {
+  list: readWithdrawnTombstones,
+  record: recordWithdrawnTombstone,
+  remove: removeWithdrawnTombstones,
+};
+
 export interface OutboxSyncOptions {
   api: InboxApi;
   store?: OutboxStore;
+  tombstones?: TombstoneStore;
   /** The keys unwrapped after unlock. */
   keys: () => BrowserKeys;
   device: Pick<PairedDevice, "installationId" | "deviceId" | "phoneInboxPublicKey">;
@@ -117,6 +130,7 @@ export interface OutboxSyncOptions {
 export class OutboxSync {
   readonly #api: InboxApi;
   readonly #store: OutboxStore;
+  readonly #tombstones: TombstoneStore;
   readonly #pending = new PendingIndex();
   #indexed = false;
   readonly #keys: () => BrowserKeys;
@@ -132,6 +146,7 @@ export class OutboxSync {
   constructor(options: OutboxSyncOptions) {
     this.#api = options.api;
     this.#store = this.#tracked(options.store ?? idbOutbox);
+    this.#tombstones = options.tombstones ?? idbTombstones;
     this.#keys = options.keys;
     this.#device = options.device;
     this.#now = options.now ?? Date.now;
@@ -262,6 +277,9 @@ export class OutboxSync {
       if (replaces !== undefined) {
         const old = await this.#store.get(replaces);
         if (old !== undefined) {
+          if (old.state === "sent" || old.state === "processed" || old.state === "withdrawn") {
+            await this.#tombstones.record(old.itemId, this.#now());
+          }
           await this.#move(old, { type: "dismiss" }).catch((error: unknown) => {
             if (!(error instanceof OutboxTransitionError)) {
               throw error;
@@ -355,8 +373,9 @@ export class OutboxSync {
   /**
    * Applies the results of a 1.2 snapshot (outcomes.ts). A file entry that the phone imported is
    * deleted like any applied entry, and remembered in memory for the Waiting panel (ImportedFile).
+   * Returns any previously withdrawn item IDs that the phone nevertheless applied before deletion.
    */
-  outcomes(inbox: Inbox | null): Promise<void> {
+  outcomes(inbox: Inbox | null): Promise<string[]> {
     return this.#serial(async () => {
       const files = new Map<string, FileSummary>();
       if (inbox !== null && inbox.outcomes.some((o) => o.outcome === "applied")) {
@@ -370,7 +389,11 @@ export class OutboxSync {
           }
         }
       }
-      const report = await applyOutcomes(this.#store, inbox, this.#device.deviceId, this.#now());
+      const tombstones = new Set((await this.#tombstones.list()).map((t) => t.itemId));
+      const report = await applyOutcomes(this.#store, inbox, this.#device.deviceId, this.#now(), tombstones);
+      if (report.lateApplied.length > 0) {
+        await this.#tombstones.remove(new Set(report.lateApplied));
+      }
       const fresh = report.deleted.flatMap((itemId) => {
         const file = files.get(itemId);
 
@@ -380,6 +403,8 @@ export class OutboxSync {
         const known = new Set(fresh.map((f) => f.itemId));
         this.#imported = [...fresh.reverse(), ...this.#imported.filter((f) => !known.has(f.itemId))];
       }
+
+      return report.lateApplied;
     });
   }
 
@@ -409,25 +434,27 @@ export class OutboxSync {
    * gone).
    */
   async #withdraw(record: OutboxRecord): Promise<OutboxRecord> {
+    const settle = async (type: "gone" | "withdraw"): Promise<OutboxRecord> => {
+      this.#blocked.delete(record.itemId);
+      const next = (await this.#move(record, { type })) ?? record;
+      // A queued record gets a tombstone too: its post may have reached the server with the answer lost.
+      await this.#tombstones.record(record.itemId, this.#now());
+
+      return next;
+    };
     try {
       await this.#api.withdraw(record.itemId);
     } catch (error) {
       if (error instanceof ApiError && error.code === "not_found") {
-        this.#blocked.delete(record.itemId);
-        const event = record.state === "sent" ? ({ type: "gone" } as const) : ({ type: "withdraw" } as const);
-
-        return (await this.#move(record, event)) ?? record;
+        return settle(record.state === "sent" ? "gone" : "withdraw");
       }
       if (error instanceof NetworkError && record.state === "queued") {
-        this.#blocked.delete(record.itemId);
-
-        return (await this.#move(record, { type: "withdraw" })) ?? record;
+        return settle("withdraw");
       }
       throw error;
     }
-    this.#blocked.delete(record.itemId);
 
-    return (await this.#move(record, { type: "withdraw" })) ?? record;
+    return settle("withdraw");
   }
 
   withdraw(itemId: string): Promise<Entry> {
@@ -556,6 +583,8 @@ export interface InboxHandler {
 export interface InboxHandlerOptions {
   /** The keys the key store holds, or undefined while locked. */
   keys: () => BrowserKeys | undefined;
+  /** The unsealed bearer token held in worker memory while unlocked (falls back to legacy device.token). */
+  token?: () => string | undefined;
   /** Replaces fetch, for tests. */
   fetch?: typeof fetch;
   /** Replaces the XMLHttpRequest uploader of file bodies, for tests. */
@@ -572,29 +601,33 @@ function pairedDevice(record: Awaited<ReturnType<typeof readDevice>>): PairedDev
 }
 
 /**
- * The inbox half of the worker. Each message reads the paired device record (pins and token) and
- * runs against one OutboxSync per set of keys, so inbox_full's in-memory state survives between
- * messages while the browser stays unlocked.
+ * The inbox half of the worker. Each message reads the paired device record (pins) and the
+ * in-memory unsealed bearer token, running against one OutboxSync per set of keys so inbox_full's
+ * in-memory state survives between messages while the browser stays unlocked.
  */
 export function createInboxHandler(options: InboxHandlerOptions): InboxHandler {
   let current: { keys: BrowserKeys; token: string; sync: OutboxSync } | undefined;
 
-  async function syncFor(): Promise<OutboxSync> {
+  async function resolveSession(): Promise<{ device: PairedDevice; token: string; sync: OutboxSync }> {
     const keys = options.keys();
     if (keys === undefined) {
       throw new Error("locked: unlock before using the outbox");
     }
     const device = pairedDevice(await readDevice());
-    if (current === undefined || current.keys !== keys || current.token !== device.token) {
+    const token = options.token?.() ?? device.token;
+    if (token === undefined) {
+      throw new Error("locked: unlock before using the outbox");
+    }
+    if (current === undefined || current.keys !== keys || current.token !== token) {
       const api = new ApiClient(options.fetch === undefined ? {} : { fetch: options.fetch });
       current = {
         keys,
-        token: device.token,
-        sync: new OutboxSync({ api: inboxApi(api, device.token), keys: () => keys, device, ...(options.now === undefined ? {} : { now: options.now }) }),
+        token,
+        sync: new OutboxSync({ api: inboxApi(api, token), keys: () => keys, device, ...(options.now === undefined ? {} : { now: options.now }) }),
       };
     }
 
-    return current.sync;
+    return { device, token, sync: current.sync };
   }
 
   return {
@@ -613,7 +646,7 @@ export function createInboxHandler(options: InboxHandlerOptions): InboxHandler {
           if (typeof request.id !== "number") {
             throw new Error("malformed message: id must be a number");
           }
-          const sync = await syncFor();
+          const { sync } = await resolveSession();
           const itemId = request["itemId"];
           const text = (): string => {
             if (typeof itemId !== "string") {
@@ -653,10 +686,11 @@ export function createInboxHandler(options: InboxHandlerOptions): InboxHandler {
               return ok({ status: sync.status });
             case "inbox.reconcile":
               return ok({ status: await sync.reconcile(request["reason"] === "retry" ? "retry" : "ingest") });
-            case "inbox.outcomes":
-              await sync.outcomes((request["inbox"] ?? null) as Inbox | null);
+            case "inbox.outcomes": {
+              const lateApplied = await sync.outcomes((request["inbox"] ?? null) as Inbox | null);
 
-              return ok({ status: sync.status });
+              return ok({ status: sync.status, lateApplied });
+            }
             default:
               throw new Error(`unknown message ${String(request.type)}`);
           }
@@ -677,10 +711,9 @@ export function createInboxHandler(options: InboxHandlerOptions): InboxHandler {
           if (typeof request.id !== "number" || !(request.file instanceof Blob) || typeof request.name !== "string") {
             throw new Error("malformed inbox.dropFile");
           }
-          const sync = await syncFor();
-          const device = pairedDevice(await readDevice());
+          const { device, token, sync } = await resolveSession();
           const upload = options.upload ?? xhrUploader;
-          const dropped = await prepareFileDrop({ file: request.file, name: request.name, installationId: device.installationId }, upload(device.token), (loaded, total) => {
+          const dropped = await prepareFileDrop({ file: request.file, name: request.name, installationId: device.installationId }, upload(token), (loaded, total) => {
             notify({ id, type: "inbox.progress", loaded, total });
           });
           const result = await serialize(() => sync.proposeFile(dropped));

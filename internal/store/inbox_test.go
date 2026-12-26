@@ -198,10 +198,14 @@ func TestCapHoldsAcrossConcurrentPosts(t *testing.T) {
 func TestPutItemNeedsAnActiveBrowser(t *testing.T) {
 	s, _, dir := inboxStore(t, 1)
 	addDevice(t, raw(t, dir), "gone", "browser", 50, true)
-	for _, sender := range []string{"gone", "phone", "nobody"} {
+	for sender, want := range map[string]error{
+		"gone":   store.ErrNotActiveBrowser,
+		"phone":  store.ErrUnknownBrowser,
+		"nobody": store.ErrUnknownBrowser,
+	} {
 		_, err := s.PutItem(t.Context(), store.NewItem{ItemID: itemID(1), BrowserDeviceID: sender, Item: []byte("x")})
-		if !errors.Is(err, store.ErrNotActiveBrowser) {
-			t.Errorf("%s: err = %v, want ErrNotActiveBrowser", sender, err)
+		if !errors.Is(err, want) {
+			t.Errorf("%s: err = %v, want %v", sender, err, want)
 		}
 	}
 	if n := itemCount(t, s); n != 0 {

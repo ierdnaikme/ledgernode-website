@@ -73,7 +73,7 @@ func TestFreshStoreAndReopen(t *testing.T) {
 	if err := db.QueryRowContext(t.Context(), `SELECT created_at_ms FROM installation`).Scan(&created); err != nil || created != 1_700_000_000_000 {
 		t.Fatalf("created_at_ms = %d, %v", created, err)
 	}
-	if err := db.QueryRowContext(t.Context(), `PRAGMA user_version`).Scan(&version); err != nil || version != 3 {
+	if err := db.QueryRowContext(t.Context(), `PRAGMA user_version`).Scan(&version); err != nil || version != 4 {
 		t.Fatalf("user_version = %d, %v", version, err)
 	}
 	var mode string
@@ -402,5 +402,84 @@ func TestPutSnapshotRechecksThePinsAndTheVersion(t *testing.T) {
 	}
 	if _, err := s.Latest(t.Context()); !errors.Is(err, store.ErrNoSnapshot) {
 		t.Fatalf("Latest after reset: %v", err)
+	}
+}
+
+func TestSetupTokenExpiresAfterLifetime(t *testing.T) {
+	dir := t.TempDir()
+	c := &clock{now: time.UnixMilli(1_000_000)}
+	s := open(t, dir, c)
+	token, minted, err := s.StartUp(t.Context(), "localhost:1")
+	if err != nil || !minted {
+		t.Fatal(err)
+	}
+	c.now = c.now.Add(store.SetupTokenLifetime)
+	if ok, err := s.SetupTokenMatches(t.Context(), token); err != nil || !ok {
+		t.Fatalf("at exact lifetime boundary: ok=%v err=%v", ok, err)
+	}
+	c.now = c.now.Add(time.Millisecond)
+	if ok, err := s.SetupTokenMatches(t.Context(), token); err != nil || ok {
+		t.Fatalf("after lifetime: ok=%v err=%v", ok, err)
+	}
+	key := append([]byte{4}, make([]byte, 64)...)
+	if _, err := s.Claim(t.Context(), store.ClaimInput{SetupToken: token, SigningKey: key, InboxKey: key}); !errors.Is(err, store.ErrBadSetupToken) {
+		t.Fatalf("Claim after expiry = %v, want ErrBadSetupToken", err)
+	}
+	// Reset mints a fresh unexpired token.
+	_, fresh, err := s.Reset(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Claim(t.Context(), store.ClaimInput{SetupToken: fresh, SigningKey: key, InboxKey: key}); err != nil {
+		t.Fatalf("Claim with fresh reset token = %v", err)
+	}
+}
+
+func TestOpenRejectsSymlinkAndEscapesSpecialPathChars(t *testing.T) {
+	// A symlink at the database path is refused.
+	dir := t.TempDir()
+	target := filepath.Join(dir, "real.db")
+	if err := os.WriteFile(target, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, filepath.Join(dir, store.FileName)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Open(t.Context(), dir, nil); err == nil {
+		t.Fatal("Open followed a symlink database file")
+	}
+
+	// Special URI characters (? and #) in the data directory path work cleanly.
+	specialDir := filepath.Join(t.TempDir(), "data?mode=memory#frag")
+	if err := os.MkdirAll(specialDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	s := open(t, specialDir, &clock{now: time.UnixMilli(1)})
+	if _, _, err := s.StartUp(t.Context(), "localhost:1"); err != nil {
+		t.Fatalf("StartUp in special path: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(specialDir, store.FileName)); err != nil {
+		t.Fatalf("database not created at literal special path: %v", err)
+	}
+}
+
+// A relative data directory is what CONTRIBUTING.md starts the local server with.
+func TestOpenAcceptsARelativeDirectory(t *testing.T) {
+	t.Chdir(t.TempDir())
+	for _, dir := range []string{".devdata", filepath.Join("nested", "data?mode=memory#frag"), "."} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		s := open(t, dir, &clock{now: time.UnixMilli(1)})
+		if _, _, err := s.StartUp(t.Context(), "localhost:1"); err != nil {
+			t.Fatalf("StartUp in %q: %v", dir, err)
+		}
+		// Contents reads through the read-only pool.
+		if _, err := s.Contents(t.Context()); err != nil {
+			t.Fatalf("Contents in %q: %v", dir, err)
+		}
+		if info, err := os.Stat(filepath.Join(dir, store.FileName)); err != nil || info.Size() == 0 {
+			t.Fatalf("no database in %q: %v", dir, err)
+		}
 	}
 }

@@ -501,3 +501,58 @@ describe("a dropped file's entry (Part B)", () => {
     await eraseAll();
   });
 });
+
+describe("Undo and withdrawn tombstones", () => {
+  it("Undo removes the entry from the server, also when a second tab reconciled in between", async () => {
+    const { keys, sync, store, server, clock } = await rig();
+    const phone = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    const phoneInboxPublicKey = new Uint8Array(await crypto.subtle.exportKey("raw", phone.publicKey));
+    const secondTab = new OutboxSync({ api: server.api, store, keys: () => keys, device: { installationId, deviceId, phoneInboxPublicKey }, now: () => clock.now });
+    const { entry } = await sync.propose(expense("Undo me"));
+    // The entry is on the server at once: closing the tab during the Undo toast must not hold it back.
+    expect(server.items.has(entry.itemId)).toBe(true);
+    await secondTab.reconcile("ingest");
+    expect((await sync.withdraw(entry.itemId)).state).toBe("withdrawn");
+    expect(server.items.size).toBe(0);
+    await eraseAll();
+  });
+
+  it("reports late application of an entry whose post and withdrawal got no answer", async () => {
+    const { sync, server } = await rig();
+    server.postScript = [new NetworkError("answer lost")];
+    server.withdrawError = new NetworkError("offline");
+    const { entry } = await sync.propose(expense("Answer lost"));
+    expect(entry.state).toBe("queued");
+    expect((await sync.withdraw(entry.itemId)).state).toBe("withdrawn");
+    await sync.dismiss(entry.itemId);
+    const outcome = { browser_device_id: deviceId, decided_at_ms: 2, item_id: entry.itemId, outcome: "applied" as const, reason: null, transaction_id: "TX-LOST" };
+    expect(await sync.outcomes({ accepts: ["transaction.create.v1"], outcomes: [outcome] })).toEqual([entry.itemId]);
+    await eraseAll();
+  });
+
+  it("records a tombstone for a withdrawn sent entry and reports late application once", async () => {
+    const { sync } = await rig();
+    const { entry } = await sync.propose(expense("Withdrawn after send"));
+    await sync.withdraw(entry.itemId);
+    await sync.dismiss(entry.itemId);
+    const inbox = {
+      accepts: ["transaction.create.v1"],
+      outcomes: [
+        {
+          browser_device_id: deviceId,
+          decided_at_ms: 2,
+          item_id: entry.itemId,
+          outcome: "applied" as const,
+          reason: null,
+          transaction_id: "TX-LATE",
+        },
+      ],
+    };
+    const first = await sync.outcomes(inbox);
+    expect(first).toEqual([entry.itemId]);
+    // Tombstone is consumed so subsequent snapshots do not re-alert.
+    const second = await sync.outcomes(inbox);
+    expect(second).toEqual([]);
+    await eraseAll();
+  });
+});

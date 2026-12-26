@@ -119,7 +119,11 @@ func TestBuildPolicyPatchOnlyAddsBesideTheConnector(t *testing.T) {
 	}
 	for index, role := range Roles {
 		test := after.Tests[len(before.Tests)+index]
-		want := policyTest{Src: role.Alias, Accept: []string{WebTag + ":443"}, Deny: []string{WebTag + ":22"}}
+		want := policyTest{
+			Src:    role.Alias,
+			Accept: []string{WebTag + ":443"},
+			Deny:   []string{WebTag + ":22", WebTag + ":8080", WebTag + ":9002"},
+		}
 		if !reflect.DeepEqual(test, want) {
 			t.Fatalf("test for %s = %#v", role.Alias, test)
 		}
@@ -194,13 +198,50 @@ func TestBuildPolicyPatchRejectsBadSelections(t *testing.T) {
 	duplicate := testPatchOptions()
 	duplicate.Devices[IPadHostAlias] = testMac
 	missing := testPatchOptions()
-	delete(missing.Devices, IPadHostAlias)
+	delete(missing.Devices, AdminHostAlias)
+	unknown := testPatchOptions()
+	unknown.Devices["extra"] = Device{Name: "extra.example.ts.net", OS: "linux", Addresses: []string{"100.64.0.99", "fd7a:115c:a1e0::99"}}
 	noIPv6 := testPatchOptions()
 	noIPv6.Devices[IPadHostAlias] = Device{Name: "ipad.example.ts.net", OS: "iOS", Addresses: []string{"100.64.0.12"}}
-	for name, options := range map[string]PatchOptions{"duplicate": duplicate, "missing": missing, "no IPv6": noIPv6} {
+	for name, options := range map[string]PatchOptions{
+		"duplicate": duplicate, "missing required": missing, "unknown role": unknown, "no IPv6": noIPv6,
+	} {
 		if _, err := BuildPolicyPatch([]byte(`{}`), options); !errors.Is(err, ErrInvalidSelection) {
 			t.Errorf("%s: error = %v", name, err)
 		}
+	}
+}
+
+func TestBuildPolicyPatchAllowsOptionalIPadAndOtherDeviceDenyTest(t *testing.T) {
+	t.Parallel()
+	other := Device{Name: "nas.example.ts.net", OS: "linux", Addresses: []string{"100.64.0.55", "fd7a:115c:a1e0::55"}}
+	options := PatchOptions{
+		Devices:     map[string]Device{PhoneHostAlias: testPhone, AdminHostAlias: testMac},
+		OtherDevice: &other,
+	}
+	patch, err := BuildPolicyPatch([]byte(`{}`), options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	document := standardPolicy(t, patch.Result)
+	if len(document.Hosts) != 4 {
+		t.Fatalf("hosts = %#v, want 4 (phone + admin only)", document.Hosts)
+	}
+	if len(document.Grants) != 1 || len(document.Grants[0].Src) != 4 {
+		t.Fatalf("grants = %#v", document.Grants)
+	}
+	if len(document.Tests) != 3 {
+		t.Fatalf("tests = %#v, want 2 role tests + 1 other-device deny test", document.Tests)
+	}
+	wantOther := policyTest{
+		Src:  "100.64.0.55",
+		Deny: []string{WebTag + ":443", WebTag + ":8080", WebTag + ":9002"},
+	}
+	if !reflect.DeepEqual(document.Tests[2], wantOther) {
+		t.Fatalf("other device test = %#v, want %#v", document.Tests[2], wantOther)
+	}
+	if again, err := BuildPolicyPatch(patch.Result, options); err != nil || !again.Empty() {
+		t.Fatalf("second build not empty: %v %+v", err, again.Operations)
 	}
 }
 
@@ -240,10 +281,21 @@ func TestInspectPolicy(t *testing.T) {
 	}
 	for _, policy := range []string{
 		`{"grants": [{"src": ["*"], "dst": ["*"], "ip": ["*"]}]}`,
+		`{"grants": [{"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]}]}`,
+		`{"grants": [{"src": ["autogroup:member"], "dst": ["tag:ln-web"], "ip": ["tcp:443"]}]}`,
+		`{"grants": [{"src": ["ledgernode-admin"], "dst": ["tag:ln-web"], "ip": ["*"]}]}`,
 		`{"acls": [{"action": "accept", "src": ["*"], "dst": ["*:*"]}]}`,
+		`{"acls": [{"action": "accept", "src": ["autogroup:member"], "dst": ["*:443"]}]}`,
 	} {
 		if inspection, err := InspectPolicy([]byte(policy)); err != nil || !inspection.WildcardAllowAll {
 			t.Errorf("%s: wildcard = %t, %v", policy, inspection.WildcardAllowAll, err)
+		}
+	}
+	// Provider text rejects C1 and bidirectional controls.
+	for _, bad := range []string{"bad\u0085name", "bad\u202ename", "bad\u2066name"} {
+		d := Device{Name: bad, OS: "linux", Addresses: []string{"100.64.0.1"}}
+		if err := d.validate(); !errors.Is(err, ErrMalformedResponse) {
+			t.Errorf("validate(%q) = %v, want ErrMalformedResponse", bad, err)
 		}
 	}
 	for _, policy := range []string{

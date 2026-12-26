@@ -22,17 +22,27 @@ function randomBytes(length: number): Bytes {
   return crypto.getRandomValues(new Uint8Array(length));
 }
 
-/** Copies a BufferSource into a fresh Bytes. */
-function bytesOf(source: BufferSource): Bytes {
+/** Copies a BufferSource into a fresh Bytes and zeroes the source buffer. */
+function takeBytes(source: BufferSource): Bytes {
   const view = source instanceof ArrayBuffer ? new Uint8Array(source) : new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
+  const copy = new Uint8Array(view);
+  view.fill(0);
 
-  return new Uint8Array(view);
+  return copy;
 }
 
 function prfFirst(results: AuthenticationExtensionsClientOutputs): Bytes | undefined {
   const first = results.prf?.results?.first;
 
-  return first === undefined ? undefined : bytesOf(first);
+  return first === undefined ? undefined : takeBytes(first);
+}
+
+/** Verifies the WebAuthn authenticatorData flags byte (offset 32) has the UV bit (0x04) set. */
+function requireUserVerified(authDataBuffer: ArrayBuffer): void {
+  const authData = new Uint8Array(authDataBuffer);
+  if (authData.length < 37 || (authData[32]! & 0x04) === 0) {
+    throw new PasskeyUnsupported("passkey did not perform user verification");
+  }
 }
 
 /** True when the page can use WebAuthn at all. PRF support is only known after a ceremony. */
@@ -65,7 +75,19 @@ export async function enrollPasskey(userName: string): Promise<Enrollment> {
   }
   const credentialId = new Uint8Array(credential.rawId);
   let prfOutput = prfFirst(credential.getClientExtensionResults());
-  if (prfOutput === undefined) {
+  if (prfOutput !== undefined) {
+    if (
+      credential.response instanceof AuthenticatorAttestationResponse &&
+      typeof credential.response.getAuthenticatorData === "function"
+    ) {
+      try {
+        requireUserVerified(credential.response.getAuthenticatorData());
+      } catch (error) {
+        prfOutput.fill(0);
+        throw error;
+      }
+    }
+  } else {
     prfOutput = await evaluatePrf(credentialId, prfSalt);
   }
   if (prfOutput.length !== prfLength) {
@@ -91,6 +113,16 @@ export async function evaluatePrf(credentialId: Bytes, prfSalt: Bytes): Promise<
     throw new PasskeyUnsupported("no assertion was returned");
   }
   const output = prfFirst(assertion.getClientExtensionResults());
+  if (!(assertion.response instanceof AuthenticatorAssertionResponse)) {
+    output?.fill(0);
+    throw new PasskeyUnsupported("unexpected assertion response");
+  }
+  try {
+    requireUserVerified(assertion.response.authenticatorData);
+  } catch (error) {
+    output?.fill(0);
+    throw error;
+  }
   if (output === undefined) {
     throw new PasskeyUnsupported("the passkey returned no PRF output");
   }

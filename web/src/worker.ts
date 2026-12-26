@@ -53,7 +53,7 @@ const db: MirrorDb = {
 
 const mirror = createMirrorHandler(db);
 const keystore = createKeystoreHandler();
-const inbox = createInboxHandler({ keys: () => keystore.keys() });
+const inbox = createInboxHandler({ keys: () => keystore.keys(), token: () => keystore.token() });
 
 /**
  * session.install hands the keys the key store unwrapped to the mirror pipeline, with the pins a

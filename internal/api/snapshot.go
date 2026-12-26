@@ -24,13 +24,16 @@ type EventHook interface {
 	SnapshotPublished(version int64)
 }
 
-func snapshotRoutes(deps Deps) []httpx.Route {
+func snapshotRoutes(deps Deps, transfers *transferSlots) []httpx.Route {
 	return []httpx.Route{
 		{
 			Pattern: "PUT /v1/snapshot", Class: httpx.ClassDefault, Auth: httpx.KindPhone, Body: httpx.BodyOctet,
-			MaxBody: httpx.MaxSnapshotBody, Precondition: preconditionPresent, Handler: putSnapshot(deps),
+			MaxBody: httpx.MaxSnapshotBody, Precondition: preconditionPresent, Handler: putSnapshot(deps, transfers),
 		},
-		{Pattern: "GET /v1/snapshot", Class: httpx.ClassDefault, Auth: httpx.KindBrowser, Handler: getSnapshot(deps.Backend)},
+		{
+			Pattern: "GET /v1/snapshot", Class: httpx.ClassDefault, Auth: httpx.KindBrowser,
+			Handler: getSnapshot(deps.Backend, transfers),
+		},
 	}
 }
 
@@ -95,10 +98,16 @@ func versionConflict(writer http.ResponseWriter, current int64) {
 // type and size): the precondition against the stored version (4), envelope steps 1 to 5 (5), and
 // a greater version (6). The store repeats 4 and 6 inside the write transaction. The server reads
 // nothing inside the ciphertext, and logs nothing about the envelope.
-func putSnapshot(deps Deps) http.HandlerFunc {
+func putSnapshot(deps Deps, transfers *transferSlots) http.HandlerFunc {
 	backend := deps.Backend
 
 	return func(writer http.ResponseWriter, request *http.Request) {
+		release, ok := transfers.begin(writer, request)
+		if !ok {
+			return
+		}
+		defer release()
+
 		// An httptest recorder does not support deadlines; a real connection always does.
 		controller := http.NewResponseController(writer)
 		deadline := time.Now().Add(snapshotUploadTimeout)
@@ -172,7 +181,7 @@ func putSnapshot(deps Deps) http.HandlerFunc {
 // stored version's tag gives 304. A malformed If-None-Match (a list, W/"N", "*", an unquoted
 // number) is ignored and the envelope is sent whole: the full body is always a correct answer, and
 // the browser's own conditional request is always one well-formed tag.
-func getSnapshot(backend Backend) http.HandlerFunc {
+func getSnapshot(backend Backend, transfers *transferSlots) http.HandlerFunc {
 	return func(writer http.ResponseWriter, request *http.Request) {
 		version, err := backend.LatestVersion(request.Context())
 		if err != nil {
@@ -192,6 +201,12 @@ func getSnapshot(backend Backend) http.HandlerFunc {
 
 			return
 		}
+		release, ok := transfers.begin(writer, request)
+		if !ok {
+			return
+		}
+		defer release()
+
 		snapshot, err := backend.Latest(request.Context())
 		switch {
 		case errors.Is(err, store.ErrNoSnapshot):
@@ -199,6 +214,9 @@ func getSnapshot(backend Backend) http.HandlerFunc {
 		case err != nil:
 			httpx.WriteError(writer, httpx.NewError(httpx.CodeInternal))
 		default:
+			// Raise the write deadline before sending a potentially 16 MiB snapshot so a relayed
+			// tailnet download outlives the server-wide WriteTimeout (30 s).
+			_ = http.NewResponseController(writer).SetWriteDeadline(time.Now().Add(snapshotUploadTimeout))
 			// The version and the bytes come from one read, so the ETag always names the body.
 			writer.Header().Set("ETag", `"`+strconv.FormatInt(snapshot.Version, 10)+`"`)
 			writer.Header().Set("Content-Type", "application/octet-stream")

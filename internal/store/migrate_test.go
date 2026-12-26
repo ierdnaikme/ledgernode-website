@@ -56,7 +56,7 @@ func TestMigratingAPhase1DatabaseKeepsEveryRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = s.Close() }()
-	if v := userVersion(t, db); v != len(migrations) || v != 3 {
+	if v := userVersion(t, db); v != len(migrations) || v != 4 {
 		t.Errorf("user_version = %d", v)
 	}
 	counts := map[string]int{"installation": 1, "devices": 3, "snapshots": 2, "inbox_items": 0, "inbox_files": 0}
@@ -156,7 +156,7 @@ func TestMigratingAPhase2DatabaseKeepsEveryRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = s.Close() }()
-	if v := userVersion(t, db); v != 3 {
+	if v := userVersion(t, db); v != 4 {
 		t.Errorf("user_version = %d", v)
 	}
 	for table, want := range map[string]int{"installation": 1, "devices": 2, "snapshots": 1, "inbox_items": 2, "inbox_files": 0} {
