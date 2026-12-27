@@ -70,12 +70,12 @@ func TestDataView(t *testing.T) {
 	run.waitFor(t, `document.getElementById("unlock") !== null`)
 	run.js(t, `navigator.storage.persisted = () => Promise.resolve(true)`)
 	run.click(t, "unlock")
-	run.waitFor(t, `document.getElementById("data-status")?.dataset.status === "ok"`)
+	// Right after an unlock the waiting screen shows its own Data panel until the snapshot opens, so
+	// the status is read once that panel is gone: a read while it is replaced fails.
+	run.waitFor(t, `document.getElementById("snapshot-contents") !== null && document.getElementById("data-status")?.dataset.status === "ok"`)
 	if got := run.text(t, "data-status-title") + " / " + run.text(t, "data-status-line"); got != "Everything is in order / The snapshot is less than a day old and opened cleanly, its keys cannot leave this browser, and the browser will keep it." {
 		t.Errorf("green status = %q", got)
 	}
-	// Right after an unlock the waiting screen shows its own Data panel until the snapshot opens.
-	run.waitFor(t, `document.getElementById("snapshot-contents") !== null`)
 	run.screenshot(t, "data", "light")
 	run.screenshot(t, "data", "dark")
 
@@ -83,14 +83,13 @@ func TestDataView(t *testing.T) {
 	run.waitFor(t, `document.getElementById("unlock") !== null`)
 	run.js(t, `navigator.storage.persisted = () => Promise.resolve(false)`)
 	run.click(t, "unlock")
-	run.waitFor(t, `document.getElementById("data-status")?.dataset.status === "warn"`)
+	run.waitFor(t, `document.getElementById("snapshot-contents") !== null && document.getElementById("data-status")?.dataset.status === "warn"`)
 	if got := run.text(t, "data-status-title") + " / " + run.text(t, "data-status-line"); got != "Attention needed / Storage is not persisted." {
 		t.Errorf("amber status = %q", got)
 	}
 	if got := run.evalString(t, `document.getElementById("storage-persisted").className`); got != "data-check warn" {
 		t.Errorf("storage check class = %q", got)
 	}
-	run.waitFor(t, `document.getElementById("snapshot-contents") !== null`)
 	run.screenshot(t, "data-warn", "light")
 
 	// Restore persisted stub for the narrow layout check and later shared-session tests.

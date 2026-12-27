@@ -70,6 +70,8 @@ func TestChangesEndToEnd(t *testing.T) {
 		run.waitForVersion(t, version, 10*time.Second)
 	}
 	publish(base)
+	// A real window: in headless Chrome's own small one a toast lies over the dialog's buttons.
+	run.viewport(t, 1280, 900)
 	run.openTab(t, "transactions")
 	run.waitFor(t, `document.getElementById("entry-open") !== null && !document.getElementById("entry-open").disabled`)
 
@@ -95,7 +97,6 @@ func TestChangesEndToEnd(t *testing.T) {
 	t.Logf("three items sent in %v", time.Since(started).Round(time.Millisecond))
 	run.click(t, "tab-transactions")
 	run.closeWaiting(t)
-	run.viewport(t, 1280, 900)
 	run.waitFor(t, `document.getElementById("toast") === null`)
 	run.openWaiting(t)
 	for _, scheme := range []string{"light", "dark"} {

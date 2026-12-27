@@ -121,6 +121,9 @@ func TestProductsView(t *testing.T) {
 	if got := run.text(t, "products-empty"); got != "No receipt lines in RON for Sep 2026." {
 		t.Errorf("RON empty = %q", got)
 	}
+	// RON does not know the picked product, so the pick leaves the address, a moment after the empty
+	// state shows. Back in EUR before that, the pick would stay and open the side sheet at 768 below.
+	run.waitFor(t, `location.hash === "#/products"`)
 	run.selectValue(t, "currency-select", "EUR")
 	run.waitFor(t, `document.getElementById("products-summary") !== null`)
 

@@ -66,6 +66,16 @@ function transportOf(handler: ReturnType<typeof createInboxHandler>): Transport 
   }) as Transport;
 }
 
+/**
+ * Waits until the only entry is sent, up to two seconds. A retry reads the database and posts, which a
+ * fixed short wait misses on a busy machine.
+ */
+async function untilSent(): Promise<void> {
+  for (let i = 0; i < 200 && (await listOutbox())[0]?.state !== "sent"; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
 async function pairedRig(options: { fetch: typeof fetch }) {
   const keys = await unlockedKeys();
   const enrolled = (await readDevice())!;
@@ -168,7 +178,7 @@ describe("the inbox client and the worker's handler", () => {
     // A post that fails to reach the server: queued, and the retry waits for the first back-off delay.
     server.failPosts = [new TypeError("offline")];
     await client.propose(expense("Offline Shop"));
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await untilSent();
     expect(slept[0]).toBe(reconnectDelaysMs[0]);
     // The timer's reconcile posted the same bytes: it is sent now.
     expect((await listOutbox())[0]!.state).toBe("sent");
@@ -200,7 +210,7 @@ describe("the inbox client and the worker's handler", () => {
     const { client, slept } = await pairedRig({ fetch: server.fetch });
     server.failPosts = [new TypeError("down"), new TypeError("down"), new TypeError("down"), new TypeError("down"), new TypeError("down"), new TypeError("down"), new TypeError("down")];
     await client.propose(expense());
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await untilSent();
     expect(slept).toEqual([...reconnectDelaysMs, 30000, 30000]); // seven failures: each one is followed by a wait, and the 30 s step repeats
     expect((await listOutbox())[0]!.state).toBe("sent");
     client.stop();

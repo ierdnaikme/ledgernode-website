@@ -42,6 +42,9 @@ func TestEditAndDeleteFromTheList(t *testing.T) {
 		t.Fatal(err)
 	}
 	run.waitForVersion(t, version, 10*time.Second)
+	// In headless Chrome's own small window (756 by 413) the toast of the first change lies over the
+	// second dialog's Delete button for six seconds, and takes the click.
+	run.viewport(t, 1280, 900)
 	run.openTab(t, "transactions")
 	run.waitFor(t, `document.getElementById("entry-open") !== null`)
 
