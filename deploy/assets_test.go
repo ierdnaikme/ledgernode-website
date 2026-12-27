@@ -12,7 +12,7 @@ import (
 
 const (
 	tailscaleImage = "tailscale/tailscale:v1.104.2@sha256:b11583ad2e93e4671128538c88cf11f460444a5d7e449311dd1933a400ab849d"
-	releaseImage   = "ghcr.io/ierdnaikme/ledgernode-website:v0.1.0@sha256:c47a70f9af6deb8e32edd04232c20d43ac1c73cb3bab71b3197f26e07f57b4d3"
+	releaseImage   = "ghcr.io/ierdnaikme/ledgernode-website:v0.2.0@sha256:d7f300a65afbb0666c1c1a95e2027a8376da8f68b068a5cd9c609064f913620b"
 )
 
 var digestPin = regexp.MustCompile(`@sha256:[0-9a-f]{64}`)
