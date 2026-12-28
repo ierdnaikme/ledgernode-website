@@ -11,7 +11,18 @@ Website protects, and what it doesn't, is in [the threat boundary](../../spec/th
 - Docker and Docker Compose (or Unraid with the Docker Compose plugin / templates in
   [deploy/unraid/](../../deploy/unraid/)).
 - A Tailscale account with MagicDNS and HTTPS certificates enabled.
+- The Tailscale app, connected, on your iPhone and on every device you open Website on.
 - The LedgerNode iPhone app.
+
+## Why only Tailscale
+
+LedgerNode Bridge can also run behind Caddy or a Cloudflare Tunnel. Website can't, on purpose: it
+sends your browser the code that decrypts your ledger. Whoever can change that code on its way to you
+can read the ledger once you unlock it. With a Cloudflare Tunnel, HTTPS ends at Cloudflare, so
+Cloudflare could do that. On your tailnet, HTTPS ends in your own Tailscale container.
+
+Don't put Website behind another proxy or turn on Tailscale Funnel. Strangers could then reach the
+setup and pairing requests, and the request limits rely on Tailscale to tell callers apart.
 
 ## Install with Docker Compose
 
