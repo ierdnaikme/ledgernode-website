@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/tailscale/hujson"
@@ -52,6 +53,8 @@ var (
 		Addresses: []string{"100.64.0.10", "fd7a:115c:a1e0::10"}}
 	testIPad = Device{Name: "ipad.example.ts.net", OS: "iOS", User: "owner@example.com",
 		Addresses: []string{"100.64.0.12", "fd7a:115c:a1e0::12"}}
+	testNAS = Device{Name: "nas.example.ts.net", OS: "linux", User: "owner@example.com",
+		Addresses: []string{"100.64.0.55", "fd7a:115c:a1e0::55"}}
 )
 
 func testPatchOptions() PatchOptions {
@@ -162,12 +165,8 @@ func TestBuildPolicyPatchCreatesMissingSections(t *testing.T) {
 func TestBuildPolicyPatchUnderWildcardAddsNoDenyTest(t *testing.T) {
 	t.Parallel()
 	const policy = `{"acls": [{"action": "accept", "src": ["*"], "dst": ["*:*"]}]}`
-	inspection, err := InspectPolicy([]byte(policy))
-	if err != nil || !inspection.WildcardAllowAll {
-		t.Fatalf("inspection = %+v, %v", inspection, err)
-	}
 	options := testPatchOptions()
-	options.Wildcard = true
+	options.OtherDevices = []Device{testNAS}
 	patch, err := BuildPolicyPatch([]byte(policy), options)
 	if err != nil {
 		t.Fatal(err)
@@ -212,12 +211,12 @@ func TestBuildPolicyPatchRejectsBadSelections(t *testing.T) {
 	}
 }
 
-func TestBuildPolicyPatchAllowsOptionalIPadAndOtherDeviceDenyTest(t *testing.T) {
+func TestBuildPolicyPatchAllowsOptionalIPadAndDeniesEveryOtherDevice(t *testing.T) {
 	t.Parallel()
-	other := Device{Name: "nas.example.ts.net", OS: "linux", Addresses: []string{"100.64.0.55", "fd7a:115c:a1e0::55"}}
+	onlyIPv6 := Device{Name: "tv.example.ts.net", OS: "tvOS", Addresses: []string{"fd7a:115c:a1e0::56"}}
 	options := PatchOptions{
-		Devices:     map[string]Device{PhoneHostAlias: testPhone, AdminHostAlias: testMac},
-		OtherDevice: &other,
+		Devices:      map[string]Device{PhoneHostAlias: testPhone, AdminHostAlias: testMac},
+		OtherDevices: []Device{testNAS, onlyIPv6},
 	}
 	patch, err := BuildPolicyPatch([]byte(`{}`), options)
 	if err != nil {
@@ -230,18 +229,72 @@ func TestBuildPolicyPatchAllowsOptionalIPadAndOtherDeviceDenyTest(t *testing.T) 
 	if len(document.Grants) != 1 || len(document.Grants[0].Src) != 4 {
 		t.Fatalf("grants = %#v", document.Grants)
 	}
-	if len(document.Tests) != 3 {
-		t.Fatalf("tests = %#v, want 2 role tests + 1 other-device deny test", document.Tests)
+	if len(document.Tests) != 4 {
+		t.Fatalf("tests = %#v, want 2 role tests + 2 other-device deny tests", document.Tests)
 	}
-	wantOther := policyTest{
-		Src:  "100.64.0.55",
-		Deny: []string{WebTag + ":443", WebTag + ":8080", WebTag + ":9002"},
-	}
-	if !reflect.DeepEqual(document.Tests[2], wantOther) {
-		t.Fatalf("other device test = %#v, want %#v", document.Tests[2], wantOther)
+	for index, source := range []string{"100.64.0.55", "fd7a:115c:a1e0::56"} {
+		want := policyTest{Src: source, Deny: []string{WebTag + ":443", WebTag + ":8080", WebTag + ":9002"}}
+		if got := document.Tests[2+index]; !reflect.DeepEqual(got, want) {
+			t.Fatalf("other device test = %#v, want %#v", got, want)
+		}
 	}
 	if again, err := BuildPolicyPatch(patch.Result, options); err != nil || !again.Empty() {
 		t.Fatalf("second build not empty: %v %+v", err, again.Operations)
+	}
+
+	// A device that joined later gets its own test, and the existing ones stay as they are.
+	options.OtherDevices = append(options.OtherDevices, testIPad)
+	later, err := BuildPolicyPatch(patch.Result, options)
+	if err != nil || len(later.Operations) != 1 || later.Operations[0].Path != "/tests/-" {
+		t.Fatalf("patch for a later device: %v %+v", err, later.Operations)
+	}
+}
+
+// Tailscale refuses a policy whose tests fail, so a test must leave out the ports that an existing
+// rule opens to its source, and keep the others.
+func TestBuildPolicyPatchLeavesOutOnlyTheTestsAnExistingRuleFails(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		policy            string
+		roleDeny, nasDeny []string
+	}{
+		"group on 443": {
+			`{"grants": [{"src": ["group:family"], "dst": ["tag:ln-web"], "ip": ["tcp:443"]}]}`,
+			[]string{"22", "8080", "9002"}, []string{"8080", "9002"},
+		},
+		"group on a range": {
+			`{"grants": [{"src": ["group:family"], "dst": ["*"], "ip": ["8000-9000"]}]}`,
+			[]string{"22", "9002"}, []string{"443", "9002"},
+		},
+		"own Mac on every port": {
+			`{"grants": [{"src": ["ledgernode-admin"], "dst": ["tag:ln-web"], "ip": ["*"]}]}`,
+			nil, []string{"443", "8080", "9002"},
+		},
+		"ping only": {
+			`{"grants": [{"src": ["*"], "dst": ["*"], "ip": ["icmp:*"]}]}`,
+			[]string{"22", "8080", "9002"}, []string{"443", "8080", "9002"},
+		},
+	} {
+		options := testPatchOptions()
+		options.OtherDevices = []Device{testNAS}
+		patch, err := BuildPolicyPatch([]byte(test.policy), options)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		denied := make(map[string][]string)
+		for _, added := range standardPolicy(t, patch.Result).Tests {
+			for _, target := range added.Deny {
+				denied[added.Src] = append(denied[added.Src], strings.TrimPrefix(target, WebTag+":"))
+			}
+		}
+		for _, role := range Roles {
+			if !reflect.DeepEqual(denied[role.Alias], test.roleDeny) {
+				t.Errorf("%s: %s denied on %v, want %v", name, role.Alias, denied[role.Alias], test.roleDeny)
+			}
+		}
+		if !reflect.DeepEqual(denied["100.64.0.55"], test.nasDeny) {
+			t.Errorf("%s: other device denied on %v, want %v", name, denied["100.64.0.55"], test.nasDeny)
+		}
 	}
 }
 
@@ -275,21 +328,9 @@ func TestExistingRoleDevice(t *testing.T) {
 func TestInspectPolicy(t *testing.T) {
 	t.Parallel()
 	inspection, err := InspectPolicy([]byte(connectorPolicyFixture))
-	if err != nil || inspection.TagOwnerPresent || inspection.WildcardAllowAll ||
+	if err != nil || inspection.TagOwnerPresent || inspection.OtherSources != nil || inspection.OtherPorts != nil ||
 		inspection.Hosts[AdminHostAlias] != "100.64.0.10" {
 		t.Fatalf("inspection = %+v, %v", inspection, err)
-	}
-	for _, policy := range []string{
-		`{"grants": [{"src": ["*"], "dst": ["*"], "ip": ["*"]}]}`,
-		`{"grants": [{"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]}]}`,
-		`{"grants": [{"src": ["autogroup:member"], "dst": ["tag:ln-web"], "ip": ["tcp:443"]}]}`,
-		`{"grants": [{"src": ["ledgernode-admin"], "dst": ["tag:ln-web"], "ip": ["*"]}]}`,
-		`{"acls": [{"action": "accept", "src": ["*"], "dst": ["*:*"]}]}`,
-		`{"acls": [{"action": "accept", "src": ["autogroup:member"], "dst": ["*:443"]}]}`,
-	} {
-		if inspection, err := InspectPolicy([]byte(policy)); err != nil || !inspection.WildcardAllowAll {
-			t.Errorf("%s: wildcard = %t, %v", policy, inspection.WildcardAllowAll, err)
-		}
 	}
 	// Provider text rejects C1 and bidirectional controls.
 	for _, bad := range []string{"bad\u0085name", "bad\u202ename", "bad\u2066name"} {
@@ -304,6 +345,49 @@ func TestInspectPolicy(t *testing.T) {
 	} {
 		if _, err := InspectPolicy([]byte(policy)); !errors.Is(err, ErrInvalidPolicy) {
 			t.Errorf("InspectPolicy(%q) error = %v", policy, err)
+		}
+	}
+}
+
+func TestInspectPolicyFindsWhoElseReachesLnWeb(t *testing.T) {
+	t.Parallel()
+	everyPort := []int{22, 8080, 9002}
+	for _, test := range []struct {
+		policy  string
+		sources []string
+		ports   []int
+	}{
+		// Everyone.
+		{`{"grants": [{"src": ["*"], "dst": ["*"], "ip": ["*"]}]}`, []string{"*"}, everyPort},
+		{`{"grants": [{"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]}]}`, []string{"autogroup:member"}, everyPort},
+		{`{"grants": [{"src": ["autogroup:member"], "dst": ["tag:ln-web"], "ip": ["tcp:443"]}]}`, []string{"autogroup:member"}, nil},
+		{`{"acls": [{"action": "accept", "src": ["*"], "dst": ["*:*"]}]}`, []string{"*"}, everyPort},
+		{`{"acls": [{"action": "accept", "src": ["autogroup:member"], "dst": ["*:443"]}]}`, []string{"autogroup:member"}, nil},
+		// A named group, person, tag or device.
+		{`{"grants": [{"src": ["group:family"], "dst": ["*"], "ip": ["*"]}]}`, []string{"group:family"}, everyPort},
+		{`{"grants": [{"src": ["group:family"], "dst": ["tag:ln-web"], "ip": ["443"]}]}`, []string{"group:family"}, nil},
+		{`{"grants": [{"src": ["friend@example.com"], "dst": ["autogroup:tagged"], "ip": ["tcp:80-443"]}]}`, []string{"friend@example.com"}, nil},
+		{`{"grants": [{"src": ["tag:server", "nas"], "dst": ["tag:ln-web"], "ip": ["tcp:8080"]}]}`, []string{"tag:server", "nas"}, []int{8080}},
+		{`{"acls": [{"action": "accept", "src": ["group:family"], "dst": ["tag:ln-web:80,443"]}]}`, []string{"group:family"}, nil},
+		{`{"acls": [{"action": "accept", "src": ["100.64.0.55"], "dst": ["tag:ln-web:8000-9100"]}]}`, []string{"100.64.0.55"}, []int{8080, 9002}},
+		// An extra source beside the role aliases, and one that two rules repeat.
+		{`{"grants": [{"src": ["ledgernode-phone", "ledgernode-phone-v6", "nas"], "dst": ["tag:ln-web"], "ip": ["tcp:443"]},
+			{"src": ["nas"], "dst": ["*"], "ip": ["tcp:22"]}]}`, []string{"nas"}, []int{22}},
+		// The role devices themselves, on more than 443.
+		{`{"grants": [{"src": ["ledgernode-admin"], "dst": ["tag:ln-web"], "ip": ["*"]}]}`, nil, everyPort},
+		// A port form it cannot read counts as open.
+		{`{"grants": [{"src": ["nas"], "dst": ["tag:ln-web"], "ip": ["tcp:https"]}]}`, []string{"nas"}, everyPort},
+		// Rules that do not reach ln-web's ports.
+		{`{"grants": [{"src": ["group:family"], "dst": ["tag:other"], "ip": ["*"]}]}`, nil, nil},
+		{`{"grants": [{"src": ["group:family"], "dst": ["*"], "ip": ["tcp:53", "icmp:*"]}]}`, nil, nil},
+		{`{"grants": [{"src": ["group:family"], "dst": ["*"], "app": {"example.com/cap/demo": [{}]}}]}`, nil, nil},
+		{`{"acls": [{"action": "accept", "src": ["group:family"], "dst": ["tag:ln-web-other:443", "autogroup:self:*"]}]}`, nil, nil},
+	} {
+		inspection, err := InspectPolicy([]byte(test.policy))
+		if err != nil || !reflect.DeepEqual(inspection.OtherSources, test.sources) ||
+			!reflect.DeepEqual(inspection.OtherPorts, test.ports) {
+			t.Errorf("%s:\nsources = %v, ports = %v, %v; want %v, %v",
+				test.policy, inspection.OtherSources, inspection.OtherPorts, err, test.sources, test.ports)
 		}
 	}
 }

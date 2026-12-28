@@ -87,21 +87,17 @@ func runTailnetSetup(
 	if err != nil {
 		return err
 	}
-	if inspection.WildcardAllowAll {
-		if _, err := fmt.Fprintln(stdout, "Warning: the policy has a permissive/allow-all rule covering "+
-			"ln-web, so other tailnet members or ports can reach ln-web until you tighten it. This tool leaves it unchanged."); err != nil {
-			return fmt.Errorf("print wildcard warning: %w", err)
-		}
+	if err := printAccessWarnings(stdout, inspection); err != nil {
+		return err
 	}
 
 	publicHost, err := publicHostFor(selected, *hostname)
 	if err != nil {
 		return err
 	}
-	otherDevice := firstUnselectedPeer(devices, selected, publicHost)
 
 	patch, err := tailnet.BuildPolicyPatch(policy.HuJSON, tailnet.PatchOptions{
-		Devices: selected, Wildcard: inspection.WildcardAllowAll, OtherDevice: otherDevice,
+		Devices: selected, OtherDevices: unselectedPeers(devices, selected, publicHost),
 	})
 	if err != nil {
 		return err
@@ -118,23 +114,52 @@ func runTailnetSetup(
 	return finishTailnetSetup(ctx, client, prompter, stdout, devices, publicHost, policyChanged)
 }
 
-// firstUnselectedPeer returns the first tailnet device that is neither a selected role nor the
-// ln-web host itself, for use in a negative policy test.
-func firstUnselectedPeer(devices []tailnet.Device, selected map[string]tailnet.Device, publicHost string) *tailnet.Device {
-	taken := selectedIndexes(devices, selected)
-	for index := range devices {
-		if taken[index] {
-			continue
+// printAccessWarnings names what the existing rules open on ln-web beyond the selected devices on
+// 443. The names come from the policy, so they are quoted: a control character must not reach the
+// terminal.
+func printAccessWarnings(output io.Writer, inspection tailnet.PolicyInspection) error {
+	if len(inspection.OtherSources) > 0 {
+		sources := make([]string, 0, len(inspection.OtherSources))
+		for _, source := range inspection.OtherSources {
+			sources = append(sources, strconv.Quote(source))
 		}
-		if strings.EqualFold(strings.TrimSuffix(devices[index].Name, "."), publicHost) {
-			continue
+		if _, err := fmt.Fprintf(output, "Warning: existing rules also let these sources reach ln-web: %s.\n",
+			strings.Join(sources, ", ")); err != nil {
+			return fmt.Errorf("print access warning: %w", err)
 		}
-		device := devices[index]
-
-		return &device
+	}
+	if len(inspection.OtherPorts) > 0 {
+		ports := make([]string, 0, len(inspection.OtherPorts))
+		for _, port := range inspection.OtherPorts {
+			ports = append(ports, strconv.Itoa(port))
+		}
+		if _, err := fmt.Fprintf(output, "Warning: existing rules open ports of ln-web besides 443: %s.\n",
+			strings.Join(ports, ", ")); err != nil {
+			return fmt.Errorf("print access warning: %w", err)
+		}
+	}
+	if len(inspection.OtherSources) > 0 || len(inspection.OtherPorts) > 0 {
+		if _, err := fmt.Fprintln(output, "This tool leaves those rules unchanged and leaves out the policy tests "+
+			"they would fail. To close the access, narrow the rules in the policy editor and run this tool again."); err != nil {
+			return fmt.Errorf("print access warning: %w", err)
+		}
 	}
 
 	return nil
+}
+
+// unselectedPeers returns the tailnet devices that are neither a selected role nor the ln-web host
+// itself, for the policy tests that they cannot reach ln-web.
+func unselectedPeers(devices []tailnet.Device, selected map[string]tailnet.Device, publicHost string) []tailnet.Device {
+	taken := selectedIndexes(devices, selected)
+	peers := make([]tailnet.Device, 0, len(devices))
+	for index, device := range devices {
+		if !taken[index] && !strings.EqualFold(strings.TrimSuffix(device.Name, "."), publicHost) {
+			peers = append(peers, device)
+		}
+	}
+
+	return peers
 }
 
 // selectRoleDevices reuses the device an existing alias pair points at and asks for the others.

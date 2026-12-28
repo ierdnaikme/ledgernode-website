@@ -178,7 +178,8 @@ func TestTailnetSetupWarnsAboutWildcardAndExistingHostname(t *testing.T) {
 		t.Fatal(err)
 	}
 	output := stdout.String()
-	if !strings.Contains(output, "allow-all rule") ||
+	if !strings.Contains(output, `let these sources reach ln-web: "*".`) ||
+		!strings.Contains(output, "ports of ln-web besides 443: 22, 8080, 9002.") ||
 		!strings.Contains(output, "ln-web.example.ts.net already carries tag:ln-web") ||
 		!strings.Contains(output, "a device named ln-web.example.ts.net already exists") ||
 		!strings.Contains(output, "TS_AUTHKEY=tskey-auth-k-wild") {
@@ -376,29 +377,98 @@ func TestTailnetSetupDocumentsScopedTokenAndPromptPreference(t *testing.T) {
 	}
 }
 
-func TestTailnetSetupSkipsOptionalIPadAndDeniesOtherPeer(t *testing.T) {
-	otherPeer := tailnet.Device{
-		Name: "nas.example.ts.net", OS: "linux", User: "owner@example.com",
-		Addresses: []string{"100.64.0.55", "fd7a:115c:a1e0::55"},
+// A rule for a named group or person is as much a way in as an allow-all rule. The warning names the
+// source, also when the policy needs no change, and quotes it so that it cannot steer the terminal.
+func TestTailnetSetupWarnsAboutANamedSource(t *testing.T) {
+	policy := strings.Replace(connectorConfiguredPolicy, `"grants": [`, `"grants": [
+		{"src": ["group:family", "friend\u001b[2J@example.com"], "dst": ["tag:ln-web"], "ip": ["tcp:443"]}, `, 1)
+	first := &fakeTailnetClient{
+		policy:  tailnet.PolicyFile{HuJSON: []byte(policy), ETag: `"v1"`},
+		devices: append(setupDevices(), otherPeers()...),
+		key:     "tskey-auth-k-named",
 	}
+	installFakeTailnetClient(t, first)
+	var stdout, stderr bytes.Buffer
+	if err := runTailnetSetup(t.Context(), nil, strings.NewReader("3\nyes\n"), &stdout, &stderr); err != nil {
+		t.Fatalf("error = %v, stderr = %s", err, stderr.String())
+	}
+	const warning = `Warning: existing rules also let these sources reach ln-web: "group:family", "friend\x1b[2J@example.com".`
+	if !strings.Contains(stdout.String(), warning) || strings.Contains(stdout.String(), "\x1b") ||
+		strings.Contains(stdout.String(), "besides 443") {
+		t.Fatalf("stdout = %s", stdout.String())
+	}
+	// The rule opens 443 only, so the tests for the other ports stay.
+	if bytes.Contains(first.setPolicy, []byte(`"deny":["tag:ln-web:443"`)) ||
+		!bytes.Contains(first.setPolicy, []byte(`{"src":"100.64.0.55","deny":["tag:ln-web:8080","tag:ln-web:9002"]}`)) {
+		t.Fatalf("policy = %s", first.setPolicy)
+	}
+
+	again := &fakeTailnetClient{
+		policy: tailnet.PolicyFile{HuJSON: first.setPolicy, ETag: `"v2"`}, devices: first.devices,
+	}
+	installFakeTailnetClient(t, again)
+	stdout.Reset()
+	if err := runTailnetSetup(t.Context(), nil, strings.NewReader("no\n"), &stdout, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stdout.String(), warning) || !strings.Contains(stdout.String(), "nothing to change") {
+		t.Fatalf("stdout of the second run = %s", stdout.String())
+	}
+}
+
+func TestTailnetSetupSkipsOptionalIPadAndDeniesOtherPeers(t *testing.T) {
+	web := untaggedWebDevice()
 	fake := &fakeTailnetClient{
 		policy:  tailnet.PolicyFile{HuJSON: []byte(connectorConfiguredPolicy), ETag: `"v1"`},
-		devices: append(setupDevices()[:2], otherPeer), // only mac, phone, and an unrelated NAS
+		devices: append(append(setupDevices()[:2], otherPeers()...), web), // no iPad
 		key:     "tskey-auth-k-two-devices",
 	}
 	installFakeTailnetClient(t, fake)
 	var stdout, stderr bytes.Buffer
-	// Empty line skips the optional iPad; "yes" confirms the policy patch.
-	if err := runTailnetSetup(t.Context(), nil, strings.NewReader("\nyes\n"), &stdout, &stderr); err != nil {
+	// Empty line skips the optional iPad; the first "yes" confirms the policy patch, the second the tag.
+	if err := runTailnetSetup(t.Context(), nil, strings.NewReader("\nyes\nyes\n"), &stdout, &stderr); err != nil {
 		t.Fatalf("error = %v, stderr = %s", err, stderr.String())
 	}
 	if bytes.Contains(fake.setPolicy, []byte(`ledgernode-ipad`)) {
 		t.Fatalf("skipped iPad still appeared in policy:\n%s", fake.setPolicy)
 	}
-	for _, want := range []string{`"tag:ln-web:8080"`, `"tag:ln-web:9002"`, `"src":"100.64.0.55"`} {
+	for _, source := range []string{"100.64.0.55", "100.64.0.56"} {
+		want := `{"src":"` + source + `","deny":["tag:ln-web:443","tag:ln-web:8080","tag:ln-web:9002"]}`
 		if !bytes.Contains(fake.setPolicy, []byte(want)) {
 			t.Errorf("policy missing %s:\n%s", want, fake.setPolicy)
 		}
+	}
+	if bytes.Contains(fake.setPolicy, []byte(web.Addresses[0])) {
+		t.Errorf("ln-web got a test against itself:\n%s", fake.setPolicy)
+	}
+	if strings.Contains(stdout.String(), "Warning:") {
+		t.Errorf("a warning without a reason:\n%s", stdout.String())
+	}
+}
+
+// The first run skips the iPad, which then counts as a device to keep out. Selecting it later must
+// name the test in the way, before anything is written.
+func TestTailnetSetupNamesTheTestThatKeepsALaterDeviceOut(t *testing.T) {
+	first := &fakeTailnetClient{
+		policy:  tailnet.PolicyFile{HuJSON: []byte(connectorConfiguredPolicy), ETag: `"v1"`},
+		devices: setupDevices(),
+		key:     "tskey-auth-k-skipped",
+	}
+	installFakeTailnetClient(t, first)
+	var stdout, stderr bytes.Buffer
+	if err := runTailnetSetup(t.Context(), nil, strings.NewReader("\nyes\n"), &stdout, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	again := &fakeTailnetClient{
+		policy: tailnet.PolicyFile{HuJSON: first.setPolicy, ETag: `"v2"`}, devices: setupDevices(),
+	}
+	installFakeTailnetClient(t, again)
+	err := runTailnetSetup(t.Context(), nil, strings.NewReader("3\nyes\n"), &stdout, &stderr)
+	if !errors.Is(err, tailnet.ErrDeniedByTest) || !strings.Contains(err.Error(), "the source 100.64.0.12 ") {
+		t.Fatalf("error = %v", err)
+	}
+	if !reflect.DeepEqual(again.calls, []string{"get-policy", "list-devices"}) {
+		t.Fatalf("calls = %v", again.calls)
 	}
 }
 
@@ -490,6 +560,16 @@ func setupDevices() []tailnet.Device {
 			Addresses: []string{"100.64.0.11", "fd7a:115c:a1e0::11"}},
 		{Name: "ipad.example.ts.net", OS: "iOS", User: "owner@example.com",
 			Addresses: []string{"100.64.0.12", "fd7a:115c:a1e0::12"}},
+	}
+}
+
+// otherPeers are tailnet devices that take no part in the setup.
+func otherPeers() []tailnet.Device {
+	return []tailnet.Device{
+		{Name: "nas.example.ts.net", OS: "linux", User: "owner@example.com",
+			Addresses: []string{"100.64.0.55", "fd7a:115c:a1e0::55"}},
+		{Name: "laptop.example.ts.net", OS: "windows", User: "friend@example.com",
+			Addresses: []string{"100.64.0.56", "fd7a:115c:a1e0::56"}},
 	}
 }
 

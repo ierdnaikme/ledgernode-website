@@ -2,8 +2,10 @@ package tailnet
 
 import (
 	"encoding/json"
+	"fmt"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/tailscale/hujson"
@@ -13,11 +15,9 @@ import (
 // IPadHostAlias) to the device it admits.
 type PatchOptions struct {
 	Devices map[string]Device
-	// Wildcard reports that a broad/allow-all rule remains, so deny tests would fail validation.
-	Wildcard bool
-	// OtherDevice, when non-nil and Wildcard is false, adds a negative policy test verifying that
-	// an unselected tailnet device cannot reach tag:ln-web on 443, 8080, or 9002.
-	OtherDevice *Device
+	// OtherDevices are the tailnet's unselected devices. Each gets a policy test that it cannot reach
+	// tag:ln-web on 443, 8080 or 9002, except on a port that an existing rule opens to other sources.
+	OtherDevices []Device
 }
 
 type PatchOperation struct {
@@ -52,6 +52,9 @@ func BuildPolicyPatch(policy []byte, options PatchOptions) (PolicyPatch, error) 
 	if err != nil {
 		return PolicyPatch{}, err
 	}
+	if err := checkNotDenied(document.Tests, hosts); err != nil {
+		return PolicyPatch{}, err
+	}
 
 	operations := make([]PatchOperation, 0, 12)
 	if !mapHasKey(document.TagOwners, WebTag) {
@@ -77,7 +80,7 @@ func BuildPolicyPatch(policy []byte, options PatchOptions) (PolicyPatch, error) 
 		operations = appendArrayValue(operations, document.Grants != nil, "grants", grant)
 	}
 	testsPresent := document.Tests != nil
-	for _, test := range missingTests(document.Tests, selectedRoles, !options.Wildcard, options.OtherDevice) {
+	for _, test := range missingTests(document, selectedRoles, options.OtherDevices) {
 		operations = appendArrayValue(operations, testsPresent, "tests", test)
 		testsPresent = true
 	}
@@ -152,6 +155,21 @@ func requestedHosts(devices map[string]Device) (map[string]string, []Role, error
 	return hosts, selectedRoles, nil
 }
 
+// checkNotDenied refuses a selected device that an earlier run did not select and therefore covered
+// with a deny test. Tailscale would reject the patched policy without naming the test.
+func checkNotDenied(tests []policyTest, hosts map[string]string) error {
+	for _, alias := range sortedKeys(hosts) {
+		for _, test := range tests {
+			if test.Src == hosts[alias] && slices.Contains(test.Deny, WebTag+":"+strconv.Itoa(servePort)) {
+				return fmt.Errorf("%w: delete the test with the source %s in the policy editor and run this tool again",
+					ErrDeniedByTest, test.Src)
+			}
+		}
+	}
+
+	return nil
+}
+
 func grantSources(roles []Role) []string {
 	sources := make([]string, 0, 2*len(roles))
 	for _, role := range roles {
@@ -172,71 +190,67 @@ func grantAllows(grants []policyGrant, sources []string) bool {
 	return false
 }
 
-// missingTests returns one new test per selected role whose acceptance of 443 (and, without a
-// wildcard rule, whose denial of SSH and internal loopback ports 8080 and 9002) is not yet
-// asserted by some existing test. When includeDeny and otherDevice are set, it also adds a
-// negative test verifying that an unselected tailnet device is denied access to tag:ln-web.
-// Existing tests are never edited.
-func missingTests(tests []policyTest, roles []Role, includeDeny bool, otherDevice *Device) []policyTest {
-	const accept = WebTag + ":443"
-	roleDenies := []string{WebTag + ":22", WebTag + ":8080", WebTag + ":9002"}
-	missing := make([]policyTest, 0, len(roles)+1)
+// missingTests returns the policy tests that no existing test asserts yet: each selected role is
+// accepted on 443 and denied on the other webPorts, and each other device is denied on 443, 8080
+// and 9002. Tailscale refuses a policy whose tests fail, so a port that an existing rule opens is
+// left out; the setup flow warns about that rule. Existing tests are never edited.
+func missingTests(document policyDocument, roles []Role, otherDevices []Device) []policyTest {
+	access := inspectWebAccess(document)
+	missing := make([]policyTest, 0, len(roles)+len(otherDevices))
+	accept := webTargets([]int{servePort}, nil)
+	roleDenies := webTargets([]int{sshPort, lnwebPort, healthPort}, access.openToAny)
 	for _, role := range roles {
-		accepted := false
-		denied := make(map[string]bool, len(roleDenies))
-		for _, test := range tests {
-			if test.Src != role.Alias {
-				continue
-			}
-			accepted = accepted || slices.Contains(test.Accept, accept)
-			for _, target := range roleDenies {
-				if slices.Contains(test.Deny, target) {
-					denied[target] = true
-				}
-			}
-		}
-		test := policyTest{Src: role.Alias}
-		if !accepted {
-			test.Accept = []string{accept}
-		}
-		if includeDeny {
-			for _, target := range roleDenies {
-				if !denied[target] {
-					test.Deny = append(test.Deny, target)
-				}
-			}
-		}
-		if test.Accept != nil || test.Deny != nil {
+		if test, needed := missingTest(document.Tests, role.Alias, accept, roleDenies); needed {
 			missing = append(missing, test)
 		}
 	}
-	if includeDeny && otherDevice != nil {
-		if otherIPv4, _, err := otherDevice.tailnetAddresses(); err == nil {
-			otherDenies := []string{WebTag + ":443", WebTag + ":8080", WebTag + ":9002"}
-			denied := make(map[string]bool, len(otherDenies))
-			for _, test := range tests {
-				if test.Src != otherIPv4 {
-					continue
-				}
-				for _, target := range otherDenies {
-					if slices.Contains(test.Deny, target) {
-						denied[target] = true
-					}
-				}
-			}
-			test := policyTest{Src: otherIPv4}
-			for _, target := range otherDenies {
-				if !denied[target] {
-					test.Deny = append(test.Deny, target)
-				}
-			}
-			if test.Deny != nil {
-				missing = append(missing, test)
-			}
+	otherDenies := webTargets([]int{servePort, lnwebPort, healthPort}, access.openToOthers)
+	for _, device := range otherDevices {
+		source, ok := device.testSource()
+		if !ok {
+			continue
+		}
+		if test, needed := missingTest(document.Tests, source, nil, otherDenies); needed {
+			missing = append(missing, test)
 		}
 	}
 
 	return missing
+}
+
+// missingTest returns a test for source with the accept and deny targets that its existing tests do
+// not assert, and whether there are any.
+func missingTest(tests []policyTest, source string, accept, deny []string) (policyTest, bool) {
+	missing := policyTest{Src: source}
+	asserted := func(target string, targets func(policyTest) []string) bool {
+		return slices.ContainsFunc(tests, func(test policyTest) bool {
+			return test.Src == source && slices.Contains(targets(test), target)
+		})
+	}
+	for _, target := range accept {
+		if !asserted(target, func(test policyTest) []string { return test.Accept }) {
+			missing.Accept = append(missing.Accept, target)
+		}
+	}
+	for _, target := range deny {
+		if !asserted(target, func(test policyTest) []string { return test.Deny }) {
+			missing.Deny = append(missing.Deny, target)
+		}
+	}
+
+	return missing, missing.Accept != nil || missing.Deny != nil
+}
+
+// webTargets returns the policy-test destinations of WebTag on ports, without the ones in except.
+func webTargets(ports []int, except map[int]bool) []string {
+	targets := make([]string, 0, len(ports))
+	for _, port := range ports {
+		if !except[port] {
+			targets = append(targets, WebTag+":"+strconv.Itoa(port))
+		}
+	}
+
+	return targets
 }
 
 func addMapEntry(

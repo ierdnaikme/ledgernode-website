@@ -76,6 +76,21 @@ func (d Device) tailnetAddresses() (string, string, error) {
 	return ipv4, ipv6, nil
 }
 
+// testSource returns the address that names the device as the source of a policy test: its IPv4
+// address, or its first address when it has none.
+func (d Device) testSource() (string, bool) {
+	if d.validate() != nil {
+		return "", false
+	}
+	for _, text := range d.Addresses {
+		if address, err := netip.ParseAddr(text); err == nil && address.Is4() {
+			return address.String(), true
+		}
+	}
+
+	return d.Addresses[0], true
+}
+
 // HasTag reports whether the device carries tag.
 func (d Device) HasTag(tag string) bool {
 	return slices.Contains(d.Tags, tag)

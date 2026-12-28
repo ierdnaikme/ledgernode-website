@@ -25,4 +25,5 @@ var (
 	ErrInvalidSelection = errors.New("tailscale device selection is invalid")
 	ErrStaleAlias       = errors.New("a ledgernode host alias in the policy names no current device")
 	ErrAliasConflict    = errors.New("a ledgernode host alias in the policy already points elsewhere")
+	ErrDeniedByTest     = errors.New("a test in the policy says that a selected device cannot reach ln-web")
 )
