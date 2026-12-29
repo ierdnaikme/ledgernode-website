@@ -549,11 +549,11 @@ func TestPhase1VectorsAreByteIdentical(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Phase 3 Part A adds three files and Part B one. README.md is the one existing file that gains a
-	// section per new file.
+	// Phase 3 Part A adds three files and Part B one, and the withdrawn list adds one. README.md is the
+	// one existing file that gains a section per new file.
 	phase3 := map[string]bool{
 		"proposal-changes-v1.json": true, "mirror-1.3.json": true, "mirror-rejections-1.3.json": true, "README.md": true,
-		"file-v1.json": true,
+		"file-v1.json": true, "withdraw-v1.json": true,
 	}
 	for _, e := range entries {
 		_, pinned1 := phase1Vectors[e.Name()]

@@ -362,6 +362,10 @@ func runInbox(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 	if err != nil {
 		return err
 	}
+	// The lists of withdrawn items that this fetch read have to outlive it.
+	if err := saveState(statePath, phone.State()); err != nil {
+		return err
+	}
 	if len(items) == 0 {
 		_, _ = fmt.Fprintln(stdout, "no waiting items")
 	}

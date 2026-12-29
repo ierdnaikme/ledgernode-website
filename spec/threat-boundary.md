@@ -59,6 +59,10 @@ item, and it does not see what the phone decided. It holds no key that opens a s
 - Refuse to pair, or refuse to accept snapshots.
 - Withhold, delay, reorder, drop or deliver again an inbox item, and refuse or delete inbox items.
   A browser keeps its own copy of each entry and shows it as waiting until a result arrives.
+- Keep an item that the owner took back, and deliver it later. The browser names such items, signed,
+  in what it sends next, and the phone then drops them for good. Until something later reaches the
+  phone, the phone shows the item like any other, with the time it was made. The browser tells the
+  owner if the phone applied it.
 - Withhold, delay, drop or delete a file body, or serve a damaged or different one. The
   phone then reports the file as missing or invalid and imports nothing from it.
 - Delete everything it stores. The phone still holds the ledger.

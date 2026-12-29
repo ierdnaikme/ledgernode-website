@@ -61,7 +61,13 @@ func newInboxBrowser(t *testing.T, s *server, phone *phonesim.Phone, vectorName 
 // post seals a proposal to the phone and posts it with the browser's token.
 func (b *inboxBrowser) post(t *testing.T, id string, p proposal.Proposal) []byte {
 	t.Helper()
-	plaintext := proposal.Marshal(p)
+
+	return b.postText(t, id, proposal.Marshal(p))
+}
+
+// postText is post for the plaintext of any kind.
+func (b *inboxBrowser) postText(t *testing.T, id string, plaintext []byte) []byte {
+	t.Helper()
 	phoneKey, _ := specenc.DecodeB64(b.phone.InboxPublicKey(), 65)
 	item, err := inboxenv.Seal(inboxenv.SealInput{
 		InstallationID: b.phone.State().InstallationID, ItemID: id, BrowserDeviceID: b.deviceID,
@@ -378,5 +384,57 @@ func TestDecideRefusesWhatItCannotPost(t *testing.T) {
 	}
 	if r, err := phonesim.ParseResult("invalid", itemIncome+":text_invalid"); err != nil || r.Reason != "text_invalid" {
 		t.Errorf("ParseResult = %+v, %v", r, err)
+	}
+}
+
+// A server that keeps withdrawn items: the simulator drops what a later item of the same browser
+// names, at that fetch and at every later one, and acknowledges it.
+func TestWithdrawnItemsAreDropped(t *testing.T) {
+	ctx := t.Context()
+	s := newServer(t)
+	phone, err := phonesim.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := phone.Claim(ctx, s.claimQR(t)); err != nil {
+		t.Fatal(err)
+	}
+	a, b := newInboxBrowser(t, s, phone, "A"), newInboxBrowser(t, s, phone, "B")
+	shown := func() []string {
+		t.Helper()
+		items, err := phone.Inbox(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ids []string
+		for _, item := range items {
+			if item.Err != nil {
+				t.Fatalf("%s: %v", item.ItemID, item.Err)
+			}
+			ids = append(ids, item.ItemID)
+		}
+		slices.Sort(ids)
+
+		return ids
+	}
+	a.post(t, itemExpense, expenseOf(100, "Undone"))
+	b.postText(t, itemDecline, proposal.MarshalWithdraw(proposal.Marshal(expenseOf(300, "Another browser")), []string{itemExpense}))
+	if got := shown(); !slices.Equal(got, []string{itemExpense, itemDecline}) {
+		t.Fatalf("another browser's list counted: %v", got)
+	}
+	a.postText(t, itemIncome, proposal.MarshalWithdraw(proposal.Marshal(expenseOf(200, "Later")), []string{itemExpense}))
+	if got := shown(); !slices.Equal(got, []string{itemIncome, itemDecline}) {
+		t.Fatalf("after the list: %v", got)
+	}
+	if left := a.mine(t); len(left) != 1 || left[0]["item_id"] != itemIncome {
+		t.Errorf("the dropped item was not acknowledged: %v", left)
+	}
+	// The later item is decided and gone, and the server delivers the old one again, alone.
+	if err := phone.Ack(ctx, itemIncome); err != nil {
+		t.Fatal(err)
+	}
+	a.post(t, itemExpense, expenseOf(100, "Undone"))
+	if got := shown(); !slices.Equal(got, []string{itemDecline}) {
+		t.Fatalf("the item came back: %v", got)
 	}
 }

@@ -193,9 +193,11 @@ expires.
 **`mirror`**, two records. Under the key `"latest"`: `highestVersion`, `envelope` (the ciphertext),
 `envelopeVersion`, `createdAtMs` and `interfaceLanguage`. The language is not secret, and it lets
 the lock screen use the phone's language. Under the key `"withdrawn"`: a list of
-`{itemId, withdrawnAtMs}`, the last 1,000 items the browser withdrew or replaced. Withdrawal is best
-effort ([`inbox.md`](inbox.md)), so when a snapshot reports a listed item as `applied`, the browser
-tells the user and drops it from the list.
+`{itemId, withdrawnAtMs}`, the last 1,000 items the browser withdrew or replaced. The browser tells
+the phone about them ([`inbox.md`](inbox.md), part 8). `carriedBy` is the ID of the last item that
+named one, and `known` is `true` once the phone decided that item; both are absent before. Withdrawal
+is best effort, so when a snapshot reports a listed item as `applied`, the browser tells the user and
+drops it from the list.
 
 **`outbox`** (version 2), one record per item the browser has proposed, keyed by `itemId`. It
 lets the browser show its entries again after a reload or a relock, and it holds no plaintext: the
@@ -209,7 +211,7 @@ to the browser's recipient key.
 | `state` | `queued` (stored, not yet accepted by the server), `sent` (the server accepted it), `processed` (no longer on the server and no result yet), `withdrawn`, `declined`, `invalid`, `failed` (the server refused it for good), and `conflicted` (the phone kept its own version of the transaction, because the change no longer held) |
 | `reason` | for `invalid`, the result's reason; for `failed`, the server's error code; otherwise `null`, `conflicted` included |
 | `item` | the signed item bytes ([`inbox.md`](inbox.md), part 1) |
-| `local` | `{enc, ciphertext}`: the proposal JSON sealed with HPKE to the browser's own recipient key (base mode, the suite of the envelope, one message) |
+| `local` | `{enc, ciphertext}`: the proposal JSON, without an `inbox.withdraw` around it, sealed with HPKE to the browser's own recipient key (base mode, the suite of the envelope, one message) |
 
 The local copy is sealed with `info = ASCII("LNWEB-OUTBOX-v1")` and
 `aad = ASCII("LNWEB-OUTBOX-AAD-v1") || item_id as 36 ASCII bytes || installation_id as 16 raw bytes`.

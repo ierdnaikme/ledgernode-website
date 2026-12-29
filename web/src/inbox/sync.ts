@@ -11,7 +11,14 @@
 import type { Bytes } from "../crypto/bytes";
 import { type Response, unknownId } from "../db/protocol";
 import type { PairedDevice, WithdrawnTombstone } from "../keystore/idb";
-import { readDevice, readWithdrawnTombstones, recordWithdrawnTombstone, removeWithdrawnTombstones } from "../keystore/idb";
+import {
+  markWithdrawnCarried,
+  markWithdrawnKnown,
+  readDevice,
+  readWithdrawnTombstones,
+  recordWithdrawnTombstone,
+  removeWithdrawnTombstones,
+} from "../keystore/idb";
 import type { BrowserKeys } from "../keystore/keystore";
 import { ApiClient, ApiError, NetworkError, eraseCodes } from "../net/api";
 import { SpecError } from "../spec/errors";
@@ -19,8 +26,9 @@ import type { Inbox } from "../spec/mirror";
 import { type ChangeProposal, type DecodedProposal, decodeChange, isChange } from "../spec/changes";
 import { type FileSummary, fileSummary } from "../spec/file";
 import type { Proposal } from "../spec/proposal";
+import { maxWithdrawn, withdrawAccepted } from "../spec/withdraw";
 import { type DroppedFile, FileDropError, type FileUploader, prepareFileDrop, xhrUploader } from "../files/upload";
-import { queueItem } from "./item";
+import { type QueueInput, queueItem } from "./item";
 import { applyOutcomes } from "./outcomes";
 import { ChangeWaitingError, type PendingChange, PendingIndex, pendingOf, transactionIdOf, waitingStates } from "./pending";
 import {
@@ -109,12 +117,18 @@ export interface TombstoneStore {
   list(): Promise<WithdrawnTombstone[]>;
   record(itemId: string, withdrawnAtMs: number): Promise<void>;
   remove(itemIds: ReadonlySet<string>): Promise<void>;
+  /** The signed list of the item carriedBy names these items. */
+  carried(itemIds: ReadonlySet<string>, carriedBy: string): Promise<void>;
+  /** The phone decided these items, so it has read the lists they carried. */
+  known(decided: ReadonlySet<string>): Promise<void>;
 }
 
 const idbTombstones: TombstoneStore = {
   list: readWithdrawnTombstones,
   record: recordWithdrawnTombstone,
   remove: removeWithdrawnTombstones,
+  carried: markWithdrawnCarried,
+  known: markWithdrawnKnown,
 };
 
 export interface OutboxSyncOptions {
@@ -140,6 +154,8 @@ export class OutboxSync {
   /** Entries the server refused with inbox_full since the last ingest-driven pass. */
   readonly #blocked = new Set<string>();
   #retry = false;
+  /** Whether the phone reads a list of withdrawn items (the last snapshot's inbox.accepts). */
+  #tellsWithdrawn = false;
   /** Files imported since this outbox was opened, newest first (memory only). */
   #imported: ImportedFile[] = [];
 
@@ -259,6 +275,41 @@ export class OutboxSync {
   }
 
   /**
+   * The items to name in the next signed list (inbox.md part 8): what this browser took back and the
+   * phone may not know yet, those no list has named first, then the newest. An item whose record
+   * could still be sent again is not taken back for good, so it is left out.
+   */
+  async #withdrawn(): Promise<string[]> {
+    if (!this.#tellsWithdrawn) {
+      return [];
+    }
+    const unknown = (await this.#tombstones.list())
+      .filter((t) => t.known !== true)
+      .sort((a, b) => Number(a.carriedBy !== undefined) - Number(b.carriedBy !== undefined) || b.withdrawnAtMs - a.withdrawnAtMs);
+    const out: string[] = [];
+    for (const { itemId } of unknown) {
+      if (out.length === maxWithdrawn) {
+        break;
+      }
+      const record = await this.#store.get(itemId);
+      if (record === undefined || record.state === "withdrawn") {
+        out.push(itemId);
+      }
+    }
+
+    return out;
+  }
+
+  /** Builds and signs an item with the list of withdrawn items, and stores it as queued. */
+  async #queue(input: Pick<QueueInput, "proposal" | "itemId">): Promise<OutboxRecord> {
+    const { record, withdrawn } = await queueItem({ ...input, keys: this.#keys(), device: this.#device, nowMs: this.#now(), withdrawn: await this.#withdrawn() });
+    await this.#store.put(record);
+    await this.#tombstones.carried(new Set(withdrawn), record.itemId);
+
+    return record;
+  }
+
+  /**
    * Builds, signs and stores an entry as queued, then posts it. replaces is the entry this one
    * corrects ("Edit"): once the new record is stored the old one is dismissed.
    */
@@ -272,8 +323,7 @@ export class OutboxSync {
           throw new ChangeWaitingError(`a ${proposal.type} for this transaction is already waiting`);
         }
       }
-      const queued = await queueItem({ keys: this.#keys(), device: this.#device, proposal, nowMs: this.#now() });
-      await this.#store.put(queued);
+      const queued = await this.#queue({ proposal });
       if (replaces !== undefined) {
         const old = await this.#store.get(replaces);
         if (old !== undefined) {
@@ -300,14 +350,7 @@ export class OutboxSync {
   proposeFile(dropped: DroppedFile): Promise<{ entry: Entry; status: Status }> {
     return this.#serial(async () => {
       await this.#ensureIndex();
-      const queued = await queueItem({
-        keys: this.#keys(),
-        device: this.#device,
-        proposal: { type: "file", file: dropped.file },
-        itemId: dropped.itemId,
-        nowMs: this.#now(),
-      });
-      await this.#store.put(queued);
+      const queued = await this.#queue({ proposal: { type: "file", file: dropped.file }, itemId: dropped.itemId });
       const entry = await this.#view(await this.#post(queued));
 
       return { entry, status: this.status };
@@ -377,6 +420,7 @@ export class OutboxSync {
    */
   outcomes(inbox: Inbox | null): Promise<string[]> {
     return this.#serial(async () => {
+      this.#tellsWithdrawn = inbox?.accepts.includes(withdrawAccepted) ?? false;
       const files = new Map<string, FileSummary>();
       if (inbox !== null && inbox.outcomes.some((o) => o.outcome === "applied")) {
         const applied = new Set(inbox.outcomes.filter((o) => o.outcome === "applied").map((o) => o.item_id));
@@ -393,6 +437,11 @@ export class OutboxSync {
       const report = await applyOutcomes(this.#store, inbox, this.#device.deviceId, this.#now(), tombstones);
       if (report.lateApplied.length > 0) {
         await this.#tombstones.remove(new Set(report.lateApplied));
+      }
+      // A decided item was read to its end, its list included. An invalid one may not have been.
+      const decided = (inbox?.outcomes ?? []).filter((o) => o.browser_device_id === this.#device.deviceId && o.outcome !== "invalid");
+      if (tombstones.size > 0 && decided.length > 0) {
+        await this.#tombstones.known(new Set(decided.map((o) => o.item_id)));
       }
       const fresh = report.deleted.flatMap((itemId) => {
         const file = files.get(itemId);

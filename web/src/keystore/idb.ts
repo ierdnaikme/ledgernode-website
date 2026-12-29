@@ -23,10 +23,14 @@ export interface SealedToken {
   ciphertext: Uint8Array<ArrayBuffer>;
 }
 
-/** Tombstone for a transmitted item that was later withdrawn or replaced, to detect late phone application. */
+/** Tombstone for a transmitted item that was later withdrawn or replaced: to tell the phone, and to detect late application. */
 export interface WithdrawnTombstone {
   itemId: string;
   withdrawnAtMs: number;
+  /** The last item whose signed list named this one (inbox.md part 8). */
+  carriedBy?: string;
+  /** The phone decided an item that named this one, so it knows. */
+  known?: boolean;
 }
 
 /** A private key as pkcs8, wrapped with AES-256-GCM under the passkey-derived wrapping key. */
@@ -243,8 +247,8 @@ export async function readWithdrawnTombstones(): Promise<WithdrawnTombstone[]> {
   return Array.isArray(stored) ? stored : [];
 }
 
-/** Records a withdrawn/replaced item ID tombstone, keeping at most maxWithdrawnTombstones entries. */
-export async function recordWithdrawnTombstone(itemId: string, withdrawnAtMs: number): Promise<void> {
+/** Changes the list in one transaction. change returns the list it was given to leave it as it is. */
+async function updateWithdrawnTombstones(change: (current: WithdrawnTombstone[]) => WithdrawnTombstone[]): Promise<void> {
   const db = await openDatabase();
   try {
     const transaction = db.transaction(mirrorStore, "readwrite");
@@ -253,41 +257,13 @@ export async function recordWithdrawnTombstone(itemId: string, withdrawnAtMs: nu
       const getReq = store.get(withdrawnKey);
       getReq.onsuccess = () => {
         const current = Array.isArray(getReq.result) ? (getReq.result as WithdrawnTombstone[]) : [];
-        const filtered = current.filter((entry) => entry.itemId !== itemId);
-        filtered.push({ itemId, withdrawnAtMs });
-        const bounded = filtered.length > maxWithdrawnTombstones ? filtered.slice(filtered.length - maxWithdrawnTombstones) : filtered;
-        const putReq = store.put(bounded, withdrawnKey);
-        putReq.onsuccess = () => resolve();
-        putReq.onerror = () => reject(putReq.error ?? new Error("IndexedDB put failed"));
-      };
-      getReq.onerror = () => reject(getReq.error ?? new Error("IndexedDB get failed"));
-    });
-    await done(transaction);
-  } finally {
-    db.close();
-  }
-}
-
-/** Removes tombstones that have been observed and surfaced to the user. */
-export async function removeWithdrawnTombstones(itemIds: ReadonlySet<string>): Promise<void> {
-  if (itemIds.size === 0) {
-    return;
-  }
-  const db = await openDatabase();
-  try {
-    const transaction = db.transaction(mirrorStore, "readwrite");
-    const store = transaction.objectStore(mirrorStore);
-    await new Promise<void>((resolve, reject) => {
-      const getReq = store.get(withdrawnKey);
-      getReq.onsuccess = () => {
-        const current = Array.isArray(getReq.result) ? (getReq.result as WithdrawnTombstone[]) : [];
-        const remaining = current.filter((entry) => !itemIds.has(entry.itemId));
-        if (remaining.length === current.length) {
+        const next = change(current);
+        if (next === current) {
           resolve();
 
           return;
         }
-        const writeReq = remaining.length === 0 ? store.delete(withdrawnKey) : store.put(remaining, withdrawnKey);
+        const writeReq = next.length === 0 ? store.delete(withdrawnKey) : store.put(next, withdrawnKey);
         writeReq.onsuccess = () => resolve();
         writeReq.onerror = () => reject(writeReq.error ?? new Error("IndexedDB write failed"));
       };
@@ -297,6 +273,40 @@ export async function removeWithdrawnTombstones(itemIds: ReadonlySet<string>): P
   } finally {
     db.close();
   }
+}
+
+/** Records a withdrawn/replaced item ID tombstone, keeping at most maxWithdrawnTombstones entries. */
+export async function recordWithdrawnTombstone(itemId: string, withdrawnAtMs: number): Promise<void> {
+  await updateWithdrawnTombstones((current) => [...current.filter((t) => t.itemId !== itemId), { itemId, withdrawnAtMs }].slice(-maxWithdrawnTombstones));
+}
+
+/** Notes that the signed list of the item carriedBy names these tombstones. */
+export async function markWithdrawnCarried(itemIds: ReadonlySet<string>, carriedBy: string): Promise<void> {
+  if (itemIds.size === 0) {
+    return;
+  }
+  await updateWithdrawnTombstones((current) => current.map((t) => (itemIds.has(t.itemId) ? { ...t, carriedBy } : t)));
+}
+
+/** Notes that the phone decided these items, so it knows every tombstone they carried. */
+export async function markWithdrawnKnown(decided: ReadonlySet<string>): Promise<void> {
+  await updateWithdrawnTombstones((current) => {
+    const news = (t: WithdrawnTombstone): boolean => t.known !== true && t.carriedBy !== undefined && decided.has(t.carriedBy);
+
+    return current.some(news) ? current.map((t) => (news(t) ? { ...t, known: true } : t)) : current;
+  });
+}
+
+/** Removes tombstones that have been observed and surfaced to the user. */
+export async function removeWithdrawnTombstones(itemIds: ReadonlySet<string>): Promise<void> {
+  if (itemIds.size === 0) {
+    return;
+  }
+  await updateWithdrawnTombstones((current) => {
+    const remaining = current.filter((t) => !itemIds.has(t.itemId));
+
+    return remaining.length === current.length ? current : remaining;
+  });
 }
 
 /**

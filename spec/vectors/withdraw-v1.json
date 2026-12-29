@@ -1,0 +1,217 @@
+{
+  "cases": [
+    {
+      "name": "valid-create",
+      "description": "A new transaction that also withdraws two items.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":true,"kind":"transaction.create","canonical":true,"proposal":"{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1}","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7","bf887999-94e1-4746-93b2-c6820a78d9e6"]}
+    },
+    {
+      "name": "valid-update",
+      "description": "A change that also withdraws one item.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Lunch\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":true,"kind":"transaction.update","canonical":true,"proposal":"{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":\"Lunch\"},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}
+    },
+    {
+      "name": "valid-delete",
+      "description": "A deletion inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":true,"kind":"transaction.delete","canonical":true,"proposal":"{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}
+    },
+    {
+      "name": "valid-review",
+      "description": "A review answer inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"dismiss\":[\"missing_payee\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":true,"kind":"transaction.review","canonical":true,"proposal":"{\"dismiss\":[\"missing_payee\"],\"kind\":\"transaction.review\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}
+    },
+    {
+      "name": "valid-file",
+      "description": "A file inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":true,"kind":"file.import","canonical":true,"proposal":"{\"file\":{\"body_sha256\":\"m7FxmQJYVoL7slLsVS8gIHsRqYoa5KfMdv_2T76o_RQ\",\"key\":\"zRW5SeY0jPcTsG9-GsNFab-jKAQnsUM-nyv7-g87iZU\",\"media_type\":\"application/pdf\",\"name\":\"statement-2026-10.pdf\",\"nonce\":\"__8QwuuGdcYaBa1W\",\"size\":329},\"kind\":\"file.import\",\"v\":1}","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}
+    },
+    {
+      "name": "valid-100-items",
+      "description": "The longest list.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1},\"v\":1,\"withdrawn\":[\"6cb724f2-4666-41b2-aa46-71956f8fb275\",\"7e8f2a37-c4a8-47c8-9f2c-a8adddfe7e30\",\"6ad30bfe-9d23-409e-83e9-f06fab0d31d6\",\"cfb45759-b3a7-4544-8972-74a7951f1d4f\",\"2abde4dc-2f9c-464a-8e91-232230253d8b\",\"f6614280-1aba-4732-8913-7b07195c9ec5\",\"9baad556-f425-49c8-afb1-9a7095046798\",\"5fc38017-fa67-45dc-93d3-a79bc8e36dac\",\"15f17d44-2054-4247-856e-6f4cf6940360\",\"efcd794c-0ea1-4aeb-87ec-ad4a97f1c595\",\"e7f5ed8e-4c55-43db-a040-ee8ae291ab1f\",\"4cc9486f-8f91-447e-9ab4-3831354c6168\",\"dda12ba0-51f5-4adb-8228-f6fe6cb58ce7\",\"ddc78e17-71f1-4ab2-a039-d78c0db0c745\",\"bca52150-ed7c-4570-98c7-8165e034fbe1\",\"efc16989-1cbe-4062-ad44-6e5963b06a76\",\"3b1d024a-09c1-4b91-9a40-fadebd2359b8\",\"082424a4-00ea-4602-af6b-20c2df3926d8\",\"4ec47bea-2a1a-44b3-9035-69072927550e\",\"f01c23a1-cd53-4e46-8b29-23fb3ca9f13f\",\"675d3e4e-b6bd-4ce3-bf37-c16689c4b963\",\"d3363a90-0ccb-446f-93f6-b57e0dc2e5c1\",\"85fcee1a-cbf9-4e23-a1f3-90061dbef652\",\"0928b299-8a25-4a9f-a88d-6dc445ce2d68\",\"3e07bd4c-5c5b-4ec2-9a7f-ff458ba63e7a\",\"e615c035-f439-4a75-88f7-5551ad3a7b10\",\"6748e8e9-8ea7-4aef-9c76-68a6977a040b\",\"fcd80bdc-e35f-4638-880d-e88f99c25fd2\",\"9d020f10-38a6-40ed-89a0-388027a26cc9\",\"c23a0f5d-b579-44a0-a52e-2517e8028b88\",\"9db4ed42-0515-42a4-ba50-174b60267ba0\",\"d3743983-81d4-4803-893a-ebbb3c8e635f\",\"ab6e8be3-0924-414b-b3b8-6c86e2e76a87\",\"069cad44-ba76-44e9-b5fa-13a3bba04867\",\"7be67624-9e8e-4d0b-b2be-53f628f7b0a9\",\"6dfde36c-1596-4b2b-89fd-52a378a6a20b\",\"03a829a7-a9a8-4969-86bc-501b7cc5a58e\",\"66d9e35a-ad9c-40cd-bb2e-2ed5887faa1c\",\"8a49898b-7e79-4e42-84f6-5ccb68244e2b\",\"54bc6ff8-be31-4f15-a940-59fbdba14092\",\"2b1d9044-f5ba-4f33-bf42-f76fa1e77029\",\"98a7bef6-84db-451a-9f45-c5af8be9de8b\",\"614f70f9-b0d6-4fa4-8141-4820cd395d65\",\"eece8f97-e560-48f4-9950-494b223648ca\",\"9db90ffb-3ff8-4922-a395-05d1cc215593\",\"7193b791-4012-4dce-921b-41cb7102b7de\",\"eb02bbe9-ba90-4185-a891-c80a3546a90e\",\"99b9057c-b4c1-4ce3-a07f-1b14fabeff8e\",\"d6e4c0f2-da92-4ba8-ab97-0def3cace942\",\"a7f10879-092e-48b0-b582-e0317b3006e4\",\"7fa8cc5a-5d66-4008-bad4-62bbb122a589\",\"fce2e6fb-9be5-4d12-9435-87b39140581a\",\"89b33453-9dc1-4e78-b486-ea6ef4698504\",\"261e8d32-6d94-4073-ba5d-cc4c2faace70\",\"91b32b7f-6e4a-416f-8a18-688af4a273e1\",\"2035f967-b77c-42ba-8044-e0844651cae0\",\"4554724e-7de6-4631-91cd-0a5facd1efe4\",\"880721cd-44a9-4178-a4da-cda6aeb39a82\",\"ef8a5568-584b-4404-8915-558151d62c8c\",\"b514f69d-558e-4f8c-9395-e15c833877e0\",\"330b0aff-aa4c-45b8-a57b-d86b14c071e2\",\"468eec32-e5f6-49d3-a99f-3e9886dc2016\",\"4fafbca8-e2d1-4e82-a810-a4d3fc3c7d05\",\"9ca4d346-d73e-4be8-840d-d82215c08a85\",\"8ee7e426-c4ca-404b-af65-97ae5b3806d4\",\"49bb419c-65d6-4db6-9678-bf0370efca89\",\"b8d1fec9-6642-48d2-8f7f-6b72d66478f7\",\"0641d702-771f-4914-82b1-fbd87301fc07\",\"3d2bc6f0-7245-4fd0-a6f5-4de0b94a8543\",\"a5511cf8-7fe6-46b3-a76f-b91d8a9d4aa7\",\"6abff2ea-907d-4579-a56e-8681aec34cff\",\"dbfc6eb9-4f76-43a6-b8bc-212eb327f9c9\",\"f8132cd6-5915-47c5-b52a-ebfcb52a40ff\",\"849e81c5-3b5e-4221-aba7-6154911daf82\",\"6779e0d0-5f60-4210-951a-c875a3ec842e\",\"2dc3dbb5-c2bd-463c-8f51-c20f36af31e6\",\"f4cd73d9-2273-4f9b-9336-aa273cbf728c\",\"2a54e051-8e34-49a1-b1a2-5c4db8289c7f\",\"7c49d430-01f8-4b6c-ba42-63e659b39947\",\"e29f8ce3-7feb-411c-bad9-3be6d42a4f77\",\"c9740f4e-878f-4cf3-9c83-8ad16fb95a77\",\"3d6e6579-9216-4032-a663-8f5b29ea78f7\",\"c1006be1-08e8-4d75-a916-fd5221cc75ad\",\"6c7d7bee-e73e-464b-bd91-71e9a228e78d\",\"cf92773c-3c3e-4e36-a06f-5e74c71205c6\",\"f86c573b-3909-4d52-889f-51c6c153d10e\",\"ec948621-53d7-4cd1-a53d-e977e0224408\",\"4548a186-82ee-4744-843d-8ce073ba8c57\",\"b28d3143-1d5a-425f-9d9d-c92d42fe57d6\",\"7a6a70ee-963e-41c8-a7fb-018ea7714128\",\"c4c4ae31-ae6e-4653-8709-566dfd53c690\",\"40d5e09a-f0a1-405b-8c29-cae6d824c906\",\"b6139e38-2268-4503-8dde-2bac4c73d258\",\"056ce09d-9c89-4c11-a3a5-bc50716f7e0b\",\"4ef84378-5217-4ad4-957c-7b154af5f4b7\",\"fc4b3270-6510-475e-a298-269eb8544a37\",\"e14be96b-e87f-4999-a66e-d7f7d93f9e8f\",\"689e5d18-2121-4996-8341-76160582d344\",\"68aca566-8034-43eb-ad25-a6a17ad75da3\",\"d77d2de1-772a-49a6-89af-4996eb189435\"]}",
+      "expect": {"ok":true,"kind":"transaction.delete","canonical":true,"proposal":"{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}","withdrawn":["6cb724f2-4666-41b2-aa46-71956f8fb275","7e8f2a37-c4a8-47c8-9f2c-a8adddfe7e30","6ad30bfe-9d23-409e-83e9-f06fab0d31d6","cfb45759-b3a7-4544-8972-74a7951f1d4f","2abde4dc-2f9c-464a-8e91-232230253d8b","f6614280-1aba-4732-8913-7b07195c9ec5","9baad556-f425-49c8-afb1-9a7095046798","5fc38017-fa67-45dc-93d3-a79bc8e36dac","15f17d44-2054-4247-856e-6f4cf6940360","efcd794c-0ea1-4aeb-87ec-ad4a97f1c595","e7f5ed8e-4c55-43db-a040-ee8ae291ab1f","4cc9486f-8f91-447e-9ab4-3831354c6168","dda12ba0-51f5-4adb-8228-f6fe6cb58ce7","ddc78e17-71f1-4ab2-a039-d78c0db0c745","bca52150-ed7c-4570-98c7-8165e034fbe1","efc16989-1cbe-4062-ad44-6e5963b06a76","3b1d024a-09c1-4b91-9a40-fadebd2359b8","082424a4-00ea-4602-af6b-20c2df3926d8","4ec47bea-2a1a-44b3-9035-69072927550e","f01c23a1-cd53-4e46-8b29-23fb3ca9f13f","675d3e4e-b6bd-4ce3-bf37-c16689c4b963","d3363a90-0ccb-446f-93f6-b57e0dc2e5c1","85fcee1a-cbf9-4e23-a1f3-90061dbef652","0928b299-8a25-4a9f-a88d-6dc445ce2d68","3e07bd4c-5c5b-4ec2-9a7f-ff458ba63e7a","e615c035-f439-4a75-88f7-5551ad3a7b10","6748e8e9-8ea7-4aef-9c76-68a6977a040b","fcd80bdc-e35f-4638-880d-e88f99c25fd2","9d020f10-38a6-40ed-89a0-388027a26cc9","c23a0f5d-b579-44a0-a52e-2517e8028b88","9db4ed42-0515-42a4-ba50-174b60267ba0","d3743983-81d4-4803-893a-ebbb3c8e635f","ab6e8be3-0924-414b-b3b8-6c86e2e76a87","069cad44-ba76-44e9-b5fa-13a3bba04867","7be67624-9e8e-4d0b-b2be-53f628f7b0a9","6dfde36c-1596-4b2b-89fd-52a378a6a20b","03a829a7-a9a8-4969-86bc-501b7cc5a58e","66d9e35a-ad9c-40cd-bb2e-2ed5887faa1c","8a49898b-7e79-4e42-84f6-5ccb68244e2b","54bc6ff8-be31-4f15-a940-59fbdba14092","2b1d9044-f5ba-4f33-bf42-f76fa1e77029","98a7bef6-84db-451a-9f45-c5af8be9de8b","614f70f9-b0d6-4fa4-8141-4820cd395d65","eece8f97-e560-48f4-9950-494b223648ca","9db90ffb-3ff8-4922-a395-05d1cc215593","7193b791-4012-4dce-921b-41cb7102b7de","eb02bbe9-ba90-4185-a891-c80a3546a90e","99b9057c-b4c1-4ce3-a07f-1b14fabeff8e","d6e4c0f2-da92-4ba8-ab97-0def3cace942","a7f10879-092e-48b0-b582-e0317b3006e4","7fa8cc5a-5d66-4008-bad4-62bbb122a589","fce2e6fb-9be5-4d12-9435-87b39140581a","89b33453-9dc1-4e78-b486-ea6ef4698504","261e8d32-6d94-4073-ba5d-cc4c2faace70","91b32b7f-6e4a-416f-8a18-688af4a273e1","2035f967-b77c-42ba-8044-e0844651cae0","4554724e-7de6-4631-91cd-0a5facd1efe4","880721cd-44a9-4178-a4da-cda6aeb39a82","ef8a5568-584b-4404-8915-558151d62c8c","b514f69d-558e-4f8c-9395-e15c833877e0","330b0aff-aa4c-45b8-a57b-d86b14c071e2","468eec32-e5f6-49d3-a99f-3e9886dc2016","4fafbca8-e2d1-4e82-a810-a4d3fc3c7d05","9ca4d346-d73e-4be8-840d-d82215c08a85","8ee7e426-c4ca-404b-af65-97ae5b3806d4","49bb419c-65d6-4db6-9678-bf0370efca89","b8d1fec9-6642-48d2-8f7f-6b72d66478f7","0641d702-771f-4914-82b1-fbd87301fc07","3d2bc6f0-7245-4fd0-a6f5-4de0b94a8543","a5511cf8-7fe6-46b3-a76f-b91d8a9d4aa7","6abff2ea-907d-4579-a56e-8681aec34cff","dbfc6eb9-4f76-43a6-b8bc-212eb327f9c9","f8132cd6-5915-47c5-b52a-ebfcb52a40ff","849e81c5-3b5e-4221-aba7-6154911daf82","6779e0d0-5f60-4210-951a-c875a3ec842e","2dc3dbb5-c2bd-463c-8f51-c20f36af31e6","f4cd73d9-2273-4f9b-9336-aa273cbf728c","2a54e051-8e34-49a1-b1a2-5c4db8289c7f","7c49d430-01f8-4b6c-ba42-63e659b39947","e29f8ce3-7feb-411c-bad9-3be6d42a4f77","c9740f4e-878f-4cf3-9c83-8ad16fb95a77","3d6e6579-9216-4032-a663-8f5b29ea78f7","c1006be1-08e8-4d75-a916-fd5221cc75ad","6c7d7bee-e73e-464b-bd91-71e9a228e78d","cf92773c-3c3e-4e36-a06f-5e74c71205c6","f86c573b-3909-4d52-889f-51c6c153d10e","ec948621-53d7-4cd1-a53d-e977e0224408","4548a186-82ee-4744-843d-8ce073ba8c57","b28d3143-1d5a-425f-9d9d-c92d42fe57d6","7a6a70ee-963e-41c8-a7fb-018ea7714128","c4c4ae31-ae6e-4653-8709-566dfd53c690","40d5e09a-f0a1-405b-8c29-cae6d824c906","b6139e38-2268-4503-8dde-2bac4c73d258","056ce09d-9c89-4c11-a3a5-bc50716f7e0b","4ef84378-5217-4ad4-957c-7b154af5f4b7","fc4b3270-6510-475e-a298-269eb8544a37","e14be96b-e87f-4999-a66e-d7f7d93f9e8f","689e5d18-2121-4996-8341-76160582d344","68aca566-8034-43eb-ad25-a6a17ad75da3","d77d2de1-772a-49a6-89af-4996eb189435"]}
+    },
+    {
+      "name": "valid-members-in-another-order",
+      "description": "The same object with members in another order and whitespace: valid, and not canonical.",
+      "input": "{ \"withdrawn\": [\"49052247-a575-4274-b2b6-2878b40817e7\"], \"v\": 1, \"proposal\": {\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}, \"kind\": \"inbox.withdraw\" }",
+      "expect": {"ok":true,"kind":"transaction.delete","canonical":false,"proposal":"{\"base_semantic_revision\":3,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1}","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}
+    },
+    {
+      "name": "malformed-no-list",
+      "description": "No withdrawn member.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-no-proposal",
+      "description": "No proposal member: a list never travels alone.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-proposal-null",
+      "description": "proposal is null.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":null,\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-extra-member",
+      "description": "A fifth member.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"],\"x\":1}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-duplicate-member",
+      "description": "withdrawn twice.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"],\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-list-on-a-plain-proposal",
+      "description": "withdrawn beside the members of a transaction.create: only inbox.withdraw carries a list.",
+      "input": "{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-nested",
+      "description": "An inbox.withdraw inside another.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-empty-list",
+      "description": "An empty list: such a proposal is sent without the wrapper.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-101-items",
+      "description": "One item too many.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"6cb724f2-4666-41b2-aa46-71956f8fb275\",\"7e8f2a37-c4a8-47c8-9f2c-a8adddfe7e30\",\"6ad30bfe-9d23-409e-83e9-f06fab0d31d6\",\"cfb45759-b3a7-4544-8972-74a7951f1d4f\",\"2abde4dc-2f9c-464a-8e91-232230253d8b\",\"f6614280-1aba-4732-8913-7b07195c9ec5\",\"9baad556-f425-49c8-afb1-9a7095046798\",\"5fc38017-fa67-45dc-93d3-a79bc8e36dac\",\"15f17d44-2054-4247-856e-6f4cf6940360\",\"efcd794c-0ea1-4aeb-87ec-ad4a97f1c595\",\"e7f5ed8e-4c55-43db-a040-ee8ae291ab1f\",\"4cc9486f-8f91-447e-9ab4-3831354c6168\",\"dda12ba0-51f5-4adb-8228-f6fe6cb58ce7\",\"ddc78e17-71f1-4ab2-a039-d78c0db0c745\",\"bca52150-ed7c-4570-98c7-8165e034fbe1\",\"efc16989-1cbe-4062-ad44-6e5963b06a76\",\"3b1d024a-09c1-4b91-9a40-fadebd2359b8\",\"082424a4-00ea-4602-af6b-20c2df3926d8\",\"4ec47bea-2a1a-44b3-9035-69072927550e\",\"f01c23a1-cd53-4e46-8b29-23fb3ca9f13f\",\"675d3e4e-b6bd-4ce3-bf37-c16689c4b963\",\"d3363a90-0ccb-446f-93f6-b57e0dc2e5c1\",\"85fcee1a-cbf9-4e23-a1f3-90061dbef652\",\"0928b299-8a25-4a9f-a88d-6dc445ce2d68\",\"3e07bd4c-5c5b-4ec2-9a7f-ff458ba63e7a\",\"e615c035-f439-4a75-88f7-5551ad3a7b10\",\"6748e8e9-8ea7-4aef-9c76-68a6977a040b\",\"fcd80bdc-e35f-4638-880d-e88f99c25fd2\",\"9d020f10-38a6-40ed-89a0-388027a26cc9\",\"c23a0f5d-b579-44a0-a52e-2517e8028b88\",\"9db4ed42-0515-42a4-ba50-174b60267ba0\",\"d3743983-81d4-4803-893a-ebbb3c8e635f\",\"ab6e8be3-0924-414b-b3b8-6c86e2e76a87\",\"069cad44-ba76-44e9-b5fa-13a3bba04867\",\"7be67624-9e8e-4d0b-b2be-53f628f7b0a9\",\"6dfde36c-1596-4b2b-89fd-52a378a6a20b\",\"03a829a7-a9a8-4969-86bc-501b7cc5a58e\",\"66d9e35a-ad9c-40cd-bb2e-2ed5887faa1c\",\"8a49898b-7e79-4e42-84f6-5ccb68244e2b\",\"54bc6ff8-be31-4f15-a940-59fbdba14092\",\"2b1d9044-f5ba-4f33-bf42-f76fa1e77029\",\"98a7bef6-84db-451a-9f45-c5af8be9de8b\",\"614f70f9-b0d6-4fa4-8141-4820cd395d65\",\"eece8f97-e560-48f4-9950-494b223648ca\",\"9db90ffb-3ff8-4922-a395-05d1cc215593\",\"7193b791-4012-4dce-921b-41cb7102b7de\",\"eb02bbe9-ba90-4185-a891-c80a3546a90e\",\"99b9057c-b4c1-4ce3-a07f-1b14fabeff8e\",\"d6e4c0f2-da92-4ba8-ab97-0def3cace942\",\"a7f10879-092e-48b0-b582-e0317b3006e4\",\"7fa8cc5a-5d66-4008-bad4-62bbb122a589\",\"fce2e6fb-9be5-4d12-9435-87b39140581a\",\"89b33453-9dc1-4e78-b486-ea6ef4698504\",\"261e8d32-6d94-4073-ba5d-cc4c2faace70\",\"91b32b7f-6e4a-416f-8a18-688af4a273e1\",\"2035f967-b77c-42ba-8044-e0844651cae0\",\"4554724e-7de6-4631-91cd-0a5facd1efe4\",\"880721cd-44a9-4178-a4da-cda6aeb39a82\",\"ef8a5568-584b-4404-8915-558151d62c8c\",\"b514f69d-558e-4f8c-9395-e15c833877e0\",\"330b0aff-aa4c-45b8-a57b-d86b14c071e2\",\"468eec32-e5f6-49d3-a99f-3e9886dc2016\",\"4fafbca8-e2d1-4e82-a810-a4d3fc3c7d05\",\"9ca4d346-d73e-4be8-840d-d82215c08a85\",\"8ee7e426-c4ca-404b-af65-97ae5b3806d4\",\"49bb419c-65d6-4db6-9678-bf0370efca89\",\"b8d1fec9-6642-48d2-8f7f-6b72d66478f7\",\"0641d702-771f-4914-82b1-fbd87301fc07\",\"3d2bc6f0-7245-4fd0-a6f5-4de0b94a8543\",\"a5511cf8-7fe6-46b3-a76f-b91d8a9d4aa7\",\"6abff2ea-907d-4579-a56e-8681aec34cff\",\"dbfc6eb9-4f76-43a6-b8bc-212eb327f9c9\",\"f8132cd6-5915-47c5-b52a-ebfcb52a40ff\",\"849e81c5-3b5e-4221-aba7-6154911daf82\",\"6779e0d0-5f60-4210-951a-c875a3ec842e\",\"2dc3dbb5-c2bd-463c-8f51-c20f36af31e6\",\"f4cd73d9-2273-4f9b-9336-aa273cbf728c\",\"2a54e051-8e34-49a1-b1a2-5c4db8289c7f\",\"7c49d430-01f8-4b6c-ba42-63e659b39947\",\"e29f8ce3-7feb-411c-bad9-3be6d42a4f77\",\"c9740f4e-878f-4cf3-9c83-8ad16fb95a77\",\"3d6e6579-9216-4032-a663-8f5b29ea78f7\",\"c1006be1-08e8-4d75-a916-fd5221cc75ad\",\"6c7d7bee-e73e-464b-bd91-71e9a228e78d\",\"cf92773c-3c3e-4e36-a06f-5e74c71205c6\",\"f86c573b-3909-4d52-889f-51c6c153d10e\",\"ec948621-53d7-4cd1-a53d-e977e0224408\",\"4548a186-82ee-4744-843d-8ce073ba8c57\",\"b28d3143-1d5a-425f-9d9d-c92d42fe57d6\",\"7a6a70ee-963e-41c8-a7fb-018ea7714128\",\"c4c4ae31-ae6e-4653-8709-566dfd53c690\",\"40d5e09a-f0a1-405b-8c29-cae6d824c906\",\"b6139e38-2268-4503-8dde-2bac4c73d258\",\"056ce09d-9c89-4c11-a3a5-bc50716f7e0b\",\"4ef84378-5217-4ad4-957c-7b154af5f4b7\",\"fc4b3270-6510-475e-a298-269eb8544a37\",\"e14be96b-e87f-4999-a66e-d7f7d93f9e8f\",\"689e5d18-2121-4996-8341-76160582d344\",\"68aca566-8034-43eb-ad25-a6a17ad75da3\",\"d77d2de1-772a-49a6-89af-4996eb189435\",\"6d2fa033-7216-45b4-a0a2-415881aaf895\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-list-not-an-array",
+      "description": "withdrawn is a string.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":\"49052247-a575-4274-b2b6-2878b40817e7\"}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-item-twice",
+      "description": "The same item twice.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"49052247-a575-4274-b2b6-2878b40817e7\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-item-upper-case",
+      "description": "An upper-case UUID.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-A575-4274-B2B6-2878B40817E7\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-item-number",
+      "description": "A number in the list.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[1]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "malformed-v-zero",
+      "description": "v 0.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":0,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "unsupported-v2",
+      "description": "inbox.withdraw at v 2.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":2,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-v2-with-a-broken-body",
+      "description": "inbox.withdraw at v 2: the body is not looked at.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"v\":2}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "unsupported-kind-inside",
+      "description": "A create at v 2 inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":1250,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":2},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"unsupported","code":"proposal.unsupported"}
+    },
+    {
+      "name": "inside-malformed",
+      "description": "A deletion with an extra member inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"base_semantic_revision\":3,\"extra\":1,\"kind\":\"transaction.delete\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    },
+    {
+      "name": "inside-amount",
+      "description": "An amount of 0 inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"amount_invalid","code":"proposal.amount_invalid"}
+    },
+    {
+      "name": "inside-no-op",
+      "description": "A change that changes nothing inside.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"base\":{\"note\":null},\"base_semantic_revision\":3,\"changes\":{\"note\":null},\"kind\":\"transaction.update\",\"transaction_id\":\"1F2C31A4-7809-48DC-A7EA-E1DE5A101650\",\"v\":1},\"v\":1,\"withdrawn\":[\"49052247-a575-4274-b2b6-2878b40817e7\",\"bf887999-94e1-4746-93b2-c6820a78d9e6\"]}",
+      "expect": {"ok":false,"reason":"change_invalid","code":"proposal.change_invalid"}
+    },
+    {
+      "name": "order-list-before-inside",
+      "description": "A bad list and an amount of 0 inside: the list comes first.",
+      "input": "{\"kind\":\"inbox.withdraw\",\"proposal\":{\"kind\":\"transaction.create\",\"transaction\":{\"account_id\":\"2C2DEB60-E7D6-463C-B86F-BA9013B566A2\",\"amount_minor\":0,\"category_id\":\"6DDA1338-3695-4A38-AEDB-689CDB2FD6A9\",\"currency\":\"EUR\",\"note\":null,\"payee_id\":null,\"payee_name\":\"Corner Café\",\"split_legs\":[],\"tag_ids\":[],\"to_account_id\":null,\"to_amount_minor\":null,\"to_currency\":null,\"transaction_date\":\"2026-11-09\",\"type\":\"expense\"},\"v\":1},\"v\":1,\"withdrawn\":[\"x\"]}",
+      "expect": {"ok":false,"reason":"malformed","code":"proposal.malformed"}
+    }
+  ],
+  "deliveries": [
+    {
+      "name": "kept-item-beside-a-later-one",
+      "description": "The server kept an item the browser took back and delivers it with a later one.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]},{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"a4acfb2d-5aaa-4a38-b839-10b8775f6c83","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}]],
+      "expect": [{"shown":["a4acfb2d-5aaa-4a38-b839-10b8775f6c83"],"dropped":["49052247-a575-4274-b2b6-2878b40817e7"]}]
+    },
+    {
+      "name": "order-in-the-answer-does-not-matter",
+      "description": "The later item stands first in the answer.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"a4acfb2d-5aaa-4a38-b839-10b8775f6c83","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]},{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]}]],
+      "expect": [{"shown":["a4acfb2d-5aaa-4a38-b839-10b8775f6c83"],"dropped":["49052247-a575-4274-b2b6-2878b40817e7"]}]
+    },
+    {
+      "name": "kept-item-at-a-later-fetch",
+      "description": "The withdrawn item arrives alone, after the item that names it.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"a4acfb2d-5aaa-4a38-b839-10b8775f6c83","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}],[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]}]],
+      "expect": [{"shown":["a4acfb2d-5aaa-4a38-b839-10b8775f6c83"],"dropped":[]},{"shown":[],"dropped":["49052247-a575-4274-b2b6-2878b40817e7"]}]
+    },
+    {
+      "name": "nothing-later-arrived",
+      "description": "The server keeps the later item back: the phone cannot know.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]}]],
+      "expect": [{"shown":["49052247-a575-4274-b2b6-2878b40817e7"],"dropped":[]}]
+    },
+    {
+      "name": "another-browser",
+      "description": "A browser speaks for its own items only.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]},{"browser_device_id":"11111111-2222-4333-8444-5555555555ab","item_id":"a4acfb2d-5aaa-4a38-b839-10b8775f6c83","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]}]],
+      "expect": [{"shown":["49052247-a575-4274-b2b6-2878b40817e7","a4acfb2d-5aaa-4a38-b839-10b8775f6c83"],"dropped":[]}]
+    },
+    {
+      "name": "an-item-that-names-itself",
+      "description": "An item does not withdraw itself.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"a4acfb2d-5aaa-4a38-b839-10b8775f6c83","withdrawn":["a4acfb2d-5aaa-4a38-b839-10b8775f6c83","49052247-a575-4274-b2b6-2878b40817e7"]},{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]}]],
+      "expect": [{"shown":["a4acfb2d-5aaa-4a38-b839-10b8775f6c83"],"dropped":["49052247-a575-4274-b2b6-2878b40817e7"]}]
+    },
+    {
+      "name": "the-list-of-a-withdrawn-item-counts",
+      "description": "An item that is withdrawn itself still says what was taken back before it.",
+      "fetches": [[{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"49052247-a575-4274-b2b6-2878b40817e7","withdrawn":[]},{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"bf887999-94e1-4746-93b2-c6820a78d9e6","withdrawn":["49052247-a575-4274-b2b6-2878b40817e7"]},{"browser_device_id":"11111111-2222-4333-8444-5555555555aa","item_id":"8fa3fba1-1dd2-4014-87cc-bacec7b29826","withdrawn":["bf887999-94e1-4746-93b2-c6820a78d9e6"]}]],
+      "expect": [{"shown":["8fa3fba1-1dd2-4014-87cc-bacec7b29826"],"dropped":["49052247-a575-4274-b2b6-2878b40817e7","bf887999-94e1-4746-93b2-c6820a78d9e6"]}]
+    }
+  ],
+  "description": "Withdrawn items (inbox.md part 8). cases: input is the exact plaintext of an item. An ok case names the kind of the proposal inside, its text (proposal) and the list (withdrawn); with canonical true, a builder fed that text and that list writes exactly input. A rejection names its reason and code. deliveries: fetches are the authentic items of one GET /v1/inbox after another, each with its sender and the list it carries (empty for a plain proposal), and nothing is decided in between. expect says for each fetch, in the order of the answer, which items the phone shows and which it acknowledges and drops."
+}

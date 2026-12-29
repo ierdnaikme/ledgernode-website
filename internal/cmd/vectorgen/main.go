@@ -102,6 +102,10 @@ func generate(dir string) error {
 	if err != nil {
 		return err
 	}
+	withdrawals, err := buildWithdrawals()
+	if err != nil {
+		return err
+	}
 	files := []file{
 		{"keys.json", k.file(), 4},
 		{"claim-v1.json", claim, 3},
@@ -123,6 +127,7 @@ func generate(dir string) error {
 		{"file-v1.json", fileVectors, 3},
 		{"mirror-1.5.json", m.v15, 4},
 		{"mirror-rejections-1.5.json", rej15, 3},
+		{"withdraw-v1.json", withdrawals, 3},
 	}
 	for _, f := range files {
 		raw, err := marshal(f.value)

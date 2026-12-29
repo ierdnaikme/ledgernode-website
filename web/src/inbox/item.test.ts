@@ -35,7 +35,7 @@ describe("queueing an item in the worker", () => {
     const phonePublic = new Uint8Array(await crypto.subtle.exportKey("raw", phone.publicKey));
     const device = { installationId, deviceId, phoneInboxPublicKey: phonePublic };
 
-    const record = await queueItem({ keys, device, proposal, nowMs: 1_790_000_000_000 });
+    const { record } = await queueItem({ keys, device, proposal, nowMs: 1_790_000_000_000 });
     expect(record.state).toBe("queued");
     expect(record.reason).toBe(null);
     expect(record.createdAtMs).toBe(1_790_000_000_000);
@@ -57,7 +57,7 @@ describe("queueing an item in the worker", () => {
     expect(bytesToHex(copy)).toBe(opened.ok ? bytesToHex(opened.proposal) : "");
 
     // Two entries get two IDs, two items and two copies.
-    const second = await queueItem({ keys, device, proposal, nowMs: 1_790_000_000_001 });
+    const { record: second } = await queueItem({ keys, device, proposal, nowMs: 1_790_000_000_001 });
     expect(second.itemId === record.itemId).toBe(false);
     expect(bytesToHex(second.local.ciphertext) === bytesToHex(record.local.ciphertext)).toBe(false);
     await eraseAll();
@@ -86,7 +86,7 @@ describe("queueing an item in the worker", () => {
       label: "Chrome on Mac",
     });
     const device = { installationId, deviceId, phoneInboxPublicKey: base64urlDecode(inbox.reader.phone_inbox_public_key, 65) };
-    const record = await queueItem({ keys, device, proposal, nowMs: 5, itemId: "00000000-0000-4000-8000-0000000000ff" });
+    const { record } = await queueItem({ keys, device, proposal, nowMs: 5, itemId: "00000000-0000-4000-8000-0000000000ff" });
     expect(record.itemId).toBe("00000000-0000-4000-8000-0000000000ff");
     await eraseAll();
   });

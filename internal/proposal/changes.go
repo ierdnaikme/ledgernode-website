@@ -96,6 +96,7 @@ type Review struct {
 
 // Decoded is a decoded proposal of any kind. Exactly one of Create, Update, Delete, Review and File
 // is set after a successful decode. After an unsupported kind or version only Kind and V are set.
+// For an inbox.withdraw, everything but Withdrawn describes the proposal inside it.
 type Decoded struct {
 	Kind   string
 	V      int64
@@ -104,20 +105,32 @@ type Decoded struct {
 	Delete *Delete
 	Review *Review
 	File   *File
+	// Withdrawn holds the item IDs of an inbox.withdraw, and is nil for every other kind.
+	Withdrawn []string
 }
 
 // DecodeProposal runs step 7 of the item validation order for every kind of Phase 2 and Phase 3
 // (spec/inbox.md parts 6.1 and 7.1): it parses the plaintext strictly, reads kind and v first, and
 // then applies the kind's own rules and the structural reasons in the order of part 6.5 (7.1 for a
-// file). A rejection is a *specenc.Error with the code "proposal." plus the reason. For a pair
-// outside the five, the behaviour is Decode's (Phase 2), so every proposal-v1.json case holds
-// through either entry point.
+// file). An inbox.withdraw is opened to the proposal inside it (part 8). A rejection is a
+// *specenc.Error with the code "proposal." plus the reason. For a pair outside these six, the
+// behaviour is Decode's (Phase 2), so every proposal-v1.json case holds through either entry point.
 func DecodeProposal(data []byte) (*Decoded, error) {
 	v, err := specenc.ParseJSON(data)
 	if err != nil || v.Kind != specenc.Object || v.HasDuplicates() || hasUnpairedSurrogate(data) {
 		return nil, reject(ReasonMalformed, "not one strict JSON object")
 	}
+	if kind, ok := v.StringMember("kind"); ok && kind == KindWithdraw {
+		return decodeWithdraw(v)
+	}
+
+	return decodeValue(v)
+}
+
+// decodeValue decodes a proposal of the five kinds that stand alone.
+func decodeValue(v specenc.Value) (*Decoded, error) {
 	d := &Decoded{}
+	var err error
 	var ok bool
 	if d.Kind, ok = v.StringMember("kind"); !ok || !kindFormat.MatchString(d.Kind) {
 		return nil, reject(ReasonMalformed, "kind")
@@ -137,12 +150,12 @@ func DecodeProposal(data []byte) (*Decoded, error) {
 			d.File, err = decodeFile(v)
 		case Kind:
 			var p *Proposal
-			p, err = Decode(data)
+			p, err = decodeCreate(v)
 			if p != nil {
 				d.Create = p.Transaction
 			}
 		default:
-			return unsupported(data, d)
+			return unsupported(v, d)
 		}
 		if err != nil {
 			return nil, err
@@ -151,18 +164,18 @@ func DecodeProposal(data []byte) (*Decoded, error) {
 		return d, nil
 	}
 
-	return unsupported(data, d)
+	return unsupported(v, d)
 }
 
 // unsupported reports a pair outside the five. A known Phase 3 kind at another version is
 // unsupported as soon as kind and v are read (parts 6.1 and 7.1). Any other pair keeps Phase 2's
 // behaviour, which proposal-v1.json pins: the top level must still be exactly kind, transaction
 // and v.
-func unsupported(data []byte, d *Decoded) (*Decoded, error) {
+func unsupported(v specenc.Value, d *Decoded) (*Decoded, error) {
 	if d.Kind == KindUpdate || d.Kind == KindDelete || d.Kind == KindReview || d.Kind == KindFile {
 		return d, reject(ReasonUnsupported, "kind %q, v %d", d.Kind, d.V)
 	}
-	if _, err := Decode(data); err != nil {
+	if _, err := decodeCreate(v); err != nil {
 		return d, err
 	}
 

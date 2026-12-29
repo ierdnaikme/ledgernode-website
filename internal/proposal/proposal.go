@@ -127,6 +127,12 @@ func Decode(data []byte) (*Proposal, error) {
 	if err != nil || v.Kind != specenc.Object || v.HasDuplicates() || hasUnpairedSurrogate(data) {
 		return nil, reject(ReasonMalformed, "not one strict JSON object")
 	}
+
+	return decodeCreate(v)
+}
+
+// decodeCreate is Decode after the parsing.
+func decodeCreate(v specenc.Value) (*Proposal, error) {
 	if !v.HasExactly(topMembers...) {
 		return nil, reject(ReasonMalformed, "wrong member set")
 	}

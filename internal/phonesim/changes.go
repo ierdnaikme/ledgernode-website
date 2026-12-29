@@ -17,9 +17,9 @@ import (
 // afterwards (trap 11). The simulator does not check conflicts: the test decides conflicted itself.
 
 // AcceptedKinds is what the simulator's inbox takes, as the mirror's inbox.accepts lists it from
-// Phase 3 on, Part B's file.import included.
+// Phase 3 on, Part B's file.import and the signed withdrawals included.
 var AcceptedKinds = []string{
-	"file.import.v1", "transaction.create.v1", "transaction.delete.v1", "transaction.review.v1", "transaction.update.v1",
+	"file.import.v1", "inbox.withdraw.v1", "transaction.create.v1", "transaction.delete.v1", "transaction.review.v1", "transaction.update.v1",
 }
 
 // Phase2AcceptedKinds is what a Phase 2 phone lists (WithPhase2).

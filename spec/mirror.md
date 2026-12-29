@@ -663,7 +663,8 @@ the order of section 4.
   proposal kinds it accepts: the proposal's `kind`, then `.v`, then the `v` number (for example
   `transaction.create.v1`). Supported v1 entries are `transaction.create.v1`,
   `transaction.update.v1`, `transaction.delete.v1`, `transaction.review.v1` ([`inbox.md`](inbox.md),
-  part 6) and `file.import.v1` ([`inbox.md`](inbox.md), part 7). A browser offers each action only
+  part 6), `file.import.v1` ([`inbox.md`](inbox.md), part 7) and `inbox.withdraw.v1`
+  ([`inbox.md`](inbox.md), part 8). A browser offers each action only
   when `accepts` lists its kind. The
   minor does not change: `accepts` was always open.
 - `outcomes`: 0 to 1,000 rows with exactly the members `browser_device_id`, `decided_at_ms`,
@@ -783,7 +784,7 @@ only joins the tables to `receipt_lines` and never derives a product or a quanti
 | `inbox` members | `accepts`, `outcomes` |
 | `outcomes` row members | `browser_device_id`, `decided_at_ms`, `item_id`, `outcome`, `reason`, `transaction_id` |
 | `outcome` | `applied`, `declined`, `invalid`, `conflicted` |
-| `accepts` entries | `transaction.create.v1`, `transaction.update.v1`, `transaction.delete.v1`, `transaction.review.v1`, `file.import.v1` |
+| `accepts` entries | `transaction.create.v1`, `transaction.update.v1`, `transaction.delete.v1`, `transaction.review.v1`, `file.import.v1`, `inbox.withdraw.v1` |
 | `anchors` members | `account_balances`, `category_months`, `months` |
 | `account_balances` row members | `account_id`, `balance_minor`, `currency` |
 | `category_months` row members | `category_id`, `currency`, `month`, `net_minor` |

@@ -28,6 +28,7 @@ Never change a vector to make an implementation pass.
 | `mirror-1.5.json` | Mirror content, schema 1.5: `mirror-1.3.json` plus `transaction_reporting_dates` and the three product tables. There is no file for 1.4. |
 | `mirror-rejections-1.5.json` | Reporting-date and product-table rejections and the minor rule around schema 1.5. |
 | `file-v1.json` | File drop: sealed file bodies with every intermediate value, one body rejection or more per check of `inbox.md` 7.3, and `file.import` proposal cases. |
+| `withdraw-v1.json` | Withdrawn items: `inbox.withdraw` proposal cases, and what a phone shows and drops over one or more fetches. |
 | `reports-v1.json` | Hand-written report cases, run against `mirror-1.1.json`. The generator leaves it alone. |
 | `reports-payees-v1.json` | Hand-written payee and year-over-year report cases, run against `mirror-1.1.json` (and 1.0, 1.2, 1.3). The generator leaves it alone. |
 
@@ -230,6 +231,17 @@ These three files cover update, delete and review proposals along with schema 1.
     (with `kind` `file.import`) and rejections for `malformed`, `unsupported` and `text_invalid`,
     the only three reasons a file proposal can have, including their order. A name is counted in
     Unicode scalar values (`valid-name-255-scalars`, `text-name-256-scalars`).
+
+## Withdrawal vectors (`withdraw-v1.json`)
+
+- `cases`: the format of `proposal-changes-v1.json`, for `inbox.withdraw`. An `ok` case names the
+  `kind` of the proposal inside, its exact text (`proposal`) and the list (`withdrawn`). With
+  `canonical` true, a builder fed that text and that list writes exactly `input`. The `inside-` cases
+  fail by the rules of the proposal inside, and `order-` pins that the list is checked before it.
+- `deliveries`: what the phone does with the lists (`inbox.md` 8.2). `fetches` are the authentic items
+  of one `GET /v1/inbox` after another, in the order of the answer, each with its sender and the list
+  it carries (empty for a proposal without the wrapper). Nothing is decided in between. `expect` has
+  one entry per fetch: the items the phone shows, and those it acknowledges and drops.
 
 ## Report cases (`reports-v1.json`)
 

@@ -12,7 +12,8 @@ part 3. [`conventions.md`](conventions.md) defines the encodings and lists every
 Five proposal kinds travel inside the same inbox item (part 1): creating a new transaction (part 2),
 updating, deleting or dismissing review reasons on an existing transaction (part 6), and importing a
 bank statement PDF or CSV file (part 7). For file imports, the file itself travels beside the item
-as an encrypted file body that the server stores without reading.
+as an encrypted file body that the server stores without reading. A sixth kind, `inbox.withdraw`,
+wraps one of the five and also names items that the browser took back (part 8).
 
 An inbox item is addressed to one phone, signed by one browser, and readable by that phone only.
 The server relays it and reads nothing inside. Nothing in an item changes the ledger by itself:
@@ -141,9 +142,9 @@ The plaintext of an item is one JSON object:
   and Swift would otherwise read it as three different texts. A valid pair is one character.
 - **`kind` and `v`:** Supported v1 pairs are `("transaction.create", 1)` (part 2),
   `("transaction.update", 1)`, `("transaction.delete", 1)`, `("transaction.review", 1)` (part 6),
-  and `("file.import", 1)` (part 7). Any other pair whose shape is valid is `proposal.unsupported`,
+  `("file.import", 1)` (part 7) and `("inbox.withdraw", 1)` (part 8). Any other pair whose shape is valid is `proposal.unsupported`,
   and the phone records the item as `invalid` with the reason `unsupported`. Step 7 reads `kind`
-  and `v` first, whatever the kind; part 6.1 and part 7.1 define which pairs are `unsupported`
+  and `v` first, whatever the kind; parts 6.1, 7.1 and 8.1 define which pairs are `unsupported`
   before any shape check. `kind` is 1 to 64 bytes of `[a-z0-9.]`, and `v` is an integer of at least
   1; a `kind` or `v` outside those formats is `proposal.malformed`. An unsupported pair is reported
   before the contents of `transaction` are looked at, beyond its being an object.
@@ -297,7 +298,8 @@ The rules that the three parties rely on and that the routes of [`api.md`](api.m
   result. A browser keeps showing an entry as waiting until its result arrives.
 - **Withdrawal is best effort.** A browser can delete its waiting item from the server until the
   phone acknowledges it. A phone that has already fetched the item may still show it and apply
-  it. The result then says so.
+  it. The result then says so. A server can also answer that it deleted an item and keep it, so the
+  browser names the items it took back in what it sends next, and the phone drops them (part 8).
 - **Revocation.** A browser that is revoked can never send a verifiable item again. The phone
   forgets that browser's results.
 
@@ -309,6 +311,9 @@ The rules that the three parties rely on and that the routes of [`api.md`](api.m
 - **Items for one transaction are checked against the ledger as it was when the review was
   built.** The phone's own writes in the same Apply never turn a later item into a conflict
   (part 6.7). The one exception is a deletion, below.
+- **The newest item for a transaction is the current one.** Of the undecided items from one browser,
+  of one kind, for one transaction, the newest by `created_at_ms`, then by `item_id` (UTF-8 bytes),
+  is current. The phone marks the older ones as replaced, and they start unchecked in the review.
 - **After a deletion.** A later item in the same Apply that targets a transaction an earlier item
   deleted is `invalid` with `transaction_unavailable`. A later deletion of that transaction is
   `applied`: the goal is reached (part 6.3).
@@ -343,14 +348,14 @@ duplicate member, no unpaired surrogate escape, integers in the safe range). It 
 `v` before anything else: a `kind` or `v` outside the formats of 2.1 is `proposal.malformed`, and a
 well-formed pair that is not one of the supported pairs is `proposal.unsupported`, in two ways:
 
-- a pair whose `kind` is `transaction.update`, `transaction.delete`, `transaction.review` or
-  `file.import` with an unsupported `v` is `proposal.unsupported` at once, with no further shape check;
+- a pair whose `kind` is `transaction.update`, `transaction.delete`, `transaction.review`,
+  `file.import` or `inbox.withdraw` with an unsupported `v` is `proposal.unsupported` at once, with no further shape check;
 - any other pair (any other `kind`, or `transaction.create` with an unsupported `v`) checks the
   `transaction.create` top-level shape from part 2.1 first: the top level must be exactly `kind`,
   `transaction` and `v`, with `transaction` an object, or it is `proposal.malformed`; only then is
   the pair `proposal.unsupported`. `proposal-v1.json` pins this order (`order-malformed-before-unsupported`).
 
-Only for the five supported pairs does the kind's own shape apply: a missing, extra or wrongly typed
+Only for the six supported pairs does the kind's own shape apply: a missing, extra or wrongly typed
 member at any level is `proposal.malformed`.
 A proposal is at most 8192 bytes for every kind, as part 1.2 states.
 
@@ -668,6 +673,79 @@ stays waiting, and the review shows it again.
   the server's `200`, build the item, store its outbox record as `queued` and post it, as for any
   other item. If the upload fails, the browser stores nothing, and the owner drops the file again.
 
+## 8. Withdrawn items
+
+A browser takes an item back when the owner undoes, withdraws or edits an entry. It asks the server
+to delete the item, and nothing tells the phone. A server that keeps the item could deliver it later,
+still signed and never decided. `inbox.withdraw` v1 lets the browser tell the phone itself: it is a
+proposal of another kind plus a list of items the browser took back. The item (part 1), validation
+steps 1 to 6 and the server's checks do not change.
+
+| `kind` / `v` | `accepts` entry | What it does |
+|---|---|---|
+| `inbox.withdraw` / 1 | `inbox.withdraw.v1` | proposes what the proposal inside it proposes, and names withdrawn items |
+
+A browser sends it only when the snapshot's `inbox.accepts` lists `inbox.withdraw.v1` as well as the
+kind of the proposal inside ([`mirror.md`](mirror.md), section 9).
+
+### 8.1 `inbox.withdraw` v1
+
+```json
+{
+  "kind": "inbox.withdraw",
+  "proposal": {"base_semantic_revision": 3, "kind": "transaction.delete", "transaction_id": "8C1F…", "v": 1},
+  "v": 1,
+  "withdrawn": ["5b0e…"]
+}
+```
+
+- **Step 7** reads the plaintext as strict JSON and then `kind` and `v` first, as part 6.1 says. An
+  `inbox.withdraw` with an unsupported `v` is `proposal.unsupported` at once, with no further shape
+  check.
+- **Top level:** exactly `kind`, `proposal`, `v` and `withdrawn`.
+- **`withdrawn`:** 1 to 100 unique item IDs, in the text format of the header's `item_id`. With
+  nothing to name, a browser sends the proposal without the wrapper.
+- **`proposal`:** an object, the whole proposal of one of the other five kinds. An `inbox.withdraw`
+  inside another is `malformed`.
+- A failure of these rules is `proposal.malformed`. Only then does step 7 read the proposal inside,
+  by its own rules, and a failure there is the item's failure with that reason.
+- The whole plaintext is at most 8192 bytes, as part 1.2 states.
+
+Everywhere else in this document, and in the results, an item of this kind counts as an item of the
+kind of the proposal inside.
+
+### 8.2 What the phone does
+
+The phone reads the lists of all the items of one answer to `GET /v1/inbox` that pass step 7, before
+it shows any of them.
+
+- An undecided item that a list from **the same browser** names is withdrawn: the phone acknowledges
+  it, never shows it, and records no result.
+- The phone remembers the names in a write of its own before it acknowledges anything, so an item
+  that arrives later, alone, is dropped too. It keeps at least the newest 1,000 names of each browser,
+  and forgets them with the browser.
+- A name has no effect on an item that the phone already decided, on an item of another browser, or
+  on the item that carries it.
+- The list of an item counts even when that item is withdrawn itself, declined or refused by the
+  ledger checks.
+
+`withdraw-v1.json` pins the shape and these rules.
+
+### 8.3 What a browser sends
+
+- The list names items that the browser took back and that the phone may not know about yet. When
+  there are more than fit, it first names the ones that no item has named, then the newest.
+- A browser MUST NOT name an item that it could still send again.
+- It names an item again in each new item until a snapshot reports `applied`, `declined` or
+  `conflicted` for an item that named it: that item was read, its list included.
+
+### 8.4 What this does not cover
+
+The phone learns of a withdrawal only from something the browser sends afterwards. A server can keep
+back everything a browser sends after a withdrawal, and deliver the withdrawn item alone. The phone
+then shows it like any other item, and the browser shows its later entries as waiting. The review
+names the time each item was made.
+
 ## Constants
 
 | Name | Value or meaning |
@@ -682,11 +760,13 @@ stays waiting, and the review shows it again.
 | Proposal members | `kind`, `transaction`, `v` |
 | Transaction members | `account_id`, `amount_minor`, `category_id`, `currency`, `note`, `payee_id`, `payee_name`, `split_legs`, `tag_ids`, `to_account_id`, `to_amount_minor`, `to_currency`, `transaction_date`, `type` |
 | Split leg members | `amount_minor`, `category_id`, `note` |
-| Proposal `kind` / `v` | `"transaction.create"` / `1`, `"transaction.update"` / `1`, `"transaction.delete"` / `1`, `"transaction.review"` / `1`, `"file.import"` / `1` |
+| Proposal `kind` / `v` | `"transaction.create"` / `1`, `"transaction.update"` / `1`, `"transaction.delete"` / `1`, `"transaction.review"` / `1`, `"file.import"` / `1`, `"inbox.withdraw"` / `1` |
 | Update members | `base`, `base_semantic_revision`, `changes`, `kind`, `transaction_id`, `v` |
 | Delete members | `base_semantic_revision`, `kind`, `transaction_id`, `v` |
 | Review members | `dismiss`, `kind`, `transaction_id`, `v` |
 | File import members | `file`, `kind`, `v` |
+| Withdraw members | `kind`, `proposal`, `v`, `withdrawn` |
+| Withdrawn items | 1 to 100 unique item IDs in one list; the phone keeps at least the newest 1,000 of each browser |
 | File members | `body_sha256`, `key`, `media_type`, `name`, `nonce`, `size` |
 | File media types | `application/pdf`, `text/csv` |
 | File body | magic `LNWEBFV1`; AES-256-GCM with a 32-byte key, a 12-byte nonce and a 16-byte tag; AAD `LNWEB-FILE-AAD-v1` with the item ID (36 bytes) and the installation ID (16 bytes); `body_sha256` over the whole body; body `8 + size + 16` bytes |
@@ -701,6 +781,6 @@ stays waiting, and the review shows it again.
 | Ledger reasons | `account_unavailable`, `currency_mismatch`, `category_unavailable`, `payee_unavailable`, `tag_unavailable`, `date_invalid`, `text_invalid`, `unreadable`, `transaction_unavailable`, `change_refused`, `file_missing`, `file_invalid`, `not_accepted` |
 | Results | `applied`, `declined`, `invalid`, `conflicted` |
 | Reason format | 1 to 32 bytes of `[a-z_]` |
-| Accepted kinds | `transaction.create.v1`, `transaction.update.v1`, `transaction.delete.v1`, `transaction.review.v1`, `file.import.v1` |
+| Accepted kinds | `transaction.create.v1`, `transaction.update.v1`, `transaction.delete.v1`, `transaction.review.v1`, `file.import.v1`, `inbox.withdraw.v1` |
 | Change limits | a proposal is at most 8192 bytes for every kind; `base_semantic_revision` a safe integer of at least 0; `dismiss` 1 to 3 values; the order of structural reasons is in part 6.5 |
 | Exponents | 0, 2, 3 and 4 as in part 3; 17 codes at 0, 7 at 3, `CLF` at 4, every other code at 2 |

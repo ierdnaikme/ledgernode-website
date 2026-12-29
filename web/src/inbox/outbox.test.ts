@@ -419,7 +419,7 @@ describe("no plaintext in IndexedDB", () => {
     const phonePublic = new Uint8Array(await crypto.subtle.exportKey("raw", phone.publicKey));
     const payee = "Zebra Bakery 4242";
     const note = "private note about a loan 9191";
-    const queued = await queueItem({
+    const { record: queued } = await queueItem({
       keys, nowMs: 1_790_000_000_000,
       device: { installationId, deviceId: "11111111-2222-4333-8444-5555555555aa", phoneInboxPublicKey: phonePublic },
       proposal: expenseProposal(payee, note),
@@ -455,7 +455,7 @@ describe("no plaintext in IndexedDB", () => {
     const keys = await enrolled(prf);
     const phone = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
     const phonePublic = new Uint8Array(await crypto.subtle.exportKey("raw", phone.publicKey));
-    const queued = await queueItem({
+    const { record: queued } = await queueItem({
       keys, nowMs: 1_790_000_000_000,
       device: { installationId, deviceId: "11111111-2222-4333-8444-5555555555aa", phoneInboxPublicKey: phonePublic },
       proposal: {

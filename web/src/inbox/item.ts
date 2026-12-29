@@ -8,6 +8,7 @@ import { buildItem } from "../spec/inbox";
 import { type ChangeProposal, decodeChange, encodeChange, isChange } from "../spec/changes";
 import { type FileProposal, encodeFile } from "../spec/file";
 import { type Proposal, encodeProposal } from "../spec/proposal";
+import { encodeWithdraw, withdrawRoom } from "../spec/withdraw";
 import { type OutboxRecord, sealLocalCopy } from "./outbox";
 import type { Ephemeral } from "../crypto/hpke";
 
@@ -19,6 +20,11 @@ export interface QueueInput {
   /** A create Proposal, a ChangeProposal (update, delete or review), or a file whose body is uploaded. */
   proposal: Proposal | ChangeProposal | FileDrop;
   nowMs: number;
+  /**
+   * Items this browser took back, the most important first. The item names as many as fit
+   * (inbox.md part 8). Only for a phone that accepts inbox.withdraw.
+   */
+  withdrawn?: readonly string[];
   /** The ID a file's body was uploaded under, or a fixed ID for tests. Otherwise a fresh version 4 UUID, lowercase. */
   itemId?: string;
   /** Fixed ephemeral keys for the item and for the local copy, for known-answer tests only. */
@@ -43,14 +49,22 @@ function encodeAny(proposal: Proposal | ChangeProposal | FileDrop): Uint8Array<A
   return isChange(proposal) ? encodeChange(proposal) : encodeProposal(proposal);
 }
 
+/** What queueItem made: the record to store, and the withdrawn items its signed list names. */
+export interface QueuedItem {
+  record: OutboxRecord;
+  withdrawn: string[];
+}
+
 /**
  * Encodes the proposal of any kind (it must pass the structural rules: SpecError proposal.* otherwise), builds
- * and signs the item, seals the local copy, and returns the record as `queued`.
+ * and signs the item, seals the local copy, and returns the record as `queued`. The local copy is the
+ * proposal alone: the list is for the phone, and the browser keeps its own.
  */
-export async function queueItem(input: QueueInput): Promise<OutboxRecord> {
+export async function queueItem(input: QueueInput): Promise<QueuedItem> {
   const proposal = encodeAny(input.proposal);
   decodeChange(proposal); // the structural rules of every kind
   const itemId = input.itemId ?? crypto.randomUUID();
+  const withdrawn = (input.withdrawn ?? []).slice(0, withdrawRoom(proposal.length));
   const item = await buildItem({
     installationId: input.device.installationId,
     itemId,
@@ -59,10 +73,10 @@ export async function queueItem(input: QueueInput): Promise<OutboxRecord> {
     phoneInboxPublicKey: input.device.phoneInboxPublicKey,
     signingKey: input.keys.signingKey,
     signingPublicKey: input.keys.signingPublicKey,
-    proposal,
+    proposal: withdrawn.length === 0 ? proposal : encodeWithdraw(proposal, withdrawn),
     ...(input.ephemeral?.item ? { ephemeral: input.ephemeral.item } : {}),
   });
   const local = await sealLocalCopy(input.keys.recipientPublicKey, itemId, input.device.installationId, proposal, input.ephemeral?.local);
 
-  return { itemId, createdAtMs: input.nowMs, updatedAtMs: input.nowMs, state: "queued", reason: null, item, local };
+  return { record: { itemId, createdAtMs: input.nowMs, updatedAtMs: input.nowMs, state: "queued", reason: null, item, local }, withdrawn };
 }

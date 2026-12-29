@@ -18,8 +18,8 @@ and MAY are normative.
 - [`mirror.md`](mirror.md) and [`mirror-schema-v1.json`](mirror-schema-v1.json): mirror content
   schema 1.0 through 1.5;
 - [`inbox.md`](inbox.md): inbox v1. The item format, proposals for creating, updating, deleting and
-  reviewing transactions, file imports and encrypted file bodies, currency exponents, the phone's
-  ledger checks and the delivery rules;
+  reviewing transactions, file imports and encrypted file bodies, withdrawn items, currency
+  exponents, the phone's ledger checks and the delivery rules;
 - [`api.md`](api.md): API v1. The routes, the limits, the errors, the file body routes and the event
   stream;
 - [`threat-boundary.md`](threat-boundary.md): what the server sees, can do and cannot do;

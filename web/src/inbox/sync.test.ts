@@ -1,7 +1,11 @@
 import { type Bytes, bytesToHex } from "../crypto/bytes";
-import { eraseAll } from "../keystore/idb";
+import { eraseAll, readWithdrawnTombstones, recordWithdrawnTombstone } from "../keystore/idb";
 import { ApiError, NetworkError } from "../net/api";
-import { parseItemHeader, splitItem } from "../spec/inbox";
+import { decodeChange } from "../spec/changes";
+import { openItem, parseItemHeader, splitItem } from "../spec/inbox";
+import { decodeUtf8 } from "../spec/json";
+import type { Outcome } from "../spec/mirror";
+import { decodeWithdraw, maxWithdrawn, withdrawAccepted } from "../spec/withdraw";
 import { describe, expect, it } from "../test/runner";
 import { type OutboxRecord, processedPatienceMs } from "./outbox";
 import { type InboxApi, OutboxSync } from "./sync";
@@ -62,7 +66,23 @@ async function rig() {
   const clock = { now: 1_790_000_000_000 };
   const sync = new OutboxSync({ api: server.api, store, keys: () => keys, device: { installationId, deviceId, phoneInboxPublicKey }, now: () => clock.now });
 
-  return { keys, server, store, sync, clock };
+  /** The withdrawn items a posted item names, as the phone reads them; undefined for a plain proposal. */
+  const listOf = async (item: Bytes): Promise<string[] | undefined> => {
+    const browser = { deviceId, signingPublicKey: keys.signingPublicKey };
+    const opened = await openItem(item, { installationId, phoneInboxPublicKey }, () => browser, phone.privateKey);
+    if (!opened.ok) {
+      throw opened.error;
+    }
+    if (!decodeUtf8(opened.proposal).startsWith('{"kind":"inbox.withdraw"')) {
+      decodeChange(opened.proposal);
+
+      return undefined;
+    }
+
+    return decodeWithdraw(opened.proposal).withdrawn;
+  };
+
+  return { keys, server, store, sync, clock, listOf };
 }
 
 const only = (store: MemoryStore): OutboxRecord => {
@@ -553,6 +573,108 @@ describe("Undo and withdrawn tombstones", () => {
     // Tombstone is consumed so subsequent snapshots do not re-alert.
     const second = await sync.outcomes(inbox);
     expect(second).toEqual([]);
+    await eraseAll();
+  });
+});
+
+describe("telling the phone what was taken back", () => {
+  const accepts = ["transaction.create.v1", withdrawAccepted];
+  const result = (itemId: string, outcome: Outcome = "applied") => ({
+    browser_device_id: deviceId, decided_at_ms: 2, item_id: itemId, outcome, reason: outcome === "invalid" ? "malformed" : null, transaction_id: null,
+  });
+  const undo = async (sync: OutboxSync, itemId: string): Promise<void> => {
+    await sync.withdraw(itemId);
+    await sync.dismiss(itemId);
+  };
+
+  it("names an undone entry in the next item, whatever the server did with it", async () => {
+    const { sync, server, listOf } = await rig();
+    await sync.outcomes({ accepts, outcomes: [] });
+    const { entry: undone } = await sync.propose(expense("Undone"));
+    expect(await listOf(server.items.get(undone.itemId)!)).toBe(undefined);
+    const kept = server.items.get(undone.itemId)!;
+    await undo(sync, undone.itemId);
+    server.items.set(undone.itemId, kept); // it answered 204 and kept the item
+
+    const { entry: next } = await sync.propose(expense("Next"));
+    expect(await listOf(server.items.get(next.itemId)!)).toEqual([undone.itemId]);
+    // The browser's own copy is the entry alone.
+    expect((await sync.list()).entries.find((e) => e.itemId === next.itemId)?.proposal?.transaction.payee_name).toBe("Next");
+    await eraseAll();
+  });
+
+  it("names a corrected entry in the one that replaces it", async () => {
+    const { sync, server, listOf } = await rig();
+    await sync.outcomes({ accepts, outcomes: [] });
+    const { entry: wrong } = await sync.propose(expense("Wrong"));
+    await sync.edit(wrong.itemId);
+    const { entry: right } = await sync.propose(expense("Right"), wrong.itemId);
+    expect(await listOf(server.items.get(right.itemId)!)).toEqual([wrong.itemId]);
+    await eraseAll();
+  });
+
+  it("sends plain proposals to a phone that does not read the list", async () => {
+    const { sync, server, listOf } = await rig();
+    await sync.outcomes({ accepts: ["transaction.create.v1"], outcomes: [] });
+    const { entry: undone } = await sync.propose(expense("Undone"));
+    await undo(sync, undone.itemId);
+    const { entry: next } = await sync.propose(expense("Next"));
+    expect(await listOf(server.items.get(next.itemId)!)).toBe(undefined);
+    await eraseAll();
+  });
+
+  it("repeats a name until the phone decided an item that carried it", async () => {
+    const { sync, server, listOf } = await rig();
+    await sync.outcomes({ accepts, outcomes: [] });
+    const { entry: undone } = await sync.propose(expense("Undone"));
+    await undo(sync, undone.itemId);
+    const { entry: first } = await sync.propose(expense("First"));
+    const { entry: second } = await sync.propose(expense("Second"));
+    expect(await listOf(server.items.get(second.itemId)!)).toEqual([undone.itemId]);
+
+    // An invalid item may not have been read to its list, and the first one's result is not the last carrier's.
+    await sync.outcomes({ accepts, outcomes: [result(second.itemId, "invalid")] });
+    const { entry: third } = await sync.propose(expense("Third"));
+    expect(await listOf(server.items.get(third.itemId)!)).toEqual([undone.itemId]);
+    await sync.outcomes({ accepts, outcomes: [result(first.itemId), result(third.itemId, "declined")] });
+    const { entry: fourth } = await sync.propose(expense("Fourth"));
+    expect(await listOf(server.items.get(fourth.itemId)!)).toBe(undefined);
+    // The name stays remembered, so a late result is still reported.
+    expect(await sync.outcomes({ accepts, outcomes: [result(undone.itemId)] })).toEqual([undone.itemId]);
+    await eraseAll();
+  });
+
+  it("does not name an entry that can still be sent again", async () => {
+    const { sync, server, clock, listOf } = await rig();
+    await sync.outcomes({ accepts, outcomes: [] });
+    const { entry: taken } = await sync.propose(expense("Taken"));
+    server.items.delete(taken.itemId); // the phone fetched it, so the withdrawal comes too late
+    expect((await sync.withdraw(taken.itemId)).state).toBe("processed");
+    const { entry: next } = await sync.propose(expense("Next"));
+    expect(await listOf(server.items.get(next.itemId)!)).toBe(undefined);
+    // Dismissed for good, it can no longer be sent.
+    clock.now += processedPatienceMs;
+    await sync.dismiss(taken.itemId);
+    const { entry: last } = await sync.propose(expense("Last"));
+    expect(await listOf(server.items.get(last.itemId)!)).toEqual([taken.itemId]);
+    await eraseAll();
+  });
+
+  it("spreads a long list over the next items, the newest first", async () => {
+    const { sync, server, listOf } = await rig();
+    await sync.outcomes({ accepts, outcomes: [] });
+    const ids = Array.from({ length: maxWithdrawn + 20 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    for (const [i, id] of ids.entries()) {
+      await recordWithdrawnTombstone(id, i);
+    }
+    const { entry: first } = await sync.propose(expense("First"));
+    const { entry: second } = await sync.propose(expense("Second"));
+    const one = (await listOf(server.items.get(first.itemId)!))!;
+    const two = (await listOf(server.items.get(second.itemId)!))!;
+    expect(one).toEqual([...ids].reverse().slice(0, maxWithdrawn));
+    expect(two.slice(0, 20)).toEqual([...ids.slice(0, 20)].reverse());
+    expect(two.length).toBe(maxWithdrawn);
+    expect((await readWithdrawnTombstones()).length).toBe(ids.length);
     await eraseAll();
   });
 });

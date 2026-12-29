@@ -160,7 +160,7 @@ func TestChangesEndToEnd(t *testing.T) {
 		t.Fatalf("the browser cannot open the 1.3 envelope: %v", err)
 	}
 	c := opened.Mirror
-	if !slices.Equal(c.Inbox.Accepts, phonesim.AcceptedKinds) || len(c.Inbox.Accepts) != 5 || len(c.Inbox.Outcomes) != 5 {
+	if !slices.Equal(c.Inbox.Accepts, phonesim.AcceptedKinds) || len(c.Inbox.Accepts) != 6 || len(c.Inbox.Outcomes) != 5 {
 		t.Fatalf("inbox %+v", c.Inbox)
 	}
 	for _, o := range c.Inbox.Outcomes {

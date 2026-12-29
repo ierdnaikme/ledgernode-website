@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/ierdnaikme/ledgernode-website/internal/mirrorenv"
+	"github.com/ierdnaikme/ledgernode-website/internal/proposal"
 	"github.com/ierdnaikme/ledgernode-website/internal/specenc"
 	"github.com/ierdnaikme/ledgernode-website/internal/webpair"
 )
@@ -69,6 +70,8 @@ type State struct {
 	// Decisions are the results the phone has recorded for inbox items (web_inbox_items on the real
 	// phone). They are replayed into every later snapshot until they leave the 90-day window.
 	Decisions []Decision `json:"decisions,omitempty"`
+	// Withdrawn holds the items the browsers took back, from the lists the phone has read.
+	Withdrawn proposal.Withdrawals `json:"withdrawn,omitempty"`
 }
 
 // Device is a browser as GET /v1/devices lists it.

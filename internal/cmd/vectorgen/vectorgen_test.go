@@ -26,8 +26,8 @@ func TestGenerationIsDeterministicAndCommitted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 20 {
-		t.Errorf("%d files generated, want 20", len(entries))
+	if len(entries) != 21 {
+		t.Errorf("%d files generated, want 21", len(entries))
 	}
 	var total int
 	for _, e := range entries {

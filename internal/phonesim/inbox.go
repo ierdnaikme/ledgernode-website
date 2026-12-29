@@ -71,7 +71,8 @@ type Result struct {
 
 // Inbox fetches the waiting items and opens each with the phone's inbox key, against the browsers
 // the server lists as not revoked (the ones the phone paired). For a file.import it also downloads
-// the body and runs the phone's six checks (files.go).
+// the body and runs the phone's six checks (files.go). An item that its browser took back in the
+// list of another item is acknowledged and left out, now and at every later fetch (part 8.2).
 func (p *Phone) Inbox(ctx context.Context) ([]InboxItem, error) {
 	status, data, err := p.request(ctx, http.MethodGet, "/v1/inbox", nil, nil, true)
 	if err != nil {
@@ -122,15 +123,52 @@ func (p *Phone) Inbox(ctx context.Context) ([]InboxItem, error) {
 				item.Change = nil
 			} else if item.Change.Create != nil {
 				item.Decoded = &proposal.Proposal{Kind: item.Change.Kind, V: item.Change.V, Transaction: item.Change.Create}
-			} else if item.Change.File != nil {
-				p.openFile(ctx, &item)
 			}
 		}
 		item.Err = err
 		items = append(items, item)
 	}
+	items, err = p.dropWithdrawn(ctx, items)
+	if err != nil {
+		return nil, err
+	}
+	for i := range items {
+		if change := items[i].Change; change != nil && change.File != nil {
+			p.openFile(ctx, &items[i])
+		}
+	}
 
 	return items, nil
+}
+
+// dropWithdrawn reads the lists of the fetched items first, so an item is dropped wherever it stands
+// in the answer, and then acknowledges and removes what they and the earlier lists name.
+func (p *Phone) dropWithdrawn(ctx context.Context, items []InboxItem) ([]InboxItem, error) {
+	for _, item := range items {
+		if item.Change != nil {
+			p.state.addWithdrawn(item.BrowserDeviceID, item.ItemID, item.Change.Withdrawn)
+		}
+	}
+	kept := make([]InboxItem, 0, len(items))
+	for _, item := range items {
+		if !item.Authentic || !p.state.Withdrawn.Has(item.BrowserDeviceID, item.ItemID) {
+			kept = append(kept, item)
+
+			continue
+		}
+		if err := p.Ack(ctx, item.ItemID); err != nil {
+			return nil, err
+		}
+	}
+
+	return kept, nil
+}
+
+func (s *State) addWithdrawn(browserDeviceID, itemID string, withdrawn []string) {
+	if s.Withdrawn == nil {
+		s.Withdrawn = proposal.Withdrawals{}
+	}
+	s.Withdrawn.Add(browserDeviceID, itemID, withdrawn)
 }
 
 // Ack acknowledges (deletes) an item on the server. A well-formed ID that is not stored succeeds.
