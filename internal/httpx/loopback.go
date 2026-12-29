@@ -1,5 +1,5 @@
 // Package httpx holds the HTTP surface shared by the lnweb commands: the GET-only router, the
-// security headers and the loopback-only listener rule.
+// security headers and the listener rule (loopback or a Unix socket, never a network address).
 package httpx
 
 import (
@@ -73,8 +73,7 @@ func RequireHost(publicHost string, next http.Handler) http.Handler {
 
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if !hostAllowed(normalized, request) {
-			setSecurityHeaders(writer.Header(), ContentSecurityPolicy)
-			WriteError(writer, NewError(CodeMisdirected))
+			refuseHost(writer)
 
 			return
 		}
@@ -83,6 +82,11 @@ func RequireHost(publicHost string, next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(writer, request)
 	})
+}
+
+func refuseHost(writer http.ResponseWriter) {
+	setSecurityHeaders(writer.Header(), ContentSecurityPolicy)
+	WriteError(writer, NewError(CodeMisdirected))
 }
 
 func hostAllowed(publicHost string, request *http.Request) bool {

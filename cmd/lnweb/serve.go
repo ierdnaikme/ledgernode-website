@@ -67,7 +67,7 @@ func openAssetsDir(flagName, dir, listenAddress string) (fs.FS, error) {
 func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer) error {
 	flags := flag.NewFlagSet("serve", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	listenAddress := flags.String("listen", defaultListenAddress, "loopback HTTP listen address")
+	listenAddress := flags.String("listen", defaultListenAddress, "loopback HTTP listen address, or unix:/path for a Unix socket that tailscale serve proxies to (needs --public-host)")
 	assetsDir := flags.String("assets-dir", "", "serve the web build from this directory instead of the embedded one (development)")
 	dataDir := flags.String("data-dir", "", "directory that holds lnweb.db (required; must exist)")
 	testAssetsDir := flags.String("test-assets-dir", "", "serve the browser test bundle from this directory at /_tests/ (development)")
@@ -94,6 +94,10 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 	if public != "" && *testAssetsDir != "" {
 		return errors.New("--test-assets-dir cannot be used with --public-host")
 	}
+	socketPath, onSocket := httpx.SocketPath(*listenAddress)
+	if onSocket && public == "" {
+		return errors.New("--listen unix:... needs --public-host: only tailscale serve can reach a socket")
+	}
 	if *sidecarURL != "" {
 		if err := checkSidecarURL(*sidecarURL); err != nil {
 			return err
@@ -110,7 +114,12 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 	if err != nil {
 		return err
 	}
-	listener, err := httpx.ListenLoopback(*listenAddress)
+	listen, requireHost := httpx.ListenLoopback, httpx.RequireHost
+	address := *listenAddress
+	if onSocket {
+		listen, requireHost, address = httpx.ListenSocket, httpx.RequireServeHost, socketPath
+	}
+	listener, err := listen(address)
 	if err != nil {
 		return err
 	}
@@ -126,14 +135,12 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 	if _, err := database.SweepFiles(ctx); err != nil {
 		return err
 	}
-	host, err := publicHost(listener.Addr())
-	if err != nil {
-		return err
-	}
+	host := public
 	var originAllowed func(*http.Request, string) bool
 	if public != "" {
-		host = public
 		originAllowed = httpx.PublicOrigin(public)
+	} else if host, err = loopbackHost(listener.Addr()); err != nil {
+		return err
 	}
 	sessions := pairing.New(nil)
 	hub := events.New()
@@ -147,7 +154,7 @@ func runServe(ctx context.Context, arguments []string, stdout, stderr io.Writer)
 		return err
 	}
 	server := &http.Server{
-		Handler:           httpx.RequireHost(public, handler),
+		Handler:           requireHost(public, handler),
 		ReadHeaderTimeout: 5 * time.Second,
 		// Large uploads (PUT /v1/snapshot, PUT /v1/inbox/{id}/file) override this for themselves
 		// with http.ResponseController.SetReadDeadline.
@@ -236,9 +243,9 @@ func checkDataDir(dir string) error {
 	return nil
 }
 
-// publicHost is the host serve prints and records for reset without --public-host: localhost and
-// the actual listen port. With the flag, the public name replaces it.
-func publicHost(listen net.Addr) (string, error) {
+// loopbackHost is the host serve prints and records for reset without --public-host: localhost and
+// the actual listen port.
+func loopbackHost(listen net.Addr) (string, error) {
 	tcp, ok := listen.(*net.TCPAddr)
 	if !ok {
 		return "", fmt.Errorf("unexpected listen address %v", listen)

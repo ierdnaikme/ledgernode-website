@@ -27,8 +27,23 @@ func readFile(t testing.TB, path string) string {
 	return string(content)
 }
 
-func TestServeConfigIsLoopbackOnlyAndForbidsFunnel(t *testing.T) {
+// serve-socket.json goes with a server on a Unix socket (compose.yaml), serve.json with one on the
+// loopback port (the release files, whose pinned image has no socket yet).
+func TestServeConfigProxiesOnlyToLnwebAndForbidsFunnel(t *testing.T) {
 	t.Parallel()
+	for path, proxy := range map[string]string{
+		"tailscale/serve.json":        "http://127.0.0.1:8080",
+		"tailscale/serve-socket.json": "unix:/run/lnweb/lnweb.sock",
+	} {
+		t.Run(path, func(t *testing.T) {
+			t.Parallel()
+			assertServeConfig(t, path, proxy)
+		})
+	}
+}
+
+func assertServeConfig(t *testing.T, path, proxy string) {
+	t.Helper()
 	var config struct {
 		TCP map[string]struct {
 			HTTPS bool `json:"HTTPS"`
@@ -40,12 +55,13 @@ func TestServeConfigIsLoopbackOnlyAndForbidsFunnel(t *testing.T) {
 		} `json:"Web"`
 		AllowFunnel map[string]bool `json:"AllowFunnel"`
 	}
-	if err := json.Unmarshal([]byte(readFile(t, "tailscale/serve.json")), &config); err != nil {
+	if err := json.Unmarshal([]byte(readFile(t, path)), &config); err != nil {
 		t.Fatal(err)
 	}
 	const host = "${TS_CERT_DOMAIN}:443"
-	if !config.TCP["443"].HTTPS || config.Web[host].Handlers["/"].Proxy != "http://127.0.0.1:8080" {
-		t.Fatal("Serve must terminate HTTPS 443 and proxy only to the lnweb loopback listener")
+	if !config.TCP["443"].HTTPS || len(config.TCP) != 1 || len(config.Web) != 1 ||
+		len(config.Web[host].Handlers) != 1 || config.Web[host].Handlers["/"].Proxy != proxy {
+		t.Fatalf("Serve must terminate HTTPS 443 and proxy only to %s", proxy)
 	}
 	if allowed, exists := config.AllowFunnel[host]; !exists || allowed {
 		t.Fatal("Serve configuration must explicitly disable Funnel")
@@ -90,7 +106,6 @@ func assertComposeContract(t testing.TB, compose string) {
 		"TS_EXTRA_ARGS: \"${TS_EXTRA_ARGS:-}\"",
 		"TS_USERSPACE: \"true\"",
 		"network_mode: service:tailscale",
-		"TS_SERVE_CONFIG: /config/serve.json",
 		"TS_ENABLE_HEALTH_CHECK: \"true\"",
 		"TS_LOCAL_ADDR_PORT: \"127.0.0.1:9002\"",
 		"condition: service_healthy",
@@ -98,7 +113,6 @@ func assertComposeContract(t testing.TB, compose string) {
 		"wget -q -O /dev/null http://127.0.0.1:9002/healthz",
 		"lnweb-data:/data",
 		"tailscale-state:/var/lib/tailscale",
-		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - 127.0.0.1:8080\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
 		"      - --sidecar-health-url\n      - http://127.0.0.1:9002/healthz\n",
 		"      test:\n        - CMD\n        - /usr/local/bin/lnweb\n        - healthcheck\n",
 		"/tmp:size=16m,mode=1777,noexec,nosuid,nodev",
@@ -160,10 +174,22 @@ func assertSourceComposeContract(t testing.TB, compose string) {
 		"image: ln-web:local",
 		"pull_policy: never",
 		"./tailscale:/config:ro",
+		"TS_SERVE_CONFIG: /config/serve-socket.json\n",
+		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - unix:/run/lnweb/lnweb.sock\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
+		"        - healthcheck\n        - --url\n        - unix:/run/lnweb/lnweb.sock\n",
+		// In memory, writable by lnweb only, and every other user may do no more than pass through.
+		"  lnweb-socket:\n    driver: local\n    driver_opts:\n      type: tmpfs\n      device: tmpfs\n      o: size=1m,mode=0711,uid=65532,gid=65532,noexec,nosuid,nodev\n",
 	} {
 		if !strings.Contains(compose, required) {
 			t.Fatalf("source Compose deployment is missing %q", required)
 		}
+	}
+	if got := strings.Count(compose, "      - lnweb-socket:/run/lnweb\n"); got != 2 {
+		t.Fatalf("the socket volume is mounted %d times, want 2 (both services)", got)
+	}
+	// Tailscale passes connections to any port on to loopback, so no lnweb port may be open there.
+	if strings.Contains(compose, "8080") {
+		t.Fatal("source Compose deployment opens lnweb's loopback port to the tailnet")
 	}
 	if strings.Contains(compose, "ghcr.io/") {
 		t.Fatal("source Compose deployment must build lnweb locally")
@@ -199,6 +225,8 @@ func assertReleaseComposeContract(t testing.TB, compose string) {
 		"exec /usr/local/bin/containerboot",
 		"/config:size=1m,mode=0700,noexec,nosuid,nodev",
 		"pull_policy: missing",
+		"TS_SERVE_CONFIG: /config/serve.json\n",
+		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - 127.0.0.1:8080\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
 	} {
 		if !strings.Contains(compose, required) {
 			t.Fatalf("release Compose deployment is missing %q", required)
@@ -378,7 +406,8 @@ func TestDockerfileIsPinnedAndShipsOnlyProductionCode(t *testing.T) {
 		"go run ./cmd/webbuild",
 		"CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH",
 		"USER 65532:65532",
-		`CMD ["/usr/local/bin/lnweb", "healthcheck"`,
+		// Without --url, so the probe fits a server on the socket and one on the loopback port.
+		`CMD ["/usr/local/bin/lnweb", "healthcheck"]`,
 		`ENTRYPOINT ["/usr/local/bin/lnweb"]`,
 		"org.opencontainers.image.source=",
 	} {

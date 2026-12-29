@@ -80,9 +80,10 @@ COPY --from=build /out/lnweb /usr/local/bin/lnweb
 USER 65532:65532
 VOLUME ["/data"]
 
-# The probe is the lnweb binary itself, in exec form: the runtime image ships no shell.
+# The probe is the lnweb binary itself, in exec form: the runtime image ships no shell. Without
+# --url it asks the socket in /run/lnweb if there is one, and otherwise 127.0.0.1:8080.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["/usr/local/bin/lnweb", "healthcheck", "--url", "http://127.0.0.1:8080/healthz"]
+  CMD ["/usr/local/bin/lnweb", "healthcheck"]
 
 ENTRYPOINT ["/usr/local/bin/lnweb"]
 # The deployment adds --public-host; without it only loopback Hosts are accepted.

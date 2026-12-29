@@ -16,12 +16,13 @@ services:
       TS_EXTRA_ARGS: "${TS_EXTRA_ARGS:-}"
       TS_KUBE_SECRET: ""
       TS_LOCAL_ADDR_PORT: "127.0.0.1:9002"
-      TS_SERVE_CONFIG: /config/serve.json
+      TS_SERVE_CONFIG: /config/serve-socket.json
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
     volumes:
       - tailscale-state:/var/lib/tailscale
       - ./tailscale:/config:ro
+      - lnweb-socket:/run/lnweb
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
@@ -65,6 +66,9 @@ services:
         restart: true
     # LNWEB_PUBLIC_HOST is the tailnet DNS name (for example ln-web.example.ts.net): a bare
     # lowercase name, no scheme or port. Compose refuses to start without it.
+    # --listen unix:... : Tailscale passes connections to any port on to loopback in this shared network
+    # namespace, so a TCP port would be open to your whole tailnet, past Tailscale Serve. The socket is
+    # in a volume that only these two containers mount.
     # --sidecar-health-url: if the sidecar is stopped and started outside Compose (Appdata Backup does
     # this), lnweb would keep running in a dead network namespace. The watchdog makes it exit, and
     # restart rejoins the sidecar. Exclude BOTH ln-web and ln-web-tailscale from Appdata Backup anyway.
@@ -73,13 +77,14 @@ services:
       - --data-dir
       - /data
       - --listen
-      - 127.0.0.1:8080
+      - unix:/run/lnweb/lnweb.sock
       - --public-host
       - ${LNWEB_PUBLIC_HOST:?set LNWEB_PUBLIC_HOST to the tailnet DNS name of ln-web}
       - --sidecar-health-url
       - http://127.0.0.1:9002/healthz
     volumes:
       - lnweb-data:/data
+      - lnweb-socket:/run/lnweb
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
@@ -100,7 +105,7 @@ services:
         - /usr/local/bin/lnweb
         - healthcheck
         - --url
-        - http://127.0.0.1:8080/healthz
+        - unix:/run/lnweb/lnweb.sock
       interval: 30s
       timeout: 5s
       retries: 3
@@ -109,4 +114,12 @@ services:
 
 volumes:
   lnweb-data:
+  # In memory: it holds only the socket. lnweb (65532) creates it there; the sidecar may connect to it
+  # but not create or replace anything.
+  lnweb-socket:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m,mode=0711,uid=65532,gid=65532,noexec,nosuid,nodev
   tailscale-state:

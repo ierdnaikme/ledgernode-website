@@ -82,6 +82,11 @@ hosts `127.0.0.1`, `::1` and `localhost`, and answers `421 misdirected` to any o
 request that carries `Tailscale-User-Login` with a loopback host. With the option, the server
 accepts only `<public-host>` and `<public-host>:443`. `GET /healthz` is the exception: with or
 without the option, it answers only on a loopback host and only without `Tailscale-User-Login`.
+A server that listens on a Unix socket, which needs `--public-host`, applies these rules to
+`X-Forwarded-Host` instead: `tailscale serve` sends `Host: localhost` to a socket and writes the host
+its caller used in that header, in place of anything the caller wrote there. It must appear exactly
+once and name the public host. A request without it is not from `tailscale serve` and gets
+`GET /healthz` only.
 
 **Rate limits.** The classes are "strict", 6 requests a minute, "default", 120, and
 "inbox", 600, per key and per class. The `inbox` class covers `POST /v1/inbox`,
@@ -89,8 +94,12 @@ without the option, it answers only on a loopback host and only without `Tailsca
 every other route keeps the class the table in section 1 gives it. A bulk change is one item per
 transaction, and the key is shared by the phone and every browser, so 120 a minute would throttle a
 150-row action and then the phone's 150 acknowledgements. The key is `Tailscale-User-Login` when present, and otherwise the remote IP. In
-production every request arrives from loopback through `tailscale serve`, so the IP alone would
-put everyone in one bucket. Over the limit: `429 rate_limited`. The limiter is bounded in memory.
+production every request arrives through `tailscale serve`, so the connection's own IP would
+put everyone in one bucket. On a Unix socket the remote IP is therefore the one that `tailscale serve`
+writes in `X-Forwarded-For`; on a loopback port that header is ignored. Production SHOULD use the
+socket: with Tailscale in userspace networking mode a device on the tailnet can connect to a loopback
+port directly, past `tailscale serve`, and choose its own `Tailscale-User-Login` for each request.
+Over the limit: `429 rate_limited`. The limiter is bounded in memory.
 The `inbox` class also covers `PUT /v1/inbox/{id}/file`, so a file costs the browser
 two requests of that class: its body and its item.
 

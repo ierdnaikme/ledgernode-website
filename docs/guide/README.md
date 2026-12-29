@@ -89,6 +89,22 @@ in [deploy/unraid/](../../deploy/unraid/).
 If you use the Appdata Backup plugin, exclude **both** `ln-web` and `ln-web-tailscale`. Stopping the
 sidecar outside Compose breaks the shared network namespace until both containers restart.
 
+## How the two containers talk
+
+`compose.yaml` connects Tailscale and `lnweb` through a Unix socket in a small in-memory volume that only
+these two containers mount. A port would be reachable by every device on your tailnet without passing
+Tailscale Serve, and such a device could then get around the request limits. It still could not read or
+change your data, which takes a token.
+
+`compose.release.yaml` and the Unraid templates still use the port `127.0.0.1:8080`, because the release
+they pin doesn't know the socket yet. If you write your own setup, change three things together:
+
+- `lnweb serve --listen unix:/run/lnweb/lnweb.sock`,
+- the same directory mounted in both containers, writable by user 65532 and open to pass through
+  (mode `0711`),
+- `"Proxy": "unix:/run/lnweb/lnweb.sock"` in the Tailscale Serve configuration, as in
+  [serve-socket.json](../../deploy/tailscale/serve-socket.json).
+
 ## Resetting an installation
 
 To wipe all paired devices, snapshots and pending items and return to an unclaimed setup state:

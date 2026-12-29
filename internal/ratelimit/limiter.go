@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"net"
 	"net/http"
+	"net/netip"
 	"strings"
 	"sync"
 	"time"
@@ -92,25 +93,59 @@ func (l *Limiter) EntryCount() int {
 }
 
 // SourceKey identifies a caller without trusting client-supplied forwarding headers. Tailscale
-// Serve's authenticated user header is accepted only from a loopback peer, which stops a direct
-// network client from spoofing it. The login is hashed before it leaves this function, so a key in
-// a log or a map is not an email address. Everything else is keyed by the remote IP.
+// Serve's authenticated user header is accepted only on a Unix socket or from a loopback peer, which
+// stops a direct network client from spoofing it. The login is hashed before it leaves this
+// function, so a key in a log or a map is not an email address. Everything else is keyed by the
+// remote IP.
+//
+// On a Unix socket every caller is Serve, which writes both headers itself, so a device without a
+// user (a tagged one) is keyed by the X-Forwarded-For that Serve wrote. On a loopback port that
+// header is ignored, and the user header holds only as far as nothing but Serve reaches the port:
+// with userspace networking the whole tailnet does.
 func SourceKey(request *http.Request) string {
+	if local, ok := request.Context().Value(http.LocalAddrContextKey).(net.Addr); ok && local.Network() == "unix" {
+		if key, ok := loginKey(request); ok {
+			return key
+		}
+
+		return "ip:" + forwardedFor(request)
+	}
 	host, _, err := net.SplitHostPort(request.RemoteAddr)
 	if err != nil {
 		host = request.RemoteAddr
 	}
 	parsed := net.ParseIP(strings.Trim(host, "[]"))
 	if parsed != nil && parsed.IsLoopback() {
-		values := request.Header.Values(tailscaleUserLoginHeader)
-		if len(values) == 1 && validIdentity(values[0]) {
-			digest := sha256.Sum256([]byte(values[0]))
-
-			return "tailscale:" + hex.EncodeToString(digest[:])
+		if key, ok := loginKey(request); ok {
+			return key
 		}
 	}
 
 	return "ip:" + host
+}
+
+func loginKey(request *http.Request) (string, bool) {
+	values := request.Header.Values(tailscaleUserLoginHeader)
+	if len(values) != 1 || !validIdentity(values[0]) {
+		return "", false
+	}
+	digest := sha256.Sum256([]byte(values[0]))
+
+	return "tailscale:" + hex.EncodeToString(digest[:]), true
+}
+
+// forwardedFor is the peer Serve names, or "unknown", one shared key, when it names none.
+func forwardedFor(request *http.Request) string {
+	values := request.Header.Values("X-Forwarded-For")
+	if len(values) != 1 {
+		return "unknown"
+	}
+	address, err := netip.ParseAddr(values[0])
+	if err != nil {
+		return "unknown"
+	}
+
+	return address.Unmap().WithZone("").String()
 }
 
 func validIdentity(value string) bool {
