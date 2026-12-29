@@ -12,7 +12,9 @@ import (
 
 const (
 	tailscaleImage = "tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45"
-	releaseImage   = "ghcr.io/ierdnaikme/ledgernode-website:v0.2.0@sha256:d7f300a65afbb0666c1c1a95e2027a8376da8f68b068a5cd9c609064f913620b"
+	releaseImage   = "ghcr.io/ierdnaikme/ledgernode-website:v0.3.0@sha256:770df009cee9874a581a7ae03d6f4736ec78fc7183d6695b040ad129eccd7f8f"
+
+	unraidSocketMount = `--mount 'type=volume,source=ln-web-run,target=/run/lnweb,volume-driver=local,volume-opt=type=tmpfs,volume-opt=device=tmpfs,"volume-opt=o=size=1m,mode=0711,uid=65532,gid=65532,noexec,nosuid,nodev"'`
 )
 
 var digestPin = regexp.MustCompile(`@sha256:[0-9a-f]{64}`)
@@ -27,8 +29,8 @@ func readFile(t testing.TB, path string) string {
 	return string(content)
 }
 
-// serve-socket.json goes with a server on a Unix socket (compose.yaml), serve.json with one on the
-// loopback port (the release files, whose pinned image has no socket yet).
+// serve-socket.json goes with a server on a Unix socket, as in every deployment file here, serve.json
+// with one on the loopback port, for other setups.
 func TestServeConfigProxiesOnlyToLnwebAndForbidsFunnel(t *testing.T) {
 	t.Parallel()
 	for path, proxy := range map[string]string{
@@ -119,10 +121,21 @@ func assertComposeContract(t testing.TB, compose string) {
 		"/var/run/tailscale:size=16m,mode=0755,nosuid,nodev",
 		"soft: 0",
 		"hard: 0",
+		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - unix:/run/lnweb/lnweb.sock\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
+		"        - healthcheck\n        - --url\n        - unix:/run/lnweb/lnweb.sock\n",
+		// In memory, writable by lnweb only, and every other user may do no more than pass through.
+		"  lnweb-socket:\n    driver: local\n    driver_opts:\n      type: tmpfs\n      device: tmpfs\n      o: size=1m,mode=0711,uid=65532,gid=65532,noexec,nosuid,nodev\n",
 	} {
 		if !strings.Contains(compose, required) {
 			t.Fatalf("Compose deployment is missing %q", required)
 		}
+	}
+	if got := strings.Count(compose, "      - lnweb-socket:/run/lnweb\n"); got != 2 {
+		t.Fatalf("the socket volume is mounted %d times, want 2 (both services)", got)
+	}
+	// Tailscale passes connections to any port on to loopback, so no lnweb port may be open there.
+	if strings.Contains(compose, "8080") {
+		t.Fatal("Compose deployment opens lnweb's loopback port to the tailnet")
 	}
 	// Both services: read-only root, no capabilities, no privilege gain, process/memory/core limits.
 	if got := strings.Count(compose, "    read_only: true\n"); got != 2 {
@@ -175,21 +188,10 @@ func assertSourceComposeContract(t testing.TB, compose string) {
 		"pull_policy: never",
 		"./tailscale:/config:ro",
 		"TS_SERVE_CONFIG: /config/serve-socket.json\n",
-		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - unix:/run/lnweb/lnweb.sock\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
-		"        - healthcheck\n        - --url\n        - unix:/run/lnweb/lnweb.sock\n",
-		// In memory, writable by lnweb only, and every other user may do no more than pass through.
-		"  lnweb-socket:\n    driver: local\n    driver_opts:\n      type: tmpfs\n      device: tmpfs\n      o: size=1m,mode=0711,uid=65532,gid=65532,noexec,nosuid,nodev\n",
 	} {
 		if !strings.Contains(compose, required) {
 			t.Fatalf("source Compose deployment is missing %q", required)
 		}
-	}
-	if got := strings.Count(compose, "      - lnweb-socket:/run/lnweb\n"); got != 2 {
-		t.Fatalf("the socket volume is mounted %d times, want 2 (both services)", got)
-	}
-	// Tailscale passes connections to any port on to loopback, so no lnweb port may be open there.
-	if strings.Contains(compose, "8080") {
-		t.Fatal("source Compose deployment opens lnweb's loopback port to the tailnet")
 	}
 	if strings.Contains(compose, "ghcr.io/") {
 		t.Fatal("source Compose deployment must build lnweb locally")
@@ -226,7 +228,6 @@ func assertReleaseComposeContract(t testing.TB, compose string) {
 		"/config:size=1m,mode=0700,noexec,nosuid,nodev",
 		"pull_policy: missing",
 		"TS_SERVE_CONFIG: /config/serve.json\n",
-		"      - serve\n      - --data-dir\n      - /data\n      - --listen\n      - 127.0.0.1:8080\n      - --public-host\n      - ${LNWEB_PUBLIC_HOST:?",
 	} {
 		if !strings.Contains(compose, required) {
 			t.Fatalf("release Compose deployment is missing %q", required)
@@ -238,11 +239,11 @@ func assertReleaseComposeContract(t testing.TB, compose string) {
 		t.Fatalf("inline release Serve config is not valid JSON: %v", err)
 	}
 	var authoritative any
-	if err := json.Unmarshal([]byte(readFile(t, "tailscale/serve.json")), &authoritative); err != nil {
+	if err := json.Unmarshal([]byte(readFile(t, "tailscale/serve-socket.json")), &authoritative); err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(inline, authoritative) {
-		t.Fatal("inline release Serve config differs from tailscale/serve.json")
+		t.Fatal("inline release Serve config differs from tailscale/serve-socket.json")
 	}
 }
 
@@ -322,8 +323,21 @@ func TestUnraidTemplatesPreserveTheSidecarBoundary(t *testing.T) {
 	if web.Network != "container:ln-web-tailscale" {
 		t.Fatalf("unexpected ln-web template network: %q", web.Network)
 	}
-	if !strings.Contains(web.PostArgs, "--listen 127.0.0.1:8080") || !strings.Contains(web.PostArgs, "--public-host ") {
-		t.Fatalf("ln-web template arguments lack the loopback listener or --public-host: %q", web.PostArgs)
+	if !strings.Contains(web.PostArgs, "--listen unix:/run/lnweb/lnweb.sock") || !strings.Contains(web.PostArgs, "--public-host ") {
+		t.Fatalf("ln-web template arguments lack the socket or --public-host: %q", web.PostArgs)
+	}
+	// The same in-memory volume in both containers: whichever starts first creates it.
+	for _, template := range []unraidTemplate{tailscale, web} {
+		if !strings.Contains(template.ExtraParams, unraidSocketMount) {
+			t.Fatalf("%s does not mount the socket volume: %q", template.Name, template.ExtraParams)
+		}
+	}
+	servesSocket := false
+	for _, config := range tailscale.Configs {
+		servesSocket = servesSocket || (config.Target == "TS_SERVE_CONFIG" && config.Default == "/config/serve-socket.json" && config.Value == config.Default)
+	}
+	if !servesSocket {
+		t.Fatal("Tailscale template does not use serve-socket.json")
 	}
 	if !strings.Contains(web.PostArgs, "--sidecar-health-url http://127.0.0.1:9002/healthz") {
 		t.Fatalf("ln-web template arguments lack the sidecar watchdog: %q", web.PostArgs)

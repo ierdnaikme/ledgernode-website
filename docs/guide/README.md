@@ -91,13 +91,17 @@ sidecar outside Compose breaks the shared network namespace until both container
 
 ## How the two containers talk
 
-`compose.yaml` connects Tailscale and `lnweb` through a Unix socket in a small in-memory volume that only
+Tailscale and `lnweb` talk through a Unix socket in a small in-memory volume that only
 these two containers mount. A port would be reachable by every device on your tailnet without passing
 Tailscale Serve, and such a device could then get around the request limits. It still could not read or
 change your data, which takes a token.
 
-`compose.release.yaml` and the Unraid templates still use the port `127.0.0.1:8080`, because the release
-they pin doesn't know the socket yet. If you write your own setup, change three things together:
+Releases before v0.3.0 used the port `127.0.0.1:8080`. To update such an installation, take the new image
+and the new file together: the new `compose.release.yaml`, or on Unraid the changed fields of both
+templates and [serve-socket.json](../../deploy/tailscale/serve-socket.json) in the Serve configuration
+folder. Your data and the Tailscale sign-in stay.
+
+If you write your own setup, three things belong together:
 
 - `lnweb serve --listen unix:/run/lnweb/lnweb.sock`,
 - the same directory mounted in both containers, writable by user 65532 and open to pass through

@@ -11,7 +11,7 @@ x-serve-config: &serve-config |
       "$${TS_CERT_DOMAIN}:443": {
         "Handlers": {
           "/": {
-            "Proxy": "http://127.0.0.1:8080"
+            "Proxy": "unix:/run/lnweb/lnweb.sock"
           }
         }
       }
@@ -51,6 +51,7 @@ services:
         exec /usr/local/bin/containerboot
     volumes:
       - tailscale-state:/var/lib/tailscale
+      - lnweb-socket:/run/lnweb
     read_only: true
     tmpfs:
       - /config:size=1m,mode=0700,noexec,nosuid,nodev
@@ -78,8 +79,8 @@ services:
     restart: unless-stopped
 
   lnweb:
-    # Pinned to the signed v0.2.0 release image.
-    image: "ghcr.io/ierdnaikme/ledgernode-website:v0.2.0@sha256:d7f300a65afbb0666c1c1a95e2027a8376da8f68b068a5cd9c609064f913620b"
+    # Pinned to the signed v0.3.0 release image.
+    image: "ghcr.io/ierdnaikme/ledgernode-website:v0.3.0@sha256:770df009cee9874a581a7ae03d6f4736ec78fc7183d6695b040ad129eccd7f8f"
     # The image is pinned by digest, so the copy on disk can only be this signed image. "missing"
     # pulls once; "always" would ask the private registry on every Compose Up and reboot autostart,
     # which fails once the short-lived read token is revoked.
@@ -92,6 +93,9 @@ services:
         restart: true
     # LNWEB_PUBLIC_HOST is the tailnet DNS name (for example ln-web.example.ts.net): a bare
     # lowercase name, no scheme or port. Compose refuses to start without it.
+    # --listen unix:... : Tailscale passes connections to any port on to loopback in this shared network
+    # namespace, so a TCP port would be open to your whole tailnet, past Tailscale Serve. The socket is
+    # in a volume that only these two containers mount.
     # --sidecar-health-url: if the sidecar is stopped and started outside Compose (Appdata Backup does
     # this), lnweb would keep running in a dead network namespace. The watchdog makes it exit, and
     # restart rejoins the sidecar. Exclude BOTH ln-web and ln-web-tailscale from Appdata Backup anyway.
@@ -100,13 +104,14 @@ services:
       - --data-dir
       - /data
       - --listen
-      - 127.0.0.1:8080
+      - unix:/run/lnweb/lnweb.sock
       - --public-host
       - ${LNWEB_PUBLIC_HOST:?set LNWEB_PUBLIC_HOST to the tailnet DNS name of ln-web}
       - --sidecar-health-url
       - http://127.0.0.1:9002/healthz
     volumes:
       - lnweb-data:/data
+      - lnweb-socket:/run/lnweb
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
@@ -127,7 +132,7 @@ services:
         - /usr/local/bin/lnweb
         - healthcheck
         - --url
-        - http://127.0.0.1:8080/healthz
+        - unix:/run/lnweb/lnweb.sock
       interval: 30s
       timeout: 5s
       retries: 3
@@ -136,4 +141,12 @@ services:
 
 volumes:
   lnweb-data:
+  # In memory: it holds only the socket. lnweb (65532) creates it there; the sidecar may connect to it
+  # but not create or replace anything.
+  lnweb-socket:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m,mode=0711,uid=65532,gid=65532,noexec,nosuid,nodev
   tailscale-state:
