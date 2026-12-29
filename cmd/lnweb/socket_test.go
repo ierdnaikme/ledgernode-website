@@ -54,7 +54,7 @@ func startSocketServe(t *testing.T) string {
 	return ""
 }
 
-// tailscaleServe stands in for `tailscale serve` in front of a socket, as Tailscale 1.104 behaves:
+// tailscaleServe stands in for `tailscale serve` in front of a socket, as Tailscale 1.106 behaves:
 // it sends "Host: localhost", sets the X-Forwarded headers itself, removes the identity headers of
 // the caller and adds its own for a device that a user signed in to.
 func tailscaleServe(t *testing.T, socket, peer, login string) *httptest.Server {
